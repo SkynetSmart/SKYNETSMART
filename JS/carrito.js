@@ -1,5 +1,6 @@
 import { TIENDA, escapeHtml, formatoPrecio, urlWhatsApp } from "./config.js";
 import { itemGA, eventoEcommerce, evento } from "./analitica.js";
+import { enviarSenal } from "./senal.js";
 
 const CLAVE = "skynet_carrito";
 const CLAVE_CLIENTE = "skynet_cliente";
@@ -49,8 +50,11 @@ function textoExcedente(item) {
     return `Hay ${item.stock} en stock; te confirmamos ${resto} por WhatsApp.`;
 }
 
-export function agregar(p, cantidad = 1) {
+// `origen`: el botón que se tocó. Desde ahí sale la señal hacia el carrito,
+// y el contador cambia de número cuando la señal llega.
+export function agregar(p, cantidad = 1, origen = null) {
     const id = String(p.id);
+    const cantidadAntes = cantidadTotal();
     let item = items.find((i) => i.id === id);
     if (item) {
         item.cantidad = Math.min(item.cantidad + cantidad, 99);
@@ -70,13 +74,23 @@ export function agregar(p, cantidad = 1) {
     }
     guardar();
     eventoEcommerce("add_to_cart", [itemGA(p, cantidad)]);
-    if (excedeStock(item)) {
+    const alerta = excedeStock(item);
+    if (alerta) {
         mostrarAviso(`Agregado. ${textoExcedente(item)}`, "alerta");
     } else {
         mostrarAviso(`Agregado: ${p.titulo}`);
     }
-    animarContador();
+    if (origen) pintarContadores(cantidadAntes);
+    const senalId = ++senalesEnCurso;
+    enviarSenal(origen, { alerta }).then(() => {
+        // Si otra señal salió después, ella pinta el número final.
+        if (senalId !== senalesEnCurso) return;
+        pintarContadores(cantidadTotal());
+        animarContador();
+    });
 }
+
+let senalesEnCurso = 0;
 
 export function quitar(id) {
     const item = items.find((i) => i.id === id);
@@ -207,12 +221,15 @@ function renderLista() {
         .join("");
 }
 
-function actualizarUI() {
-    const n = cantidadTotal();
+function pintarContadores(n) {
     document.querySelectorAll("[data-contador-carrito]").forEach((el) => {
         el.textContent = n;
         el.hidden = n === 0;
     });
+}
+
+function actualizarUI() {
+    pintarContadores(cantidadTotal());
     if (!panel) return;
     panel.querySelectorAll("[data-total-carrito]").forEach((el) => (el.textContent = formatoPrecio(total())));
     panel.querySelector(".carrito-nota-stock").hidden = !items.some(excedeStock);

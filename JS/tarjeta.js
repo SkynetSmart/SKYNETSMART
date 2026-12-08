@@ -1,8 +1,10 @@
-import { escapeHtml, formatoPrecio } from "./config.js";
+import { escapeHtml, formatoPrecio, urlWhatsApp } from "./config.js";
 import { agregar } from "./carrito.js";
-import { itemGA, eventoEcommerce } from "./analitica.js";
+import { itemGA, eventoEcommerce, evento } from "./analitica.js";
 
 const registro = new Map();
+
+export const ICONO_CAMPANA = `<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 16a2 2 0 0 0 2-2H6a2 2 0 0 0 2 2M8 1.918l-.797.161A4 4 0 0 0 4 6c0 .628-.134 2.197-.459 3.742-.16.767-.376 1.566-.663 2.258h10.244c-.287-.692-.502-1.49-.663-2.258C12.134 8.197 12 6.628 12 6a4 4 0 0 0-3.203-3.92zM14.22 12c.223.447.481.801.78 1H1c.299-.199.557-.553.78-1C2.68 10.2 3 6.88 3 6c0-2.42 1.72-4.44 4.005-4.901a1 1 0 1 1 1.99 0A5 5 0 0 1 13 6c0 .88.32 4.2 1.22 6"/></svg>`;
 
 export function normalizarProducto(docId, data) {
     return {
@@ -34,6 +36,29 @@ export function estadoStock(p) {
     return { clase: "estado estado-ok", texto: "Disponible" };
 }
 
+// "Avísame cuando llegue": abre WhatsApp con el pedido de aviso ya escrito.
+export function avisarCuandoLlegue(p) {
+    const enlace = new URL(urlProducto(p), location.href).href;
+    const mensaje = `Hola Skynet Smart, avísenme cuando llegue:\n\n*${p.titulo}*\nCód.: ${p.id}\n\nLo vi aquí: ${enlace}`;
+    evento("generate_lead", { currency: "USD", value: p.precio, lead_source: "avisame" });
+    window.open(urlWhatsApp(mensaje), "_blank", "noopener");
+}
+
+// Transición de la foto de la tarjeta a la ficha (View Transitions entre páginas).
+// Solo una imagen puede llevar el nombre a la vez; la ficha la recibe por sessionStorage
+// para mostrar la foto desde el primer cuadro.
+function prepararFoto(enlace, p) {
+    document.querySelectorAll(".vt-foto").forEach((el) => el.classList.remove("vt-foto"));
+    const img = enlace.closest(".tp")?.querySelector(".tp-media img");
+    if (!img || !p.imagen) return;
+    img.classList.add("vt-foto");
+    try {
+        sessionStorage.setItem("skynet_vt_foto", JSON.stringify({ id: p.id, src: p.imagen }));
+    } catch {
+        /* modo privado sin almacenamiento: la transición sigue sin foto previa */
+    }
+}
+
 function htmlEstado(p) {
     const e = estadoStock(p);
     return `<p class="${e.clase}">${e.texto}</p>`;
@@ -58,7 +83,7 @@ export function renderTarjeta(p, indice, lista = "") {
         <div class="tp-acciones">
             ${
                 p.agotado
-                    ? `<button type="button" class="btn btn-secundario" disabled>Agotado</button>`
+                    ? `<button type="button" class="btn btn-avisame" data-avisame="${escapeHtml(p.id)}" aria-label="Avísame cuando llegue: ${escapeHtml(p.titulo)}">${ICONO_CAMPANA}Avísame</button>`
                     : `<button type="button" class="btn btn-primario" data-agregar="${escapeHtml(p.id)}">Agregar</button>`
             }
             <a href="${url}" class="btn btn-contorno" data-ver="${escapeHtml(p.id)}" data-indice="${indice}" data-lista="${escapeHtml(lista)}">Ver</a>
@@ -80,13 +105,20 @@ document.addEventListener("click", (e) => {
     const btnAgregar = e.target.closest("[data-agregar]");
     if (btnAgregar) {
         const p = registro.get(btnAgregar.dataset.agregar);
-        if (p) agregar(p);
+        if (p) agregar(p, 1, btnAgregar);
+        return;
+    }
+    const btnAvisame = e.target.closest("[data-avisame]");
+    if (btnAvisame) {
+        const p = registro.get(btnAvisame.dataset.avisame);
+        if (p) avisarCuandoLlegue(p);
         return;
     }
     const ver = e.target.closest("[data-ver]");
     if (ver) {
         const p = registro.get(ver.dataset.ver);
         if (p) {
+            prepararFoto(ver, p);
             eventoEcommerce("select_item", [itemGA(p, 1, Number(ver.dataset.indice) || 0)], {
                 item_list_name: ver.dataset.lista || undefined,
             });

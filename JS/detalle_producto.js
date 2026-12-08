@@ -1,7 +1,7 @@
 import { collection, getDocs, query, where, doc, getDoc, limit } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 import { db } from "./firebase.js";
 import { NOMBRES_CATEGORIA, TIENDA, formatoPrecio, urlWhatsApp } from "./config.js";
-import { normalizarProducto, renderTarjeta, estadoStock } from "./tarjeta.js";
+import { normalizarProducto, renderTarjeta, estadoStock, avisarCuandoLlegue, ICONO_CAMPANA } from "./tarjeta.js";
 import { iniciarCarritoUI, agregar } from "./carrito.js";
 import { evento, eventoEcommerce, itemGA } from "./analitica.js";
 import { registrarVisto } from "./inicio.js";
@@ -88,7 +88,7 @@ const CANTIDAD_MAX = 20;
 let cantidadElegida = 1;
 
 function notaStock(p) {
-    if (p.agotado) return "Escríbenos por WhatsApp y te avisamos cuando llegue.";
+    if (p.agotado) return "Pídenos un aviso y te escribimos por WhatsApp apenas vuelva a estar disponible.";
     if (p.stock === 1) return "Es la última en nuestra tienda de Cuenca. Si necesitas más, las conseguimos.";
     if (p.stock > 1 && p.stock <= 3) return `Quedan ${p.stock} en nuestra tienda de Cuenca. Si necesitas más, las conseguimos.`;
     return "Lista para retiro en Cuenca o envío a todo Ecuador.";
@@ -204,20 +204,26 @@ function pintarProducto(p) {
     const btnAgregar = $("btn-agregar-carrito");
     const btnWhatsApp = $("btn-comprar-whatsapp");
     btnWhatsApp.disabled = false;
+    btnAgregar.disabled = false;
     if (p.agotado) {
-        btnAgregar.lastChild.textContent = " Agotado";
-        btnWhatsApp.lastChild.textContent = " Consultar disponibilidad";
+        // Agotado: el botón principal pide el aviso; el de WhatsApp pregunta por alternativas.
+        btnAgregar.querySelector("svg").outerHTML = ICONO_CAMPANA;
+        btnAgregar.lastChild.textContent = " Avísame cuando llegue";
+        btnAgregar.classList.replace("btn-primario", "btn-avisame");
+        btnAgregar.addEventListener("click", () => avisarCuandoLlegue(p));
+        btnWhatsApp.lastChild.textContent = " Preguntar por alternativas";
     } else {
-        btnAgregar.disabled = false;
-        btnAgregar.addEventListener("click", () => agregar(p, cantidadElegida));
+        btnAgregar.addEventListener("click", () => agregar(p, cantidadElegida, btnAgregar));
     }
     pintarMonitorStock(p);
 
     btnWhatsApp.addEventListener("click", () => {
-        const intro = p.agotado ? "quisiera saber cuándo tendrán disponible este producto" : "estoy interesado en comprar este producto";
-        const cantidad = !p.agotado && cantidadElegida > 1 ? `\nCantidad: ${cantidadElegida}` : "";
-        const mensaje = `Hola Skynet Smart, ${intro}:\n\n*${p.titulo}*\nCódigo: ${p.id}\nPrecio: ${formatoPrecio(p.precio)}${cantidad}\n\nLo vi aquí: ${location.href}`;
-        evento("generate_lead", { currency: "USD", value: p.precio, lead_source: "producto_whatsapp" });
+        const mensaje = p.agotado
+            ? `Hola Skynet Smart, este producto aparece agotado:\n\n*${p.titulo}*\nCódigo: ${p.id}\n\n¿Tienen alguna alternativa similar?\n\nLo vi aquí: ${location.href}`
+            : `Hola Skynet Smart, estoy interesado en comprar este producto:\n\n*${p.titulo}*\nCódigo: ${p.id}\nPrecio: ${formatoPrecio(p.precio)}${
+                  cantidadElegida > 1 ? `\nCantidad: ${cantidadElegida}` : ""
+              }\n\nLo vi aquí: ${location.href}`;
+        evento("generate_lead", { currency: "USD", value: p.precio, lead_source: p.agotado ? "producto_alternativas" : "producto_whatsapp" });
         window.open(urlWhatsApp(mensaje), "_blank", "noopener");
     });
 

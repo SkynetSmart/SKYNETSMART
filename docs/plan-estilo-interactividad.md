@@ -315,6 +315,13 @@ Cada fase se puede publicar por separado. Las estimaciones son de trabajo efecti
 - Buscador con recientes y estado sin resultados.
 - "Avísame cuando llegue".
 - *Listo cuando:* todo funciona en Chrome, Safari y Firefox, y sin animación con movimiento reducido.
+- *Hecho:*
+  - **Señal** ([JS/senal.js](../JS/senal.js)): sale del botón tocado y llega al carrito que esté a la vista (el de la cabecera o el de la barra inferior en el celular). Viaja en ámbar si se pide más que el stock. El contador cambia de número al llegar.
+  - **Transición entre categorías:** el pad encendido del menú se desliza. Para eso, el pad es un `<span class="enlace-pad">` que inserta `catalogo.js`.
+  - **Transición de la tarjeta a la ficha:** la foto crece hasta la de la ficha. La ficha recibe la foto por `sessionStorage` para mostrarla desde el primer cuadro.
+  - **Buscador:** si está vacío, muestra las búsquedas recientes (`skynet_busquedas`) y las 6 categorías más visitadas (`skynet_categorias_vistas`). Si no hay resultados, sugiere categorías y ofrece WhatsApp con la búsqueda ya escrita. El evento `search` de GA4 ahora lleva el parámetro `resultados`.
+  - **"Avísame cuando llegue"** en la tarjeta y en la ficha (`lead_source: avisame`). En la ficha, el segundo botón pasa a "Preguntar por alternativas".
+  - Firefox no tiene View Transitions entre páginas: ahí la navegación es normal.
 
 **Fase 4: catálogo y ficha (2–3 días)**
 - Filtros por marca y precio con chips, guardados en la URL.

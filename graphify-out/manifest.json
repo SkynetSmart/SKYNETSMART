@@ -1,0 +1,44 @@
+{
+  "CSS/1practica.css": {
+    "mtime": 1790347001.578078,
+    "seen": 1796683265.1973963,
+    "ast_hash": "68bf716d3cd3875892bc573278197f1b",
+    "semantic_hash": "68bf716d3cd3875892bc573278197f1b"
+  },
+  "JS/1practica.js": {
+    "mtime": 1790347003.688767,
+    "seen": 1796683265.1973963,
+    "ast_hash": "7bc2e17d1d1a06683802e5f1e36c64dc",
+    "semantic_hash": "7bc2e17d1d1a06683802e5f1e36c64dc"
+  },
+  "JS/catalogo.js": {
+    "mtime": 1790347003.688767,
+    "seen": 1796683265.1973963,
+    "ast_hash": "48e5c968314f04ddc9e11d9b339a83b8",
+    "semantic_hash": "48e5c968314f04ddc9e11d9b339a83b8"
+  },
+  "JS/detalle_producto.js": {
+    "mtime": 1795622128.2462194,
+    "seen": 1796683265.1973963,
+    "ast_hash": "93cae8636fd28babe26269a4185de17f",
+    "semantic_hash": "93cae8636fd28babe26269a4185de17f"
+  },
+  "admin.html": {
+    "mtime": 1795532941.3296115,
+    "seen": 1796683265.1973963,
+    "ast_hash": "acc841416ff523ed5825801328d7e2c2",
+    "semantic_hash": "acc841416ff523ed5825801328d7e2c2"
+  },
+  "index.html": {
+    "mtime": 1795622168.0209599,
+    "seen": 1796683265.1973963,
+    "ast_hash": "c1f554b98e393fb685c9bae19ab52019",
+    "semantic_hash": "c1f554b98e393fb685c9bae19ab52019"
+  },
+  "producto.html": {
+    "mtime": 1795622053.1005635,
+    "seen": 1796683265.1973963,
+    "ast_hash": "d176fe7fc8a97fb45ad72f9f1cc68536",
+    "semantic_hash": "d176fe7fc8a97fb45ad72f9f1cc68536"
+  }
+}

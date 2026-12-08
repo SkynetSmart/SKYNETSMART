@@ -5,7 +5,7 @@ import { normalizarProducto, renderTarjeta, renderSkeleton, urlProducto } from "
 import { iniciarCarritoUI } from "./carrito.js";
 import { evento, eventoEcommerce, itemGA } from "./analitica.js";
 import { pintarInicio } from "./inicio.js";
-import { prepararSalto } from "./cabecera.js";
+import { prepararSalto, silenciarTransicion } from "./cabecera.js";
 
 // Clave = slug de la URL y valor de `categoria` en Firestore. El id de cada sección en index.html es su nombre visible.
 const GALERIAS = {
@@ -123,6 +123,59 @@ let errorCarga = false;
 const estado = { orden: "recomendado", soloDisponibles: false };
 let seccionActual = null;
 let ultimoTerminoRegistrado = null;
+const menosMovimiento = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+// ---------- Memoria local: búsquedas recientes y categorías más visitadas ----------
+
+const CLAVE_BUSQUEDAS = "skynet_busquedas";
+const CLAVE_VISITAS = "skynet_categorias_vistas";
+const CATEGORIAS_POPULARES = ["computadoras", "componentes", "accesorios", "perifericos", "suministros", "redes"];
+
+function leerLocal(clave, porDefecto) {
+    try {
+        return JSON.parse(localStorage.getItem(clave)) ?? porDefecto;
+    } catch {
+        return porDefecto;
+    }
+}
+
+function guardarLocal(clave, valor) {
+    try {
+        localStorage.setItem(clave, JSON.stringify(valor));
+    } catch {
+        /* sin almacenamiento disponible */
+    }
+}
+
+function guardarBusqueda(q) {
+    const clave = normalizar(q).trim();
+    const lista = leerLocal(CLAVE_BUSQUEDAS, []).filter((b) => normalizar(b).trim() !== clave);
+    guardarLocal(CLAVE_BUSQUEDAS, [q, ...lista].slice(0, 6));
+}
+
+function contarVisita(categoria) {
+    const visitas = leerLocal(CLAVE_VISITAS, {});
+    visitas[categoria] = (visitas[categoria] || 0) + 1;
+    guardarLocal(CLAVE_VISITAS, visitas);
+}
+
+// Las 6 más visitadas por este cliente, completadas con las populares de la tienda.
+function categoriasSugeridas() {
+    const visitas = leerLocal(CLAVE_VISITAS, {});
+    const propias = Object.keys(visitas)
+        .filter((c) => CATEGORIAS[c])
+        .sort((a, b) => visitas[b] - visitas[a]);
+    return [...new Set([...propias, ...CATEGORIAS_POPULARES])].slice(0, 6);
+}
+
+function htmlChipsCategorias(clase = "chip-categoria", conRol = false) {
+    return categoriasSugeridas()
+        .map(
+            (c, i) =>
+                `<a href="#/c/${c}" class="${clase}"${conRol ? ` role="option" id="sug-c${i}"` : ""}>${escapeHtml(CATEGORIAS[c].nombre)}</a>`
+        )
+        .join("");
+}
 
 const pantallaInicio = document.getElementById("pantallaInicio");
 const inputBuscar = document.getElementById("buscar");
@@ -223,11 +276,22 @@ function pintar(seccion, galeria, lista, { categoria = null, nombreLista = "", t
     conteo.textContent = `${visibles.length} producto${visibles.length === 1 ? "" : "s"}`;
 
     if (!visibles.length) {
-        const consulta = termino ? `Hola Skynet Smart, estoy buscando: ${termino}` : `Hola Skynet Smart, busco productos de ${nombreLista}`;
+        const consulta = termino
+            ? `Hola Skynet Smart, estoy buscando: ${termino}. ¿Lo tienen o lo pueden conseguir?`
+            : `Hola Skynet Smart, busco productos de ${nombreLista}`;
+        const filtrado = estado.soloDisponibles && lista.length > 0;
         galeria.innerHTML = `
             <div class="catalogo-vacio">
-                <p>No encontramos productos${termino ? ` para “${escapeHtml(termino)}”` : " aquí"}.</p>
+                <p class="vacio-titulo">No encontramos productos${termino ? ` para “${escapeHtml(termino)}”` : " aquí"}.</p>
+                ${
+                    filtrado
+                        ? `<p>Hay ${lista.length} agotado${lista.length === 1 ? "" : "s"}. Quita “Solo disponibles” para verlos.</p>`
+                        : termino
+                        ? `<p>Revisa la ortografía, prueba con menos palabras o pregúntanos: muchas cosas las conseguimos bajo pedido.</p>`
+                        : ""
+                }
                 <a class="btn btn-wa" href="${urlWhatsApp(consulta)}" target="_blank" rel="noopener">Pregúntanos por WhatsApp</a>
+                ${termino ? `<div class="vacio-categorias"><span>O explora una categoría</span><div class="chips-categorias">${htmlChipsCategorias()}</div></div>` : ""}
             </div>`;
         return;
     }
@@ -297,6 +361,7 @@ function renderRuta() {
             const lista = productos && productos.filter((p) => p.categoria === ruta.categoria && (ruta.sub === "todo" || p.subcategoria === ruta.sub));
             pintar(seccion, document.getElementById(cat.galeria), lista, { categoria: ruta.categoria, nombreLista: cat.nombre });
         }
+        if (seccionActual !== cat.seccion) contarVisita(ruta.categoria);
         irArriba(cat.seccion);
         return;
     }
@@ -307,12 +372,15 @@ function renderRuta() {
     inputBuscar.value = ruta.q;
     document.getElementById("resultados-titulo").textContent =
         ruta.tipo === "marca" ? `Marca: ${ruta.q.toUpperCase()}` : `Resultados para “${ruta.q}”`;
-    pintar(seccion, document.getElementById("galeriaResultados"), productos && buscar(ruta.q), {
+    const resultados = productos && buscar(ruta.q);
+    pintar(seccion, document.getElementById("galeriaResultados"), resultados, {
         nombreLista: ruta.tipo === "marca" ? `Marca ${ruta.q}` : "Búsqueda",
         termino: ruta.q,
     });
     if (productos && ultimoTerminoRegistrado !== ruta.q) {
-        evento("search", { search_term: ruta.q });
+        // `resultados` permite ver en GA4 qué buscan los clientes y no encuentran (= 0).
+        evento("search", { search_term: ruta.q, resultados: resultados.length });
+        if (ruta.tipo === "buscar") guardarBusqueda(ruta.q);
         ultimoTerminoRegistrado = ruta.q;
     }
     irArriba(`${ruta.tipo}:${ruta.q}`);
@@ -342,9 +410,37 @@ function cerrarSugerencias() {
     inputBuscar.removeAttribute("aria-activedescendant");
 }
 
+const ICONO_RELOJ = `<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 3.5a.5.5 0 0 0-1 0V9a.5.5 0 0 0 .252.434l3.5 2a.5.5 0 0 0 .496-.868L8 8.71z"/><path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16m7-8A7 7 0 1 1 1 8a7 7 0 0 1 14 0"/></svg>`;
+
+// Buscador enfocado y vacío: búsquedas recientes + categorías sugeridas.
+function pintarPanelInicial() {
+    const recientes = leerLocal(CLAVE_BUSQUEDAS, []);
+    caja.innerHTML = `
+        ${
+            recientes.length
+                ? `<div class="sug-grupo">
+                <div class="sug-cabecera"><span id="sug-recientes-titulo">Búsquedas recientes</span><button type="button" class="btn-texto sug-borrar">Borrar</button></div>
+                ${recientes
+                    .map(
+                        (b, i) =>
+                            `<a href="#/buscar/${encodeURIComponent(b)}" class="sug-reciente" role="option" id="sug-r${i}">${ICONO_RELOJ}<span>${escapeHtml(b)}</span></a>`
+                    )
+                    .join("")}
+            </div>`
+                : ""
+        }
+        <div class="sug-grupo">
+            <div class="sug-cabecera"><span>Categorías</span></div>
+            <div class="sug-chips">${htmlChipsCategorias("sug-chip", true)}</div>
+        </div>`;
+    indiceActivo = -1;
+    caja.hidden = false;
+    inputBuscar.setAttribute("aria-expanded", "true");
+}
+
 function pintarSugerencias() {
     const q = inputBuscar.value.trim();
-    if (!q) return cerrarSugerencias();
+    if (!q) return pintarPanelInicial();
     if (!productos) {
         caja.innerHTML = `<div class="sug-vacio">Cargando catálogo…</div>`;
     } else {
@@ -362,7 +458,9 @@ function pintarSugerencias() {
                   )
                   .join("") +
               `<a href="#/buscar/${encodeURIComponent(q)}" class="sug-todos" role="option" id="sug-todos">Ver todos los resultados (${resultados.length})</a>`
-            : `<div class="sug-vacio">Sin resultados para “${escapeHtml(q)}”</div>`;
+            : `<div class="sug-vacio">Sin resultados para “${escapeHtml(q)}”.
+                 <a href="${urlWhatsApp(`Hola Skynet Smart, estoy buscando: ${q}. ¿Lo tienen o lo pueden conseguir?`)}" target="_blank" rel="noopener" class="sug-wa" role="option" id="sug-wa">Pregúntanos por WhatsApp</a>
+               </div>`;
     }
     indiceActivo = -1;
     caja.hidden = false;
@@ -382,11 +480,9 @@ inputBuscar.addEventListener("input", () => {
     clearTimeout(temporizador);
     temporizador = setTimeout(pintarSugerencias, 150);
 });
-inputBuscar.addEventListener("focus", () => {
-    if (inputBuscar.value.trim()) pintarSugerencias();
-});
+inputBuscar.addEventListener("focus", pintarSugerencias);
 inputBuscar.addEventListener("keydown", (e) => {
-    const opciones = [...caja.querySelectorAll(".sug-item, .sug-todos")];
+    const opciones = [...caja.querySelectorAll('[role="option"]')];
     if (e.key === "ArrowDown" && !caja.hidden && opciones.length) {
         e.preventDefault();
         indiceActivo = (indiceActivo + 1) % opciones.length;
@@ -413,7 +509,18 @@ formBuscar.addEventListener("submit", (e) => {
     else location.hash = destino;
 });
 caja.addEventListener("click", (e) => {
-    if (e.target.closest(".sug-todos")) cerrarSugerencias();
+    if (e.target.closest(".sug-borrar")) {
+        // El botón desaparece al repintar: sin esto, el clic "fuera del buscador" cerraría el panel.
+        e.stopPropagation();
+        guardarLocal(CLAVE_BUSQUEDAS, []);
+        pintarPanelInicial();
+        inputBuscar.focus({ preventScroll: true });
+        return;
+    }
+    if (e.target.closest(".sug-todos, .sug-reciente, .sug-chip, .sug-wa")) {
+        cerrarSugerencias();
+        inputBuscar.blur();
+    }
 });
 
 // ---------- Eventos globales ----------
@@ -501,7 +608,20 @@ window.filtrarPorMarca = (marca) => {
     location.hash = `#/marca/${encodeURIComponent(marca)}`;
 };
 
-window.addEventListener("hashchange", renderRuta);
+// Cambio de vista con View Transition: la cuadrícula se funde y el pad encendido del
+// menú se desliza a la nueva categoría. Sin soporte o con movimiento reducido, cambia directo.
+function conTransicion(cambio) {
+    if (!document.startViewTransition || menosMovimiento.matches || document.hidden) return cambio();
+    silenciarTransicion(document.startViewTransition(cambio));
+}
+
+// Cada enlace del menú lleva su pad como elemento real (no ::after) para poder
+// darle nombre de transición al pad activo.
+document.querySelectorAll(".carrusel .enlace").forEach((a) => {
+    a.insertAdjacentHTML("beforeend", '<span class="enlace-pad" aria-hidden="true"></span>');
+});
+
+window.addEventListener("hashchange", () => conTransicion(renderRuta));
 
 iniciarCarritoUI();
 renderRuta();

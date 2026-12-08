@@ -47,6 +47,14 @@ window.addEventListener("scrollend", () => {
     }
 });
 
+// Una View Transition abortada (página lenta, otra navegación encima) no es un error:
+// la navegación ocurre igual, solo sin animación. Se evita el rechazo sin manejar en consola.
+export function silenciarTransicion(vt) {
+    if (!vt) return;
+    [vt.ready, vt.finished, vt.updateCallbackDone].forEach((p) => p?.catch(() => {}));
+}
+window.addEventListener("pageswap", (e) => silenciarTransicion(e.viewTransition));
+
 window.addEventListener(
     "scroll",
     () => {

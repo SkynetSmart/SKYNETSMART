@@ -29,7 +29,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Tektur:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="CSS/1practica.css?v=3.1">
-    <link rel="stylesheet" href="CSS/tienda.css?v=2.1">
+    <link rel="stylesheet" href="CSS/tienda.css?v=2.2">
 </head>
 <body class="pagina-producto">
 
@@ -67,7 +67,25 @@
     <main class="contenedor-detalle-producto" id="contenido" tabindex="-1">
         <div class="detalle-izq">
             <div class="caja-imagen-principal skeleton skel-img" id="caja-img-skeleton">
-                <img id="prod-imagen" alt="" style="opacity: 0; transition: opacity 0.5s ease;" fetchpriority="high">
+                <img id="prod-imagen" class="vt-foto" alt="" style="opacity: 0; transition: opacity 0.5s ease;" fetchpriority="high">
+                <script>
+                    // Si se llegó desde una tarjeta, la foto (ya en caché) se muestra desde el primer
+                    // cuadro para que la transición de página la "haga crecer" sin parpadeo.
+                    (function () {
+                        var img = document.getElementById("prod-imagen");
+                        try {
+                            var d = JSON.parse(sessionStorage.getItem("skynet_vt_foto") || "null");
+                            var id = new URLSearchParams(location.search).get("id");
+                            if (d && d.src && d.id === id) {
+                                img.src = d.src;
+                                img.style.opacity = "1";
+                                img.parentElement.classList.remove("skeleton", "skel-img");
+                                return;
+                            }
+                        } catch (e) {}
+                        img.classList.remove("vt-foto");
+                    })();
+                </script>
             </div>
             <div class="caja-miniaturas" id="contenedor-miniaturas"></div>
         </div>
@@ -137,6 +155,6 @@
         </article>
     </footer>
 
-    <script type="module" src="JS/detalle_producto.js?v=3.2"></script>
+    <script type="module" src="JS/detalle_producto.js?v=3.3"></script>
 </body>
 </html>
