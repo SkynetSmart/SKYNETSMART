@@ -1,390 +1,482 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
-import { getFirestore, collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+import { collection, getDocs } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+import { db } from "./firebase.js";
+import { NOMBRES_CATEGORIA, escapeHtml, formatoPrecio, normalizar, urlWhatsApp } from "./config.js";
+import { normalizarProducto, renderTarjeta, renderSkeleton, urlProducto } from "./tarjeta.js";
+import { iniciarCarritoUI } from "./carrito.js";
+import { evento, eventoEcommerce, itemGA } from "./analitica.js";
 
-const firebaseConfig = {
-  apiKey: "AIzaSyDawRJ_UEd60LCwxD3Lk-eZsmMffpjWXlg",
-  authDomain: "skynetsmart-a9521.firebaseapp.com",
-  projectId: "skynetsmart-a9521",
-  storageBucket: "skynetsmart-a9521.firebasestorage.app",
-  messagingSenderId: "601143108776",
-  appId: "1:601143108776:web:de56547394c4293e8e0e9d",
-  measurementId: "G-WRF55Q2CB5"
+// Clave = slug de la URL y valor de `categoria` en Firestore. El id de cada sección en index.html es su nombre visible.
+const GALERIAS = {
+    computadoras: "galeriacomputadoras",
+    celulares: "galeriaCelulares",
+    componentes: "galeriaComponentes",
+    accesorios: "galeriaAccesorios",
+    perifericos: "galeriaPerifericos",
+    impresoras: "galeriaImpresoras",
+    suministros: "galeriaSuministros",
+    redes: "galeriaRedes",
+    servicios: null,
+    proteccion: "galeriaProteccion",
+    software: "galeriaSoftware",
+    varios: "galeriaVarios",
+};
+const CATEGORIAS = Object.fromEntries(
+    Object.entries(GALERIAS).map(([slug, galeria]) => [slug, { seccion: NOMBRES_CATEGORIA[slug], nombre: NOMBRES_CATEGORIA[slug], galeria }])
+);
+
+const PILDORAS = {
+    btnSubTodo: ["suministros", "todo"],
+    btnSubTinta: ["suministros", "Tinta"],
+    btnSubLaser: ["suministros", "Laser"],
+    btnSubTermico: ["suministros", "Termico"],
+    btnSubMatricial: ["suministros", "Matricial"],
+
+    btnPeriTodo: ["perifericos", "todo"],
+    btnPeriMonitores: ["perifericos", "monitores"],
+    btnPeriTeclados: ["perifericos", "teclados"],
+    btnPeriMouses: ["perifericos", "mouses"],
+    btnPeriCamaras: ["perifericos", "camaras"],
+    btnPeriAudio: ["perifericos", "audio-domotica"],
+    btnPeriMemorias: ["perifericos", "almacenamiento-extra"],
+    btnPeriVarios: ["perifericos", "accesorios-varios"],
+
+    btnCompTodo: ["componentes", "todo"],
+    btnCompMainboard: ["componentes", "mainboard"],
+    btnCompAlmacenamiento: ["componentes", "almacenamiento"],
+    btnCompProcesador: ["componentes", "procesador"],
+    btnCompTarjetaVideo: ["componentes", "tarjetavideo"],
+    btnCompRam: ["componentes", "ram"],
+    btnCompCase: ["componentes", "case"],
+    btnCompFuente: ["componentes", "fuente"],
+    btnCompRefrigeracion: ["componentes", "refrigeracion"],
+
+    btnAccTodo: ["accesorios", "todo"],
+    btnAccCargadores: ["accesorios", "cargadores-cables"],
+    btnAccCables: ["accesorios", "cables-adaptadores"],
+    btnAccHubs: ["accesorios", "hubs-multipuertos"],
+    btnAccFundas: ["accesorios", "fundas-mochilas"],
+    btnAccAlmacenamiento: ["accesorios", "almacenamiento-externo"],
+    btnAccRepuestos: ["accesorios", "repuestos-laptop"],
+    btnAccOtros: ["accesorios", "otros-accesorios"],
+
+    btnVarTodo: ["varios", "todo"],
+    btnVarBiometricos: ["varios", "biometricos-seguridad"],
+    btnVarPuntoVenta: ["varios", "punto-venta"],
+    btnVarVideo: ["varios", "video-streaming"],
+    btnVarTelefonia: ["varios", "telefonia"],
+    btnVarSoportes: ["varios", "soportes"],
+    btnVarLimpieza: ["varios", "limpieza-repuestos"],
+    btnVarWearables: ["varios", "wearables"],
+    btnVarOtros: ["varios", "otros-varios"],
 };
 
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
+const ORDEN_SUBCATEGORIA = {
+    componentes: { mainboard: 1, almacenamiento: 2, procesador: 3, tarjetavideo: 4, ram: 5, case: 6, fuente: 7, refrigeracion: 8 },
+    perifericos: { monitores: 1, teclados: 2, mouses: 3, camaras: 4, "audio-domotica": 5, "almacenamiento-extra": 6, "accesorios-varios": 7 },
+};
 
-// FUNCIÓN PARA CAMBIAR IMAGEN
-window.alternarFotos = function(id) {
-    const img1 = document.getElementById(`img1_${id}`);
-    const img2 = document.getElementById(`img2_${id}`);
-    
-    if (img1 && img2) {
-        if (img1.style.display !== 'none') {
-            img1.style.display = 'none';
-            img2.style.display = 'block';
-        } else {
-            img1.style.display = 'block';
-            img2.style.display = 'none';
-        }
-    }
+function prioridadFamiliaSuministro(t) {
+    if (t.includes("544")) return 10;
+    if (t.includes("504")) return 20;
+    if (t.includes("664")) return 30;
+    if (t.includes("t748xxl")) return 40;
+    if (t.includes("canon")) return 50;
+    if (t.includes("almohadilla") || t.includes("mantenimiento")) return 60;
+    if (t.includes("bond") || t.includes("resma")) return 70;
+    if (t.includes("toner")) return 80;
+    if (t.includes("ribbon")) return 90;
+    if (t.includes("termico")) return 100;
+    if (t.includes("etiqueta")) return 110;
+    if (t.includes("quimico")) return 120;
+    if (t.includes("cinta")) return 130;
+    return 999;
 }
 
-async function cargarProductos(categoria, subcategoria = "todo") {
-    
-    // --- 1. EL SEMÁFORO CORREGIDO ---
-    let contenedor;
+function prioridadColor(t) {
+    if (t.includes("negro")) return 1;
+    if (t.includes("cyan")) return 2;
+    if (t.includes("magenta")) return 3;
+    if (t.includes("amarillo")) return 4;
+    return 5;
+}
 
+function comparadorRecomendado(categoria) {
+    const porTitulo = (a, b) => a.titulo.localeCompare(b.titulo);
+    const mapa = ORDEN_SUBCATEGORIA[categoria];
+    if (mapa) {
+        return (a, b) => (mapa[a.subcategoria] || 99) - (mapa[b.subcategoria] || 99) || porTitulo(a, b);
+    }
     if (categoria === "suministros") {
-        contenedor = document.getElementById('galeriaSuministros');
-    } else if (categoria === "computadoras") {
-        contenedor = document.getElementById('galeriacomputadoras');
-    } else if (categoria === "celulares") {
-        contenedor = document.getElementById('galeriaCelulares');
-    } else if (categoria === "accesorios") {
-        contenedor = document.getElementById('galeriaAccesorios');
-    } else if (categoria === "impresoras") {
-        contenedor = document.getElementById('galeriaImpresoras');
-    } else if (categoria === "software") {
-        contenedor = document.getElementById('galeriaSoftware'); 
-    } else if (categoria === "proteccion") {
-        contenedor = document.getElementById('galeriaProteccion');
-    } else if (categoria === "varios") {
-        contenedor = document.getElementById('galeriaVarios'); 
-    } else if (categoria === "redes") {
-        contenedor = document.getElementById('galeriaRedes'); 
-    } else if (categoria === "servicios") { // <-- ¡CORREGIDO EL ERROR DE TIPO AQUÍ!
-        contenedor = document.getElementById('galeriaServicios'); 
-    } else if (categoria === "perifericos") {
-        contenedor = document.getElementById('galeriaPerifericos'); 
-    } else if (categoria === "componentes") {
-        contenedor = document.getElementById('galeriaComponentes'); 
+        return (a, b) =>
+            prioridadFamiliaSuministro(a._titulo) - prioridadFamiliaSuministro(b._titulo) ||
+            prioridadColor(a._titulo) - prioridadColor(b._titulo);
+    }
+    return porTitulo;
+}
+
+// ---------- Estado ----------
+
+let productos = null;
+let errorCarga = false;
+const estado = { orden: "recomendado", soloDisponibles: false };
+let seccionActual = null;
+let ultimoTerminoRegistrado = null;
+
+const pantallaInicio = document.getElementById("pantallaInicio");
+const inputBuscar = document.getElementById("buscar");
+
+async function cargarCatalogo() {
+    try {
+        const snap = await getDocs(collection(db, "productos"));
+        productos = snap.docs.map((d) => {
+            const p = normalizarProducto(d.id, d.data());
+            p._titulo = normalizar(p.titulo);
+            p._busqueda = normalizar([p.titulo, p.marca, p.categoria, p.subcategoria, p.id].join(" "));
+            return p;
+        });
+    } catch (err) {
+        console.error("Error al cargar productos:", err);
+        errorCarga = true;
+        productos = [];
+    }
+    renderRuta();
+    if (document.activeElement === inputBuscar && inputBuscar.value.trim()) pintarSugerencias();
+}
+
+// ---------- Búsqueda ----------
+
+function buscar(q) {
+    const tokens = normalizar(q).split(/\s+/).filter(Boolean);
+    if (!tokens.length || !productos) return [];
+    const frase = tokens.join(" ");
+    return productos
+        .filter((p) => CATEGORIAS[p.categoria]?.galeria && tokens.every((t) => p._busqueda.includes(t)))
+        .map((p) => ({
+            p,
+            puntaje:
+                (p._titulo.startsWith(frase) ? 3 : 0) +
+                (p._titulo.includes(frase) ? 2 : 0) +
+                tokens.filter((t) => p._titulo.includes(t)).length,
+        }))
+        .sort((a, b) => b.puntaje - a.puntaje)
+        .map((x) => x.p);
+}
+
+// ---------- Ordenar / filtrar ----------
+
+function compararPrecio(a, b, signo) {
+    const sinA = !(a.precio > 0);
+    const sinB = !(b.precio > 0);
+    if (sinA || sinB) return sinA - sinB;
+    return (a.precio - b.precio) * signo;
+}
+
+function ordenar(lista, categoria) {
+    const copia = lista.slice();
+    if (estado.orden === "precio-asc") copia.sort((a, b) => compararPrecio(a, b, 1));
+    else if (estado.orden === "precio-desc") copia.sort((a, b) => compararPrecio(a, b, -1));
+    else if (categoria) copia.sort(comparadorRecomendado(categoria));
+    return copia.sort((a, b) => a.agotado - b.agotado);
+}
+
+function asegurarBarra(seccion, galeria) {
+    let barra = seccion.querySelector(".barra-catalogo");
+    if (!barra) {
+        barra = document.createElement("div");
+        barra.className = "barra-catalogo";
+        barra.innerHTML = `
+            <span class="barra-conteo" aria-live="polite"></span>
+            <label class="barra-orden">Ordenar
+                <select data-orden>
+                    <option value="recomendado">Recomendado</option>
+                    <option value="precio-asc">Precio: menor a mayor</option>
+                    <option value="precio-desc">Precio: mayor a menor</option>
+                </select>
+            </label>
+            <label class="barra-disponibles"><input type="checkbox" data-disponibles> Solo disponibles</label>`;
+        const contenedor = galeria.parentElement;
+        contenedor.parentElement.insertBefore(barra, contenedor);
+    }
+    barra.querySelector("[data-orden]").value = estado.orden;
+    barra.querySelector("[data-disponibles]").checked = estado.soloDisponibles;
+    return barra;
+}
+
+function pintar(seccion, galeria, lista, { categoria = null, nombreLista = "", termino = "" } = {}) {
+    const conteo = asegurarBarra(seccion, galeria).querySelector(".barra-conteo");
+
+    if (lista === null) {
+        conteo.textContent = "Cargando productos…";
+        galeria.innerHTML = renderSkeleton();
+        return;
+    }
+    if (errorCarga) {
+        conteo.textContent = "";
+        galeria.innerHTML = `<div class="catalogo-vacio"><p>No pudimos cargar el catálogo.</p><button type="button" class="btn btn-primario" onclick="location.reload()">Reintentar</button></div>`;
+        return;
     }
 
-    if (!contenedor) return; 
+    let visibles = ordenar(lista, categoria);
+    if (estado.soloDisponibles) visibles = visibles.filter((p) => !p.agotado);
+    conteo.textContent = `${visibles.length} producto${visibles.length === 1 ? "" : "s"}`;
 
-    contenedor.innerHTML = "<p> </p>"; 
+    if (!visibles.length) {
+        const consulta = termino ? `Hola Skynet Smart, estoy buscando: ${termino}` : `Hola Skynet Smart, busco productos de ${nombreLista}`;
+        galeria.innerHTML = `
+            <div class="catalogo-vacio">
+                <p>No encontramos productos${termino ? ` para “${escapeHtml(termino)}”` : " aquí"}.</p>
+                <a class="btn btn-wa" href="${urlWhatsApp(consulta)}" target="_blank" rel="noopener">Pregúntanos por WhatsApp</a>
+            </div>`;
+        return;
+    }
 
-    try {
-        const productosRef = collection(db, "productos");
-        let consulta;
+    galeria.innerHTML = visibles.map((p, i) => renderTarjeta(p, i, nombreLista)).join("");
+    eventoEcommerce("view_item_list", visibles.slice(0, 20).map((p, i) => itemGA(p, 1, i)), { item_list_name: nombreLista });
+}
 
-        // --- 2. FILTRAMOS EN FIREBASE ---
-        if (subcategoria === "todo") {
-            consulta = query(productosRef, where("categoria", "==", categoria));
-        } else {
-            consulta = query(productosRef, 
-                where("categoria", "==", categoria), 
-                where("subcategoria", "==", subcategoria)
-            );
+// ---------- Router ----------
+
+function leerRuta() {
+    const crudo = location.hash.replace(/^#\/?/, "");
+    const [tipo, ...resto] = crudo.split("/");
+    const dec = (s) => {
+        try {
+            return decodeURIComponent(s);
+        } catch {
+            return s;
         }
+    };
+    if (tipo === "c" && CATEGORIAS[resto[0]]) return { tipo: "categoria", categoria: resto[0], sub: resto[1] ? dec(resto[1]) : "todo" };
+    if (tipo === "buscar" && resto.join("")) return { tipo: "buscar", q: dec(resto.join("/")) };
+    if (tipo === "marca" && resto[0]) return { tipo: "marca", q: dec(resto[0]) };
+    return { tipo: "inicio" };
+}
 
-        const querySnapshot = await getDocs(consulta);
-        
-        let listaProductos = [];
-        querySnapshot.forEach((doc) => {
-            listaProductos.push({ id: doc.id, ...doc.data() });
+function mostrarSolo(seccion) {
+    document.querySelectorAll(".seccion-oculta.seccion-activa").forEach((s) => s.classList.remove("seccion-activa"));
+    pantallaInicio.hidden = Boolean(seccion);
+    if (seccion) seccion.classList.add("seccion-activa");
+}
+
+function marcarMenu(categoria) {
+    document.querySelectorAll(".carrusel .enlace").forEach((a) => {
+        a.classList.toggle("activo", a.getAttribute("href") === `#/c/${categoria}`);
+    });
+}
+
+function irArriba(seccionId) {
+    if (seccionActual !== seccionId) window.scrollTo({ top: 0 });
+    seccionActual = seccionId;
+}
+
+function renderRuta() {
+    const ruta = leerRuta();
+    cerrarSugerencias();
+
+    if (ruta.tipo === "inicio") {
+        mostrarSolo(null);
+        marcarMenu(null);
+        inputBuscar.value = "";
+        irArriba(null);
+        return;
+    }
+
+    if (ruta.tipo === "categoria") {
+        const cat = CATEGORIAS[ruta.categoria];
+        const seccion = document.getElementById(cat.seccion);
+        mostrarSolo(seccion);
+        marcarMenu(ruta.categoria);
+        inputBuscar.value = "";
+        seccion.querySelectorAll(".btn-pildora, .btn-suministro").forEach((b) => {
+            b.classList.toggle("activo", PILDORAS[b.id]?.[1] === ruta.sub);
         });
-
-       // --- 3. MOTOR DE ORDENAMIENTO ---
-        function obtenerPrioridadFamilia(titulo) {
-            const t = titulo.toLowerCase();
-            if (t.includes("544")) return 10;
-            if (t.includes("504")) return 20;
-            if (t.includes("664")) return 30;
-            if (t.includes("t748xxl")) return 40;
-            if (t.includes("canon")) return 50;
-            if (t.includes("almohadilla") || t.includes("mantenimiento")) return 60;
-            if (t.includes("bond") || t.includes("resma")) return 70;
-            if (t.includes("toner")) return 80;
-            if (t.includes("ribbon")) return 90;
-            if (t.includes("térmico") || t.includes("termico")) return 100;
-            if (t.includes("etiqueta")) return 110;
-            if (t.includes("químico") || t.includes("quimico")) return 120;
-            if (t.includes("cinta")) return 130;
-            return 999; 
+        if (cat.galeria) {
+            const lista = productos && productos.filter((p) => p.categoria === ruta.categoria && (ruta.sub === "todo" || p.subcategoria === ruta.sub));
+            pintar(seccion, document.getElementById(cat.galeria), lista, { categoria: ruta.categoria, nombreLista: cat.nombre });
         }
+        irArriba(cat.seccion);
+        return;
+    }
 
-        function obtenerPrioridadColor(titulo) {
-            const t = titulo.toLowerCase();
-            if (t.includes("negro")) return 1;
-            if (t.includes("cyan")) return 2;
-            if (t.includes("magenta")) return 3;
-            if (t.includes("amarillo")) return 4;
-            return 5; 
-        }
+    const seccion = document.getElementById("Resultados");
+    mostrarSolo(seccion);
+    marcarMenu(null);
+    inputBuscar.value = ruta.q;
+    document.getElementById("resultados-titulo").textContent =
+        ruta.tipo === "marca" ? `Marca: ${ruta.q.toUpperCase()}` : `Resultados para “${ruta.q}”`;
+    pintar(seccion, document.getElementById("galeriaResultados"), productos && buscar(ruta.q), {
+        nombreLista: ruta.tipo === "marca" ? `Marca ${ruta.q}` : "Búsqueda",
+        termino: ruta.q,
+    });
+    if (productos && ultimoTerminoRegistrado !== ruta.q) {
+        evento("search", { search_term: ruta.q });
+        ultimoTerminoRegistrado = ruta.q;
+    }
+    irArriba(`${ruta.tipo}:${ruta.q}`);
+}
 
-        listaProductos.sort((a, b) => {
-            if (categoria === "componentes") {
-                const ordenComponentes = { "mainboard": 1, "almacenamiento": 2, "procesador": 3, "tarjetavideo": 4, "ram": 5, "case": 6, "fuente": 7, "refrigeracion": 8 };
-                const prioA = ordenComponentes[a.subcategoria] || 99;
-                const prioB = ordenComponentes[b.subcategoria] || 99;
-                if (prioA !== prioB) return prioA - prioB; 
-                return a.titulo.localeCompare(b.titulo); 
-            }
-            else if (categoria === "perifericos") {
-                const ordenPerifericos = { "monitores": 1, "teclados": 2, "mouses": 3, "camaras": 4, "audio-domotica": 5, "almacenamiento-extra": 6, "accesorios-varios": 7 };
-                const prioA = ordenPerifericos[a.subcategoria] || 99;
-                const prioB = ordenPerifericos[b.subcategoria] || 99;
-                if (prioA !== prioB) return prioA - prioB; 
-                return a.titulo.localeCompare(b.titulo); 
-            }
-            else if (categoria === "suministros") {
-                const prioFamiliaA = obtenerPrioridadFamilia(a.titulo);
-                const prioFamiliaB = obtenerPrioridadFamilia(b.titulo);
-                if (prioFamiliaA !== prioFamiliaB) return prioFamiliaA - prioFamiliaB; 
-                return obtenerPrioridadColor(a.titulo) - obtenerPrioridadColor(b.titulo);
-            }
-            else {
-                return a.titulo.localeCompare(b.titulo); 
-            }
-        });
+// ---------- Sugerencias del buscador ----------
 
-        contenedor.innerHTML = ""; 
+const formBuscar = inputBuscar.closest("form");
+const caja = document.createElement("div");
+caja.className = "sugerencias";
+caja.id = "sugerencias";
+caja.setAttribute("role", "listbox");
+caja.hidden = true;
+formBuscar.appendChild(caja);
+inputBuscar.setAttribute("role", "combobox");
+inputBuscar.setAttribute("aria-autocomplete", "list");
+inputBuscar.setAttribute("aria-controls", "sugerencias");
+inputBuscar.setAttribute("aria-expanded", "false");
 
-        if (listaProductos.length === 0) {
-            contenedor.innerHTML = `<h3>No hay productos en ${subcategoria}.</h3>`;
-            return;
-        }
+let indiceActivo = -1;
+let temporizador;
 
-       // --- 4. DIBUJAMOS LAS TARJETAS (CON ENLACE A DETALLE) ---
-        listaProductos.forEach((producto) => {
-            const id = producto.id;
-            const claseAgotado = producto.agotado ? 'agotado' : '';
-            
-            // LA SOLUCIÓN: Si no existe codigo_caos, usa codigoInterno por defecto.
-            const codigoParaUrl = producto.codigo_caos || producto.codigoInterno || id;
+function cerrarSugerencias() {
+    caja.hidden = true;
+    indiceActivo = -1;
+    inputBuscar.setAttribute("aria-expanded", "false");
+    inputBuscar.removeAttribute("aria-activedescendant");
+}
 
-            // Creamos la tarjeta. Nota que ahora la imagen y el título YA USAN codigoParaUrl
-            const tarjeta = `
-                <div class="tarjeta item-suministro ${claseAgotado}">
-                    <a href="producto.html?id=${codigoParaUrl}" style="text-decoration: none; color: inherit;">
-                        <div class="contenedor-imagen-standard">
-                            <img src="${producto.imagen}">
-                        </div>
-                        <h3 class="titulocompu1">${producto.titulo}</h3>
-                    </a>
-                    
-                    <details> 
-                        <summary>Resumen rápido</summary>
-                        <p>${producto.descripcion}</p>
-                        <br>
-                        <h1>PRECIO: $${producto.precio}</h1>
-                        <a href="producto.html?id=${codigoParaUrl}" 
-                           style="display: block; color: #00cc66; font-weight: bold; margin-top: 10px; text-align: center;">
-                           Ver especificaciones y comprar
-                        </a>
-                    </details>
-                </div>
-            `;
-            contenedor.innerHTML += tarjeta;
-        });
+function pintarSugerencias() {
+    const q = inputBuscar.value.trim();
+    if (!q) return cerrarSugerencias();
+    if (!productos) {
+        caja.innerHTML = `<div class="sug-vacio">Cargando catálogo…</div>`;
+    } else {
+        const resultados = buscar(q);
+        caja.innerHTML = resultados.length
+            ? resultados
+                  .slice(0, 6)
+                  .map(
+                      (p, i) => `
+                <a href="${urlProducto(p)}" class="sug-item" role="option" id="sug-${i}">
+                    <img src="${escapeHtml(p.imagen)}" alt="" width="44" height="44" loading="lazy">
+                    <span class="sug-titulo">${escapeHtml(p.titulo)}</span>
+                    <span class="sug-precio">${formatoPrecio(p.precio)}</span>
+                </a>`
+                  )
+                  .join("") +
+              `<a href="#/buscar/${encodeURIComponent(q)}" class="sug-todos" role="option" id="sug-todos">Ver todos los resultados (${resultados.length})</a>`
+            : `<div class="sug-vacio">Sin resultados para “${escapeHtml(q)}”</div>`;
+    }
+    indiceActivo = -1;
+    caja.hidden = false;
+    inputBuscar.setAttribute("aria-expanded", "true");
+}
 
-    } catch (error) {
-        console.error("Error al cargar productos:", error);
+function marcarSugerencia(opciones) {
+    opciones.forEach((o, i) => o.classList.toggle("activa", i === indiceActivo));
+    const activa = opciones[indiceActivo];
+    if (activa) {
+        inputBuscar.setAttribute("aria-activedescendant", activa.id);
+        activa.scrollIntoView({ block: "nearest" });
     }
 }
 
-// PROTECTOR DE CARGA
-document.addEventListener('DOMContentLoaded', () => {
-    
-    // Carga inicial
-    cargarProductos("suministros", "todo");
-    cargarProductos("computadoras", "todo");
-    cargarProductos("celulares", "todo");
-    cargarProductos("accesorios", "todo"); 
-    cargarProductos("impresoras", "todo"); 
-    cargarProductos("proteccion", "todo");
-    cargarProductos("software", "todo");
-    cargarProductos("varios", "todo"); 
-    cargarProductos("servicios", "todo");
-    cargarProductos("redes", "todo"); 
-    cargarProductos("perifericos", "todo");
-    cargarProductos("componentes", "todo");
-
-    const botones = {
-        'btnSubTodo': "todo",
-        'btnSubTinta': "Tinta",
-        'btnSubLaser': "Laser",
-        'btnSubTermico': "Termico",
-        'btnSubMatricial': "Matricial"
-    };
-
-   const botonesPerifericos = {
-        'btnPeriTodo': "todo",
-        'btnPeriMonitores': "monitores",
-        'btnPeriTeclados': "teclados",
-        'btnPeriMouses': "mouses",
-        'btnPeriCamaras': "camaras",
-        'btnPeriAudio': "audio-domotica",
-        'btnPeriMemorias': "almacenamiento-extra",
-        'btnPeriVarios': "accesorios-varios"
-    };
-
-    const botonesComponentes = {
-        'btnCompTodo': "todo",
-        'btnCompMainboard': "mainboard",
-        'btnCompAlmacenamiento': "almacenamiento",
-        'btnCompProcesador': "procesador",
-        'btnCompTarjetaVideo': "tarjetavideo",
-        'btnCompRam': "ram",
-        'btnCompCase': "case",
-        'btnCompFuente': "fuente",
-        'btnCompRefrigeracion': "refrigeracion"
-    };
-
-    const botonesAccesorios = {
-        'btnAccTodo': "todo",
-        'btnAccCargadores': "cargadores-cables",
-        'btnAccCables': "cables-adaptadores",
-        'btnAccHubs': "hubs-multipuertos",
-        'btnAccFundas': "fundas-mochilas",
-        'btnAccAlmacenamiento': "almacenamiento-externo",
-        'btnAccRepuestos': "repuestos-laptop",
-        'btnAccOtros': "otros-accesorios"
-    };
-
-    const botonesVarios = {
-        'btnVarTodo': "todo",
-        'btnVarBiometricos': "biometricos-seguridad",
-        'btnVarPuntoVenta': "punto-venta",
-        'btnVarVideo': "video-streaming",
-        'btnVarTelefonia': "telefonia",
-        'btnVarSoportes': "soportes",
-        'btnVarLimpieza': "limpieza-repuestos",
-        'btnVarWearables': "wearables",
-        'btnVarOtros': "otros-varios"
-    };
-
-    // ACTIVADORES DE BOTONES SEGUROS
-    Object.keys(botones).forEach(id => {
-        const boton = document.getElementById(id);
-        if (boton) {
-            boton.addEventListener('click', () => {
-                cargarProductos("suministros", botones[id]);
-                activarBotonMenu(boton);
-            });
-        }
-    });
-
-    Object.keys(botonesComponentes).forEach(id => {
-        const boton = document.getElementById(id);
-        if (boton) {
-            boton.addEventListener('click', function() {
-                cargarProductos("componentes", botonesComponentes[id]);
-                const botonesPildora = document.querySelectorAll('.btn-pildora');
-                botonesPildora.forEach(b => b.classList.remove('activo'));
-                this.classList.add('activo');
-            });
-        }
-    });
-
-    Object.keys(botonesPerifericos).forEach(id => {
-        const boton = document.getElementById(id);
-        if (boton) {
-            boton.addEventListener('click', function() {
-                cargarProductos("perifericos", botonesPerifericos[id]);
-                activarBotonMenu(this); 
-            });
-        }
-    });
-
-    Object.keys(botonesAccesorios).forEach(id => {
-        const boton = document.getElementById(id);
-        if (boton) {
-            boton.addEventListener('click', function() {
-                cargarProductos("accesorios", botonesAccesorios[id]);
-                const botonesPildora = this.parentElement.querySelectorAll('.btn-pildora');
-                botonesPildora.forEach(b => b.classList.remove('activo'));
-                this.classList.add('activo');
-            });
-        }
-    });
-
-    Object.keys(botonesVarios).forEach(id => {
-        const boton = document.getElementById(id);
-        if (boton) {
-            boton.addEventListener('click', function() {
-                cargarProductos("varios", botonesVarios[id]);
-                const botonesPildora = this.parentElement.querySelectorAll('.btn-pildora');
-                botonesPildora.forEach(b => b.classList.remove('activo'));
-                this.classList.add('activo');
-            });
-        }
-    });
-
-    // NOTA: Borramos las llamadas manuales repetidas que causaban el error de la pantalla blanca.
+inputBuscar.addEventListener("input", () => {
+    clearTimeout(temporizador);
+    temporizador = setTimeout(pintarSugerencias, 150);
+});
+inputBuscar.addEventListener("focus", () => {
+    if (inputBuscar.value.trim()) pintarSugerencias();
+});
+inputBuscar.addEventListener("keydown", (e) => {
+    const opciones = [...caja.querySelectorAll(".sug-item, .sug-todos")];
+    if (e.key === "ArrowDown" && !caja.hidden && opciones.length) {
+        e.preventDefault();
+        indiceActivo = (indiceActivo + 1) % opciones.length;
+        marcarSugerencia(opciones);
+    } else if (e.key === "ArrowUp" && !caja.hidden && opciones.length) {
+        e.preventDefault();
+        indiceActivo = (indiceActivo - 1 + opciones.length) % opciones.length;
+        marcarSugerencia(opciones);
+    } else if (e.key === "Escape") {
+        cerrarSugerencias();
+    } else if (e.key === "Enter" && indiceActivo >= 0 && !caja.hidden) {
+        e.preventDefault();
+        opciones[indiceActivo].click();
+    }
+});
+formBuscar.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const q = inputBuscar.value.trim();
+    if (!q) return;
+    cerrarSugerencias();
+    inputBuscar.blur();
+    const destino = `#/buscar/${encodeURIComponent(q)}`;
+    if (location.hash === destino) renderRuta();
+    else location.hash = destino;
+});
+caja.addEventListener("click", (e) => {
+    if (e.target.closest(".sug-todos")) cerrarSugerencias();
 });
 
-// --- SISTEMA DE BOTONES ACTIVOS ---
-function activarBotonMenu(botonSeleccionado) {
-    const botones = document.querySelectorAll('.btn-suministro');
-    botones.forEach(boton => {
-        boton.classList.remove('activo');
-    });
-    botonSeleccionado.classList.add('activo');
-}
+// ---------- Eventos globales ----------
 
-// =================================================================
-// 🚀 SOLUCIÓN BÚSQUEDA POR MARCAS EN BARRA PRINCIPAL
-// =================================================================
-window.filtrarPorMarca = function(marca) {
-    const buscador = document.getElementById('buscar'); // Tu barra de búsqueda
-    const pantallaInicio = document.getElementById('pantallaInicio'); // El contenedor de publicidad
-    
-    if (buscador) {
-        // 1. Escribimos la marca en el buscador automáticamente
-        buscador.value = marca;
-        
-        // 2. Ocultamos el fondo (publicidad y marcas) para no estorbar
-        if(pantallaInicio) {
-            pantallaInicio.style.display = 'none';
-        }
-        
-        // 3. Simulamos que el usuario escribió para activar 1practica.js
-        buscador.dispatchEvent(new Event('input', { bubbles: true }));
-        buscador.dispatchEvent(new Event('keyup', { bubbles: true }));
-        
-        // 4. Subimos la pantalla para ver los resultados
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+document.addEventListener("click", (e) => {
+    if (!formBuscar.contains(e.target)) cerrarSugerencias();
+
+    const pildora = e.target.closest(".btn-pildora, .btn-suministro");
+    if (pildora && PILDORAS[pildora.id]) {
+        const [cat, sub] = PILDORAS[pildora.id];
+        location.hash = sub === "todo" ? `#/c/${cat}` : `#/c/${cat}/${encodeURIComponent(sub)}`;
+        return;
     }
+
+    if (e.target.closest("[data-enfocar-busqueda]")) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        inputBuscar.focus({ preventScroll: true });
+        return;
+    }
+
+    if (e.target.closest("[data-ir-categorias]")) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        const menu = document.querySelector(".carrusel");
+        menu.classList.remove("resaltar");
+        void menu.offsetWidth;
+        menu.classList.add("resaltar");
+        return;
+    }
+
+    const inicio = e.target.closest('a[href="#/"]');
+    if (inicio && leerRuta().tipo === "inicio") window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+document.addEventListener("change", (e) => {
+    if (e.target.matches("[data-orden]")) {
+        estado.orden = e.target.value;
+        renderRuta();
+    } else if (e.target.matches("[data-disponibles]")) {
+        estado.soloDisponibles = e.target.checked;
+        renderRuta();
+    }
+});
+
+document.addEventListener("keydown", (e) => {
+    const activo = document.activeElement;
+    const escribiendo = activo && (/^(INPUT|TEXTAREA|SELECT)$/.test(activo.tagName) || activo.isContentEditable);
+    if (e.key === "/" && !escribiendo && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        inputBuscar.focus();
+    }
+});
+
+// Funciones globales usadas por el chatbot y los logos de marcas
+window.mostrarSeccion = (idSeccion) => {
+    const slug = Object.keys(CATEGORIAS).find((k) => CATEGORIAS[k].seccion === idSeccion);
+    location.hash = slug ? `#/c/${slug}` : "#/";
+};
+window.irAlInicio = () => {
+    location.hash = "#/";
+};
+window.filtrarPorMarca = (marca) => {
+    location.hash = `#/marca/${encodeURIComponent(marca)}`;
 };
 
-// =================================================================
-// PARCHE AUTOMÁTICO: CONTROL DE LA PANTALLA DE INICIO
-// =================================================================
-document.addEventListener('DOMContentLoaded', () => {
-    const pantallaInicio = document.getElementById('pantallaInicio');
-    const barraBusqueda = document.getElementById('buscar'); 
-    const enlacesMenu = document.querySelectorAll('.enlace'); 
-    const logoInicio = document.querySelector('.imagen-esquina'); 
-    
-    if(!pantallaInicio) return;
+window.addEventListener("hashchange", renderRuta);
 
-    // 1. Si escriben en el buscador, ocultamos el inicio para que no estorbe abajo
-    if(barraBusqueda) {
-        barraBusqueda.addEventListener('input', (e) => {
-            if(e.target.value.trim() !== "") {
-                pantallaInicio.style.display = 'none';
-            } else {
-                // Si borran todo el texto del buscador, vuelve a aparecer el inicio
-                pantallaInicio.style.display = 'block';
-            }
-        });
-    }
-
-    // 2. Si tocan cualquier categoría del menú de arriba (Computadoras, etc), ocultamos el inicio
-    enlacesMenu.forEach(enlace => {
-        enlace.addEventListener('click', () => {
-            pantallaInicio.style.display = 'none';
-        });
-    });
-
-    // 3. Si tocan el logo de Skynet para volver al Home, mostramos el inicio de nuevo
-    if(logoInicio) {
-        logoInicio.addEventListener('click', () => {
-            pantallaInicio.style.display = 'block';
-            if(barraBusqueda) barraBusqueda.value = ""; // Limpiamos la barra de búsqueda
-        });
-    }
-});
+iniciarCarritoUI();
+renderRuta();
+cargarCatalogo();

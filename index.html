@@ -20,97 +20,141 @@
     gtag('config', 'G-WRF55Q2CB5');
 </script>
 <!-- Google Analytics -->
+    <link rel="canonical" href="https://skynetsmart.com.ec/">
     <link rel="shortcut icon" type="image/x-icon" href="IMAGENES/imagenes logos/logo skynet cerebro.png">
-    <link rel="stylesheet" href="CSS/1practica.css?v=2.0">
+    <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+    <link rel="preconnect" href="https://i.ibb.co">
+    <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="CSS/1practica.css?v=3.0">
+    <link rel="stylesheet" href="CSS/tienda.css?v=1.1">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=ABeeZee:ital@0;1&family=Oswald:wght@337&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=ABeeZee:ital@0;1&family=Oswald:wght@337;600&display=swap" rel="stylesheet">
 
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "ComputerStore",
+      "name": "Skynet Smart",
+      "url": "https://skynetsmart.com.ec/",
+      "logo": "https://skynetsmart.com.ec/IMAGENES/imagenes%20logos/logo%20skynet_Mesa%20de%20trabajo%206.png",
+      "image": "https://skynetsmart.com.ec/IMAGENES/imagenes%20logos/logo%20skynet_Mesa%20de%20trabajo%206.png",
+      "telephone": "+593988024097",
+      "email": "ventas@skynetsmart.com.ec",
+      "priceRange": "$$",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Manuel Vega 7-32",
+        "addressLocality": "Cuenca",
+        "addressRegion": "Azuay",
+        "addressCountry": "EC"
+      },
+      "sameAs": [
+        "https://www.facebook.com/skynetsmart.one/",
+        "https://www.instagram.com/skynet_smart/",
+        "https://www.tiktok.com/@skynet_smart"
+      ]
+    }
+    </script>
 </head>
+<body>
 
-<main class="titulo">
+<header class="titulo">
       <div class="fila-superior">
-          <a href="#" onclick="irAlInicio()">
-              <img src="IMAGENES/imagenes logos/logo skynet_Mesa de trabajo 6.png" class="imagen-esquina">
+          <a href="#/" class="logo-enlace" aria-label="Skynet Smart, ir al inicio">
+              <img src="IMAGENES/imagenes logos/logo-skynet-cabecera.png" class="imagen-esquina" alt="Skynet Smart" width="720" height="214" fetchpriority="high">
           </a>
-          <!--Codigo Redes sociales-->
-          <div class="redes-sociales">
-              <a href="https://www.facebook.com/skynetsmart.one/?locale=es_LA" target="_blank"><img src="IMAGENES/Imagenes Redes sociales/facebook icon.jpg" class="red-icon"></a>
-              <a href="https://www.instagram.com/skynet_smart/" target="_blank"><img src="IMAGENES/Imagenes Redes sociales/instagram.jpg" class="red-icon"></a>
-              <a href="https://www.tiktok.com/@skynet_smart?_t=ZM-8y5G5hRnENp&_r=1" target="_blank"><img src="IMAGENES/Imagenes Redes sociales/tiktok.jpg" class="red-icon"></a>
-              <a href="https://wa.me/593988024097" target="_blank"><img src="IMAGENES/Imagenes Redes sociales/whatsapp.png" class="red-icon"></a>
+
+          <form class="contenedor-buscador" role="search" autocomplete="off">
+            <svg class="icono-buscar" width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/></svg>
+            <input type="search" id="buscar" name="q" placeholder="Buscar laptops, tintas, cámaras…" aria-label="Buscar productos" enterkeyhint="search">
+          </form>
+
+          <div class="cabecera-acciones">
+              <div class="redes-sociales">
+                  <a href="https://www.facebook.com/skynetsmart.one/?locale=es_LA" target="_blank" rel="noopener" aria-label="Facebook"><img src="IMAGENES/Imagenes Redes sociales/facebook icon.jpg" class="red-icon" alt="" width="36" height="36"></a>
+                  <a href="https://www.instagram.com/skynet_smart/" target="_blank" rel="noopener" aria-label="Instagram"><img src="IMAGENES/Imagenes Redes sociales/instagram.jpg" class="red-icon" alt="" width="36" height="36"></a>
+                  <a href="https://www.tiktok.com/@skynet_smart?_t=ZM-8y5G5hRnENp&_r=1" target="_blank" rel="noopener" aria-label="TikTok"><img src="IMAGENES/Imagenes Redes sociales/tiktok.jpg" class="red-icon" alt="" width="36" height="36"></a>
+                  <a href="https://wa.me/593988024097" target="_blank" rel="noopener" aria-label="WhatsApp"><img src="IMAGENES/Imagenes Redes sociales/whatsapp.png" class="red-icon" alt="" width="36" height="36"></a>
+              </div>
+              <button type="button" class="btn-carrito" data-abrir-carrito aria-label="Abrir carrito">
+                  <svg width="24" height="24" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .491.592l-1.5 8A.5.5 0 0 1 13 12H4a.5.5 0 0 1-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5M3.102 4l1.313 7h8.17l1.313-7zM5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4m7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4m-7 1a1 1 0 1 1 0 2 1 1 0 0 1 0-2m7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2"/></svg>
+                  <span class="contador" data-contador-carrito hidden>0</span>
+              </button>
           </div>
       </div>
 
-         <!-- Buscador-->
-      <div class="contenedor-buscador">
-        <input type="text" id="buscar" placeholder="Buscar producto...">
-      </div>
+      <nav class="carrusel" aria-label="Categorías">
 
-      <nav class="carrusel">
-
-        <a href="#" class="enlace"onclick="mostrarSeccion('Computadoras')"> <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-laptop" viewBox="0 0 16 16">
+        <a href="#/c/computadoras" class="enlace"> <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-laptop" viewBox="0 0 16 16">
                   <path d="M13.5 3a.5.5 0 0 1 .5.5V11H2V3.5a.5.5 0 0 1 .5-.5zm-11-1A1.5 1.5 0 0 0 1 3.5V12h14V3.5A1.5 1.5 0 0 0 13.5 2zM0 12.5h16a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 0 12.5"/>
                   </svg> Computadoras</a>
 
-                  <a href="#" class="enlace"onclick="mostrarSeccion('Celulares & Tablets')"> <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-phone" viewBox="0 0 16 16">
+                  <a href="#/c/celulares" class="enlace"> <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-phone" viewBox="0 0 16 16">
                   <path d="M11 1a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1zM5 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2z"/>
                   <path d="M8 14a1 1 0 1 0 0-2 1 1 0 0 0 0 2"/>
                   </svg> Celulares & Tablets</a>
 
-                  <a href="#" class="enlace"onclick="mostrarSeccion('Componentes')"> <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-motherboard" viewBox="0 0 16 16">
+                  <a href="#/c/componentes" class="enlace"> <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-motherboard" viewBox="0 0 16 16">
                   <path d="M11.5 2a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 .5-.5m2 0a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 .5-.5m-10 8a.5.5 0 0 0 0 1h6a.5.5 0 0 0 0-1zm0 2a.5.5 0 0 0 0 1h6a.5.5 0 0 0 0-1zM5 3a1 1 0 0 0-1 1h-.5a.5.5 0 0 0 0 1H4v1h-.5a.5.5 0 0 0 0 1H4a1 1 0 0 0 1 1v.5a.5.5 0 0 0 1 0V8h1v.5a.5.5 0 0 0 1 0V8a1 1 0 0 0 1-1h.5a.5.5 0 0 0 0-1H9V5h.5a.5.5 0 0 0 0-1H9a1 1 0 0 0-1-1v-.5a.5.5 0 0 0-1 0V3H6v-.5a.5.5 0 0 0-1 0zm0 1h3v3H5zm6.5 7a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h2a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5z"/>
                   <path d="M1 2a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2v-2H.5a.5.5 0 0 1-.5-.5v-1A.5.5 0 0 1 .5 9H1V8H.5a.5.5 0 0 1-.5-.5v-1A.5.5 0 0 1 .5 6H1V5H.5a.5.5 0 0 1-.5-.5v-2A.5.5 0 0 1 .5 2zm1 11a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1z"/>
                   </svg> Componentes</a>
 
-                  <a href="#" class="enlace"onclick="mostrarSeccion('Accesorios')"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-plug" viewBox="0 0 16 16">
+                  <a href="#/c/accesorios" class="enlace"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-plug" viewBox="0 0 16 16">
                   <path d="M6 0a.5.5 0 0 1 .5.5V3h3V.5a.5.5 0 0 1 1 0V3h1a.5.5 0 0 1 .5.5v3A3.5 3.5 0 0 1 8.5 10c-.002.434-.01.845-.04 1.22-.041.514-.126 1.003-.317 1.424a2.08 2.08 0 0 1-.97 1.028C6.725 13.9 6.169 14 5.5 14c-.998 0-1.61.33-1.974.718A1.92 1.92 0 0 0 3 16H2c0-.616.232-1.367.797-1.968C3.374 13.42 4.261 13 5.5 13c.581 0 .962-.088 1.218-.219.241-.123.4-.3.514-.55.121-.266.193-.621.23-1.09.027-.34.035-.718.037-1.141A3.5 3.5 0 0 1 4 6.5v-3a.5.5 0 0 1 .5-.5h1V.5A.5.5 0 0 1 6 0M5 4v2.5A2.5 2.5 0 0 0 7.5 9h1A2.5 2.5 0 0 0 11 6.5V4z"/>
                   </svg> Accesorios</a>
 
-                  <a href="#" class="enlace"onclick="mostrarSeccion('Periféricos')"> <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-keyboard" viewBox="0 0 16 16">
+                  <a href="#/c/perifericos" class="enlace"> <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-keyboard" viewBox="0 0 16 16">
                   <path d="M14 5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM2 4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/>
                   <path d="M13 10.25a.25.25 0 0 1 .25-.25h.5a.25.25 0 0 1 .25.25v.5a.25.25 0 0 1-.25.25h-.5a.25.25 0 0 1-.25-.25zm0-2a.25.25 0 0 1 .25-.25h.5a.25.25 0 0 1 .25.25v.5a.25.25 0 0 1-.25.25h-.5a.25.25 0 0 1-.25-.25zm-5 0A.25.25 0 0 1 8.25 8h.5a.25.25 0 0 1 .25.25v.5a.25.25 0 0 1-.25.25h-.5A.25.25 0 0 1 8 8.75zm2 0a.25.25 0 0 1 .25-.25h1.5a.25.25 0 0 1 .25.25v.5a.25.25 0 0 1-.25.25h-1.5a.25.25 0 0 1-.25-.25zm1 2a.25.25 0 0 1 .25-.25h.5a.25.25 0 0 1 .25.25v.5a.25.25 0 0 1-.25.25h-.5a.25.25 0 0 1-.25-.25zm-5-2A.25.25 0 0 1 6.25 8h.5a.25.25 0 0 1 .25.25v.5a.25.25 0 0 1-.25.25h-.5A.25.25 0 0 1 6 8.75zm-2 0A.25.25 0 0 1 4.25 8h.5a.25.25 0 0 1 .25.25v.5a.25.25 0 0 1-.25.25h-.5A.25.25 0 0 1 4 8.75zm-2 0A.25.25 0 0 1 2.25 8h.5a.25.25 0 0 1 .25.25v.5a.25.25 0 0 1-.25.25h-.5A.25.25 0 0 1 2 8.75zm11-2a.25.25 0 0 1 .25-.25h.5a.25.25 0 0 1 .25.25v.5a.25.25 0 0 1-.25.25h-.5a.25.25 0 0 1-.25-.25zm-2 0a.25.25 0 0 1 .25-.25h.5a.25.25 0 0 1 .25.25v.5a.25.25 0 0 1-.25.25h-.5a.25.25 0 0 1-.25-.25zm-2 0A.25.25 0 0 1 9.25 6h.5a.25.25 0 0 1 .25.25v.5a.25.25 0 0 1-.25.25h-.5A.25.25 0 0 1 9 6.75zm-2 0A.25.25 0 0 1 7.25 6h.5a.25.25 0 0 1 .25.25v.5a.25.25 0 0 1-.25.25h-.5A.25.25 0 0 1 7 6.75zm-2 0A.25.25 0 0 1 5.25 6h.5a.25.25 0 0 1 .25.25v.5a.25.25 0 0 1-.25.25h-.5A.25.25 0 0 1 5 6.75zm-3 0A.25.25 0 0 1 2.25 6h1.5a.25.25 0 0 1 .25.25v.5a.25.25 0 0 1-.25.25h-1.5A.25.25 0 0 1 2 6.75zm0 4a.25.25 0 0 1 .25-.25h.5a.25.25 0 0 1 .25.25v.5a.25.25 0 0 1-.25.25h-.5a.25.25 0 0 1-.25-.25zm2 0a.25.25 0 0 1 .25-.25h5.5a.25.25 0 0 1 .25.25v.5a.25.25 0 0 1-.25.25h-5.5a.25.25 0 0 1-.25-.25z"/>
                   </svg> Periféricos</a>
-                  <a href="#" class="enlace"onclick="mostrarSeccion('Impresoras')"> <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-printer" viewBox="0 0 16 16">
+                  <a href="#/c/impresoras" class="enlace"> <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-printer" viewBox="0 0 16 16">
                   <path d="M2.5 8a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1"/>
                   <path d="M5 1a2 2 0 0 0-2 2v2H2a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h1v1a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-1h1a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-1V3a2 2 0 0 0-2-2zM4 3a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2H4zm1 5a2 2 0 0 0-2 2v1H2a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v-1a2 2 0 0 0-2-2zm7 2v3a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1"/>
                   </svg> Impresoras</a>
                   
-                  <a href="#" class="enlace"onclick="mostrarSeccion('Suministros de Impresión')"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-card-text" viewBox="0 0 16 16">
+                  <a href="#/c/suministros" class="enlace"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-card-text" viewBox="0 0 16 16">
                   <path d="M14.5 3a.5.5 0 0 1 .5.5v9a.5.5 0 0 1-.5.5h-13a.5.5 0 0 1-.5-.5v-9a.5.5 0 0 1 .5-.5zm-13-1A1.5 1.5 0 0 0 0 3.5v9A1.5 1.5 0 0 0 1.5 14h13a1.5 1.5 0 0 0 1.5-1.5v-9A1.5 1.5 0 0 0 14.5 2z"/>
                   <path d="M3 5.5a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9a.5.5 0 0 1-.5-.5M3 8a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9A.5.5 0 0 1 3 8m0 2.5a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1h-6a.5.5 0 0 1-.5-.5"/>
                   </svg>  Suministros de Impresión  </a>
                   
-                   <a href="#" class="enlace"onclick="mostrarSeccion('Redes')"> <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-usb-plug-fill" viewBox="0 0 16 16">
+                   <a href="#/c/redes" class="enlace"> <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-usb-plug-fill" viewBox="0 0 16 16">
                   <path d="M6 .5a.5.5 0 0 1 .5-.5h4a.5.5 0 0 1 .5.5v4H6zM7 1v1h1V1zm2 0v1h1V1zM5.5 5a.5.5 0 0 0-.5.5v4.894a2 2 0 0 0 .336 1.11l.83 1.245c.544.816.834 1.774.834 2.754 0 .275.222.497.497.497h2.006a.497.497 0 0 0 .497-.497c0-.98.29-1.938.834-2.754l.83-1.245a2 2 0 0 0 .336-1.11V5.5a.5.5 0 0 0-.5-.5z"/>
                   </svg> Redes</a>
 
 
-                  <a href="#" class="enlace"onclick="mostrarSeccion('Servicios')"> <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-hdd-rack" viewBox="0 0 16 16">
+                  <a href="#/c/servicios" class="enlace"> <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-hdd-rack" viewBox="0 0 16 16">
                   <path d="M4.5 5a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1M3 4.5a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0m2 7a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0m-2.5.5a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1"/>
                   <path d="M2 2a2 2 0 0 0-2 2v1a2 2 0 0 0 2 2h1v2H2a2 2 0 0 0-2 2v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1a2 2 0 0 0-2-2h-1V7h1a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zm13 2v1a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1m0 7v1a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1v-1a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1m-3-4v2H4V7z"/>
                   </svg> Servicios</a>
 
-                  <a href="#" class="enlace"onclick="mostrarSeccion('Protección eléctrica')"> <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-modem" viewBox="0 0 16 16">
+                  <a href="#/c/proteccion" class="enlace"> <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-modem" viewBox="0 0 16 16">
                   <path d="M5.5 1.5A1.5 1.5 0 0 1 7 0h2a1.5 1.5 0 0 1 1.5 1.5v11a1.5 1.5 0 0 1-1.404 1.497c.35.305.872.678 1.628 1.056A.5.5 0 0 1 10.5 16h-5a.5.5 0 0 1-.224-.947c.756-.378 1.277-.75 1.628-1.056A1.5 1.5 0 0 1 5.5 12.5zM7 1a.5.5 0 0 0-.5.5v11a.5.5 0 0 0 .5.5h2a.5.5 0 0 0 .5-.5v-11A.5.5 0 0 0 9 1z"/>
                   <path d="M8.5 2.5a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0m0 2a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0m0 2a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0m0 2a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0"/>
                   </svg> Protección eléctrica</a>
 
 
-                  <a href="#" class="enlace"onclick="mostrarSeccion('Software')"> <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-gear" viewBox="0 0 16 16">
+                  <a href="#/c/software" class="enlace"> <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-gear" viewBox="0 0 16 16">
                   <path d="M8 4.754a3.246 3.246 0 1 0 0 6.492 3.246 3.246 0 0 0 0-6.492M5.754 8a2.246 2.246 0 1 1 4.492 0 2.246 2.246 0 0 1-4.492 0"/>
                   <path d="M9.796 1.343c-.527-1.79-3.065-1.79-3.592 0l-.094.319a.873.873 0 0 1-1.255.52l-.292-.16c-1.64-.892-3.433.902-2.54 2.541l.159.292a.873.873 0 0 1-.52 1.255l-.319.094c-1.79.527-1.79 3.065 0 3.592l.319.094a.873.873 0 0 1 .52 1.255l-.16.292c-.892 1.64.901 3.434 2.541 2.54l.292-.159a.873.873 0 0 1 1.255.52l.094.319c.527 1.79 3.065 1.79 3.592 0l.094-.319a.873.873 0 0 1 1.255-.52l.292.16c1.64.893 3.434-.902 2.54-2.541l-.159-.292a.873.873 0 0 1 .52-1.255l.319-.094c1.79-.527 1.79-3.065 0-3.592l-.319-.094a.873.873 0 0 1-.52-1.255l.16-.292c.893-1.64-.902-3.433-2.541-2.54l-.292.159a.873.873 0 0 1-1.255-.52zm-2.633.283c.246-.835 1.428-.835 1.674 0l.094.319a1.873 1.873 0 0 0 2.693 1.115l.291-.16c.764-.415 1.6.42 1.184 1.185l-.159.292a1.873 1.873 0 0 0 1.116 2.692l.318.094c.835.246.835 1.428 0 1.674l-.319.094a1.873 1.873 0 0 0-1.115 2.693l.16.291c.415.764-.42 1.6-1.185 1.184l-.291-.159a1.873 1.873 0 0 0-2.693 1.116l-.094.318c-.246.835-1.428.835-1.674 0l-.094-.319a1.873 1.873 0 0 0-2.692-1.115l-.292.16c-.764.415-1.6-.42-1.184-1.185l.159-.291A1.873 1.873 0 0 0 1.945 8.93l-.319-.094c-.835-.246-.835-1.428 0-1.674l.319-.094A1.873 1.873 0 0 0 3.06 4.377l-.16-.292c-.415-.764.42-1.6 1.185-1.184l.292.159a1.873 1.873 0 0 0 2.692-1.115z"/>
                   </svg> Software</a>
 
-                  <a href="#" class="enlace"onclick="mostrarSeccion('Varios')"> <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-boxes" viewBox="0 0 16 16">
+                  <a href="#/c/varios" class="enlace"> <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-boxes" viewBox="0 0 16 16">
                   <path d="M7.752.066a.5.5 0 0 1 .496 0l3.75 2.143a.5.5 0 0 1 .252.434v3.995l3.498 2A.5.5 0 0 1 16 9.07v4.286a.5.5 0 0 1-.252.434l-3.75 2.143a.5.5 0 0 1-.496 0l-3.502-2-3.502 2.001a.5.5 0 0 1-.496 0l-3.75-2.143A.5.5 0 0 1 0 13.357V9.071a.5.5 0 0 1 .252-.434L3.75 6.638V2.643a.5.5 0 0 1 .252-.434zM4.25 7.504 1.508 9.071l2.742 1.567 2.742-1.567zM7.5 9.933l-2.75 1.571v3.134l2.75-1.571zm1 3.134 2.75 1.571v-3.134L8.5 9.933zm.508-3.996 2.742 1.567 2.742-1.567-2.742-1.567zm2.242-2.433V3.504L8.5 5.076V8.21zM7.5 8.21V5.076L4.75 3.504v3.134zM5.258 2.643 8 4.21l2.742-1.567L8 1.076zM15 9.933l-2.75 1.571v3.134L15 13.067zM3.75 14.638v-3.134L1 9.933v3.134z"/>
                   </svg> Varios</a>
 
                  
 
                 </nav>
-</main>
+</header>
+
+<ul class="franja-confianza" aria-label="Por qué comprar en Skynet Smart">
+    <li><span aria-hidden="true">🚚</span> Envíos a todo Ecuador <small>(Servientrega)</small></li>
+    <li><span aria-hidden="true">💳</span> Efectivo, transferencia y tarjeta</li>
+    <li><span aria-hidden="true">📍</span> Tienda física en Cuenca</li>
+    <li><span aria-hidden="true">💬</span> Atención por WhatsApp</li>
+</ul>
 
 
 
@@ -183,7 +227,7 @@
  <nav id="Periféricos" class="seccion-oculta">
     <h2>🖱️ Periféricos</h2>
     
-    <div style="text-align: center; margin-bottom: 20px;">
+    <div class="menu-suministros">
         <button id="btnPeriTodo" class="btn-suministro activo">Ver Todo</button>
         <button id="btnPeriMonitores" class="btn-suministro">Monitores</button>
         <button id="btnPeriTeclados" class="btn-suministro">Teclados</button>
@@ -191,8 +235,7 @@
         <button id="btnPeriCamaras" class="btn-suministro">Cámaras</button>
         <button id="btnPeriAudio" class="btn-suministro">Audio y Alexa</button>
         <button id="btnPeriMemorias" class="btn-suministro">Memorias y SD</button>
-        <button id="btnPeriMicrofonos" class="btn-suministro">Micrófonos</button>
-        <button id="btnPeriLaser" class="btn-suministro">Laser</button>
+        <button id="btnPeriVarios" class="btn-suministro">Accesorios</button>
     </div>
 
     <section class="contenedorCelulares">
@@ -395,20 +438,27 @@
 </nav>
 
 
+<section id="Resultados" class="seccion-oculta">
+    <h2 id="resultados-titulo">Resultados</h2>
+    <div class="contenedorCelulares">
+        <div class="galeriaCelulares" id="galeriaResultados"></div>
+    </div>
+</section>
+
 <div id="pantallaInicio"> <div class="bloque-publicidad-inicio" id="publicidadInicio">
         <div class="publicidad">
-            <div class="flecha izquierda" id="btnAnterior">&#10094;</div>
+            <button type="button" class="flecha izquierda" id="btnAnterior" aria-label="Anterior">&#10094;</button>
             <div class="publicidad-inner" id="publicidadInner">
-                <img src="IMAGENES/imagenes publicidad/Imagenpropocional.jpg" alt="imagen2">
-                <img src="IMAGENES/imagenes publicidad/imagenpromocional.jpg  " alt="imagen3"> 
+                <img src="IMAGENES/imagenes publicidad/Imagenpropocional.jpg" alt="Promoción Skynet Smart" fetchpriority="high">
+                <img src="IMAGENES/imagenes publicidad/imagenpromocional.jpg" alt="Promoción Skynet Smart" loading="lazy">
             </div>
-            <div class="flecha derecha" id="btnSiguiente">&#10095;</div>
+            <button type="button" class="flecha derecha" id="btnSiguiente" aria-label="Siguiente">&#10095;</button>
         </div>
-        
+
         <div class="videopublicidad">
-    <video id="reproductor-promo" autoplay muted>
+    <video id="reproductor-promo" autoplay muted playsinline preload="metadata">
         <source src="IMAGENES/imagenes publicidad/publicidadvideolaptopopen.mp4" type="video/mp4">
-    </video>  
+    </video>
 </div>
 
         <!-- <div class="videopublicidad">
@@ -421,110 +471,110 @@
 
     <div class="columna-marcas">
         <div class="card-marca" style="cursor: pointer;" onclick="filtrarPorMarca('hikvision')">
-            <img src="IMAGENES/imagenes marcas/hikvision.png" alt="Hikvision">
+            <img loading="lazy" decoding="async" width="58" height="58" src="IMAGENES/imagenes marcas/hikvision.png" alt="Hikvision">
         </div>
         <div class="card-marca" style="cursor: pointer;" onclick="filtrarPorMarca('hp')">
-            <img src="IMAGENES/imagenes marcas/Hp.png" alt="HP">
+            <img loading="lazy" decoding="async" width="58" height="58" src="IMAGENES/imagenes marcas/Hp.png" alt="HP">
         </div>
         <div class="card-marca" style="cursor: pointer;" onclick="filtrarPorMarca('asus')">
-            <img src="IMAGENES/imagenes marcas/Asus.jpg" alt="Asus">
+            <img loading="lazy" decoding="async" width="58" height="58" src="IMAGENES/imagenes marcas/Asus.jpg" alt="Asus">
         </div>
         <div class="card-marca" style="cursor: pointer;" onclick="filtrarPorMarca('genius')">
-            <img src="IMAGENES/imagenes marcas/Genius.png" alt="Genius">
+            <img loading="lazy" decoding="async" width="58" height="58" src="IMAGENES/imagenes marcas/Genius.png" alt="Genius">
         </div>
         <div class="card-marca" style="cursor: pointer;" onclick="filtrarPorMarca('nvidia')">
-            <img src="IMAGENES/imagenes marcas/nvidia.png" alt="NVIDIA">
+            <img loading="lazy" decoding="async" width="58" height="58" src="IMAGENES/imagenes marcas/nvidia.png" alt="NVIDIA">
         </div>
         <div class="card-marca" style="cursor: pointer;" onclick="filtrarPorMarca('3nstar')">
-            <img src="IMAGENES/imagenes marcas/3nstar.png" alt="3nStar">
+            <img loading="lazy" decoding="async" width="58" height="58" src="IMAGENES/imagenes marcas/3nstar.png" alt="3nStar">
         </div>
         <div class="card-marca" style="cursor: pointer;" onclick="filtrarPorMarca('msi')">
-            <img src="IMAGENES/imagenes marcas/msi.png" alt="MSI">
+            <img loading="lazy" decoding="async" width="58" height="58" src="IMAGENES/imagenes marcas/msi.png" alt="MSI">
         </div>
     </div>
 
     <div class="columna-marcas">
         <div class="card-marca" style="cursor: pointer;" onclick="filtrarPorMarca('lenovo')">
-            <img src="IMAGENES/imagenes marcas/Lenovo.png" alt="Lenovo">
+            <img loading="lazy" decoding="async" width="58" height="58" src="IMAGENES/imagenes marcas/Lenovo.png" alt="Lenovo">
         </div>
         <div class="card-marca" style="cursor: pointer;" onclick="filtrarPorMarca('apple')">
-            <img src="IMAGENES/imagenes marcas/Mac.png" alt="Apple">
+            <img loading="lazy" decoding="async" width="58" height="58" src="IMAGENES/imagenes marcas/Mac.png" alt="Apple">
         </div>
         <div class="card-marca" style="cursor: pointer;" onclick="filtrarPorMarca('samsung')">
-            <img src="IMAGENES/imagenes marcas/Samsung.png" alt="Samsung">
+            <img loading="lazy" decoding="async" width="58" height="58" src="IMAGENES/imagenes marcas/Samsung.png" alt="Samsung">
         </div>
         <div class="card-marca" style="cursor: pointer;" onclick="filtrarPorMarca('mikrotik')">
-            <img src="IMAGENES/imagenes marcas/mikrotik.png" alt="MikroTik">
+            <img loading="lazy" decoding="async" width="58" height="58" src="IMAGENES/imagenes marcas/mikrotik.png" alt="MikroTik">
         </div>
         <div class="card-marca" style="cursor: pointer;" onclick="filtrarPorMarca('corsair')">
-            <img src="IMAGENES/imagenes marcas/corsair.webp" alt="Corsair">
+            <img loading="lazy" decoding="async" width="58" height="58" src="IMAGENES/imagenes marcas/corsair.webp" alt="Corsair">
         </div>
         <div class="card-marca" style="cursor: pointer;" onclick="filtrarPorMarca('lg')">
-            <img src="IMAGENES/imagenes marcas/lg.webp" alt="LG">
+            <img loading="lazy" decoding="async" width="58" height="58" src="IMAGENES/imagenes marcas/lg.webp" alt="LG">
         </div>
         <div class="card-marca" style="cursor: pointer;" onclick="filtrarPorMarca('zebra')">
-            <img src="IMAGENES/imagenes marcas/Zebra.png" alt="Zebra">
+            <img loading="lazy" decoding="async" width="58" height="58" src="IMAGENES/imagenes marcas/Zebra.png" alt="Zebra">
         </div>
     </div>
 
     <div class="columna-marcas">
         <div class="card-marca" style="cursor: pointer;" onclick="filtrarPorMarca('logitech')">
-            <img src="IMAGENES/imagenes marcas/logitech.webp" alt="Logitech">
+            <img loading="lazy" decoding="async" width="58" height="58" src="IMAGENES/imagenes marcas/logitech.webp" alt="Logitech">
         </div>
          <div class="card-marca" style="cursor: pointer;" onclick="filtrarPorMarca('intel')">
-            <img src="IMAGENES/imagenes marcas/intel.webp" alt="Intel">
+            <img loading="lazy" decoding="async" width="58" height="58" src="IMAGENES/imagenes marcas/intel.webp" alt="Intel">
         </div>
         <div class="card-marca" style="cursor: pointer;" onclick="filtrarPorMarca('microsoft')">
-            <img src="IMAGENES/imagenes marcas/microsoft.webp" alt="Microsoft">
+            <img loading="lazy" decoding="async" width="58" height="58" src="IMAGENES/imagenes marcas/microsoft.webp" alt="Microsoft">
         </div>
         <div class="card-marca" style="cursor: pointer;" onclick="filtrarPorMarca('tp-link')">
-            <img src="IMAGENES/imagenes marcas/tp-lik.webp" alt="TP-Link">
+            <img loading="lazy" decoding="async" width="58" height="58" src="IMAGENES/imagenes marcas/tp-lik.webp" alt="TP-Link">
         </div>
         <div class="card-marca" style="cursor: pointer;" onclick="filtrarPorMarca('kingston')">
-            <img src="IMAGENES/imagenes marcas/kingston.webp" alt="Kingston">
+            <img loading="lazy" decoding="async" width="58" height="58" src="IMAGENES/imagenes marcas/kingston.webp" alt="Kingston">
         </div>
         <div class="card-marca" style="cursor: pointer;" onclick="filtrarPorMarca('d-link')">
-            <img src="IMAGENES/imagenes marcas/d-Link.png" alt="D-Link">
+            <img loading="lazy" decoding="async" width="58" height="58" src="IMAGENES/imagenes marcas/d-Link.png" alt="D-Link">
         </div>
         <div class="card-marca" style="cursor: pointer;" onclick="filtrarPorMarca('dell')">
-            <img src="IMAGENES/imagenes marcas/dell.png" alt="Dell">
+            <img loading="lazy" decoding="async" width="58" height="58" src="IMAGENES/imagenes marcas/dell.png" alt="Dell">
         </div>
     </div>
 
     <div class="columna-marcas">
         <div class="card-marca" style="cursor: pointer;" onclick="filtrarPorMarca('alcatroz')">
-            <img src="IMAGENES/imagenes marcas/alcatroz.png" alt="Alcatroz">
+            <img loading="lazy" decoding="async" width="58" height="58" src="IMAGENES/imagenes marcas/alcatroz.png" alt="Alcatroz">
         </div>
         <div class="card-marca" style="cursor: pointer;" onclick="filtrarPorMarca('apc')">
-            <img src="IMAGENES/imagenes marcas/apc.webp" alt="APC">
+            <img loading="lazy" decoding="async" width="58" height="58" src="IMAGENES/imagenes marcas/apc.webp" alt="APC">
         </div>
         <div class="card-marca" style="cursor: pointer;" onclick="filtrarPorMarca('epson')">
-            <img src="IMAGENES/imagenes marcas/epson.webp" alt="Epson">
+            <img loading="lazy" decoding="async" width="58" height="58" src="IMAGENES/imagenes marcas/epson.webp" alt="Epson">
         </div>
         <div class="card-marca" style="cursor: pointer;" onclick="filtrarPorMarca('infinix')">
-            <img src="IMAGENES/imagenes marcas/infinix.png" alt="Infinix">
+            <img loading="lazy" decoding="async" width="58" height="58" src="IMAGENES/imagenes marcas/infinix.png" alt="Infinix">
         </div>
         <div class="card-marca" style="cursor: pointer;" onclick="filtrarPorMarca('imou')">
-            <img src="IMAGENES/imagenes marcas/imou.png" alt="Imou">
+            <img loading="lazy" decoding="async" width="58" height="58" src="IMAGENES/imagenes marcas/imou.png" alt="Imou">
         </div>
         <div class="card-marca" style="cursor: pointer;" onclick="filtrarPorMarca('forza')">
-            <img src="IMAGENES/imagenes marcas/forza.png" alt="Forza">
+            <img loading="lazy" decoding="async" width="58" height="58" src="IMAGENES/imagenes marcas/forza.png" alt="Forza">
         </div>
         <div class="card-marca" style="cursor: pointer;" onclick="filtrarPorMarca('zkteco')">
-            <img src="IMAGENES/imagenes marcas/Zkteco.png" alt="ZKTeco">
+            <img loading="lazy" decoding="async" width="58" height="58" src="IMAGENES/imagenes marcas/Zkteco.png" alt="ZKTeco">
         </div>
     </div>
 
 </div>  
     </div>
-</div> 
+</div>
 
+  <a href="https://wa.me/593988024097?text=Hola%20Skynet%20Smart%2C%20quiero%20informaci%C3%B3n" class="wa-flotante" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp">
+    <svg width="30" height="30" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M13.601 2.326A7.854 7.854 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.933 7.933 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.898 7.898 0 0 0 13.6 2.326zM7.994 14.521a6.573 6.573 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.557 6.557 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592zm3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.729.729 0 0 0-.529.247c-.182.198-.691.677-.691 1.654 0 .977.71 1.916.81 2.049.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232z"/></svg>
+  </a>
 
-  </div>
-  </div>
-
-  <button id="btn-abrir-chat" class="btn-flotante-chat">
-    <img src="IMAGENES/imagenes logos/logo skynet cerebro.png" alt="Chat Skynet" style="width: 80%; height: auto;">
+  <button id="btn-abrir-chat" class="btn-flotante-chat" aria-label="Abrir asistente Skynet">
+    <img src="IMAGENES/imagenes logos/logo skynet cerebro.png" alt="">
 </button>
 
 <div id="skynet-chatbot" class="chatbot-container" style="display: none;">
@@ -566,10 +616,41 @@
       </svg> ventas@skynetsmart.com.ec  </p>
 
   </article>
+  <nav class="footer-redes" aria-label="Redes sociales">
+      <a href="https://www.facebook.com/skynetsmart.one/?locale=es_LA" target="_blank" rel="noopener">Facebook</a>
+      <a href="https://www.instagram.com/skynet_smart/" target="_blank" rel="noopener">Instagram</a>
+      <a href="https://www.tiktok.com/@skynet_smart?_t=ZM-8y5G5hRnENp&_r=1" target="_blank" rel="noopener">TikTok</a>
+  </nav>
 </footer>
-<!--No tocar-->
-<script src="JS/1practica.js"></script>
-<script type="module" src="JS/catalogo.js"></script>
+
+<nav class="barra-inferior" aria-label="Navegación rápida">
+    <a href="#/">
+        <svg width="22" height="22" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8.707 1.5a1 1 0 0 0-1.414 0L.646 8.146a.5.5 0 0 0 .708.708L2 8.207V13.5A1.5 1.5 0 0 0 3.5 15h9a1.5 1.5 0 0 0 1.5-1.5V8.207l.646.647a.5.5 0 0 0 .708-.708L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293zM13 7.207V13.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V7.207l5-5z"/></svg>
+        Inicio
+    </a>
+    <button type="button" data-ir-categorias>
+        <svg width="22" height="22" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1 2.5A1.5 1.5 0 0 1 2.5 1h3A1.5 1.5 0 0 1 7 2.5v3A1.5 1.5 0 0 1 5.5 7h-3A1.5 1.5 0 0 1 1 5.5zm8 0A1.5 1.5 0 0 1 10.5 1h3A1.5 1.5 0 0 1 15 2.5v3A1.5 1.5 0 0 1 13.5 7h-3A1.5 1.5 0 0 1 9 5.5zm-8 8A1.5 1.5 0 0 1 2.5 9h3A1.5 1.5 0 0 1 7 10.5v3A1.5 1.5 0 0 1 5.5 15h-3A1.5 1.5 0 0 1 1 13.5zm8 0A1.5 1.5 0 0 1 10.5 9h3a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 13.5z"/></svg>
+        Categorías
+    </button>
+    <button type="button" data-enfocar-busqueda>
+        <svg width="22" height="22" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/></svg>
+        Buscar
+    </button>
+    <button type="button" data-abrir-carrito>
+        <span class="icono-con-contador">
+            <svg width="22" height="22" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .491.592l-1.5 8A.5.5 0 0 1 13 12H4a.5.5 0 0 1-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5M3.102 4l1.313 7h8.17l1.313-7zM5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4m7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4m-7 1a1 1 0 1 1 0 2 1 1 0 0 1 0-2m7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2"/></svg>
+            <span class="contador" data-contador-carrito hidden>0</span>
+        </span>
+        Carrito
+    </button>
+    <a href="https://wa.me/593988024097?text=Hola%20Skynet%20Smart%2C%20quiero%20informaci%C3%B3n" target="_blank" rel="noopener" class="barra-wa">
+        <svg width="22" height="22" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M13.601 2.326A7.854 7.854 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.933 7.933 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.898 7.898 0 0 0 13.6 2.326zM7.994 14.521a6.573 6.573 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.557 6.557 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592z"/></svg>
+        WhatsApp
+    </a>
+</nav>
+
+<script src="JS/1practica.js?v=3.0"></script>
+<script type="module" src="JS/catalogo.js?v=3.0"></script>
 
 </body>
 </html>

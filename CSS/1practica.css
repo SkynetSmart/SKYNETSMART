@@ -2,7 +2,7 @@
 html, body {
     width: 100% !important;
     max-width: 100vw !important;
-    overflow-x: hidden !important;
+    overflow-x: clip !important;
 }
 
 body {
@@ -203,9 +203,7 @@ a{
 }
 
 img {
-      width: 800px;
-      cursor: pointer;
-      margin-bottom: 1px;
+      max-width: 100%;
     }
     /* Oculta todas las segundas imágenes al inicio */
     #imagen2, #imagen22, #imagen222, #imagen2222, #imagen22222, #imagen4, 
@@ -404,7 +402,6 @@ img {
 /* Layout base para que el footer se quede abajo sin tapar contenido */
 /* Layout base para que el footer se quede abajo sin tapar contenido */
 html, body {
-  height: 100%;
   margin: 0;
 }
 
