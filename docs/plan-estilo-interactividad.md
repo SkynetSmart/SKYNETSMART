@@ -323,6 +323,21 @@ Cada fase se puede publicar por separado. Las estimaciones son de trabajo efecti
   - **"Avísame cuando llegue"** en la tarjeta y en la ficha (`lead_source: avisame`). En la ficha, el segundo botón pasa a "Preguntar por alternativas".
   - Firefox no tiene View Transitions entre páginas: ahí la navegación es normal.
 
+**Fase H: el cerebro en el inicio (hecha)**
+- *Problema:* el hero se veía plano (negro liso, trazas casi invisibles, tres cajas blancas como lo más llamativo) y el cerebro, lo más propio de la marca, solo aparecía en el botón del chat.
+- **H1 · El cerebro de fondo:** `IMAGENES/imagenes logos/cerebro-fondo.webp` (55 KB, silueta blanca sobre negro, hecha a partir de `logo skynet cerebro.png`).
+  - Se colorea con CSS: la silueta se multiplica por el color y se funde con `screen`, así el negro desaparece. El tono se cambia con `--cerebro-tono` y la intensidad con `--cerebro-op` (0,4 en escritorio, 0,22 en una columna).
+  - En escritorio, la mitad orgánica asoma entre el texto y la vitrina, y los circuitos corren detrás de las tarjetas. En celular y tablet va centrado detrás del titular.
+  - Un velo negro semitransparente (casi opaco detrás del texto, cada vez más claro hacia el cerebro) con grano fino, y un halo verde suave.
+- **H2 · Luz y jerarquía:** las tarjetas de la vitrina tienen la foto en blanco y el cuerpo oscuro translúcido con desenfoque, para que el cerebro se vea a través. El titular es más grande (hasta 54 px) y «Destacados de hoy» va en blanco con un pad encendido.
+- **H3 · Un solo momento de movimiento:**
+  - Al cargar, un frente de luz cruza el cerebro de izquierda a derecha y lo deja encendido (1,6 s, solo CSS).
+  - Cuando llegan los destacados, una señal sale del pad de origen (en el hueco junto al cerebro), recorre la traza de la vitrina y enciende cada tarjeta al pasar ([JS/hero.js](../JS/hero.js)). Ocurre una vez por carga, solo en escritorio y solo si el inicio está a la vista.
+  - Al pasar el mouse (o el foco del teclado) por una tarjeta, se enciende el tramo de traza desde el cerebro hasta ella y el cerebro brilla un poco más.
+  - Con movimiento reducido, el cerebro aparece ya encendido y no hay señal.
+- **H4 · Celular:** el cerebro va centrado y tenue; las trazas sueltas del hero se ocultan (escaladas quedaban enormes) y la vitrina se desliza en horizontal.
+- **H5 · Cuidados:** el peor contraste medido detrás de los textos del hero es 7,9:1. El cerebro es decorativo (`aria-hidden`) y se precarga para que la animación lo encuentre listo.
+
 **Fase 4: catálogo y ficha (2–3 días)**
 - Filtros por marca y precio con chips, guardados en la URL.
 - Galería con deslizamiento y zoom.

@@ -3,6 +3,7 @@
 import { NOMBRES_CATEGORIA, escapeHtml } from "./config.js";
 import { renderTarjeta, renderSkeleton } from "./tarjeta.js";
 import { eventoEcommerce, itemGA } from "./analitica.js";
+import { encenderVitrina } from "./hero.js";
 
 const CLAVE_VISTOS = "skynet_vistos";
 const MAX_VISTOS = 12;
@@ -87,6 +88,7 @@ function pintarVitrina(productos) {
     }
     const destacados = elegirDestacados(productos);
     vitrina.innerHTML = destacados.map((p, i) => renderTarjeta(p, i, "Destacados")).join("");
+    encenderVitrina(vitrina);
     if (destacados.length) {
         eventoEcommerce("view_item_list", destacados.map((p, i) => itemGA(p, 1, i)), { item_list_name: "Destacados" });
     }

@@ -1758,20 +1758,104 @@ body:has(#pantallaInicio:not([hidden])) .franja-confianza {
     overflow: hidden;
 }
 
+/* Capas del hero, de atrás hacia adelante:
+   halo verde + grano (::before) → cerebro → velo negro (::after) → trazas → contenido */
+.hero::before,
+.hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+/* Halo: la placa "encendida" detrás del cerebro */
+.hero::before {
+    z-index: -4;
+    background: radial-gradient(ellipse 42% 62% at 74% 52%, rgba(0, 204, 102, 0.16), rgba(0, 204, 102, 0.04) 55%, transparent 75%);
+}
+
+/* El cerebro de Skynet: la imagen es una silueta blanca sobre negro; se multiplica
+   por el color de la capa inferior (así el tono se controla desde CSS) y se
+   funde con "screen", con lo que el negro desaparece y solo queda la figura. */
+.hero-cerebro {
+    --cerebro-tono: var(--verde);
+    --cerebro-op: 0.4;
+    position: absolute;
+    z-index: -3;
+    /* La mitad orgánica asoma entre el texto y la vitrina;
+       la mitad de circuitos corre por detrás de las tarjetas. */
+    top: 50%;
+    left: calc(50% - 330px);
+    height: 128%;
+    aspect-ratio: 1100 / 916;
+    translate: 0 -50%;
+    /* Capas: silueta (multiplica) sobre una tira de color tres veces más ancha:
+       [encendido | frente de luz | apagado]. En reposo se ve solo el tramo encendido;
+       al cargar, la tira se desplaza y el frente cruza el cerebro de izquierda a derecha. */
+    background:
+        url("../IMAGENES/imagenes%20logos/cerebro-fondo.webp") 0 0 / 100% 100% no-repeat,
+        linear-gradient(90deg, var(--cerebro-tono) 45%, #dcffe9 49.5%, #0b3f25 54%) 0 0 / 300% 100% no-repeat;
+    background-blend-mode: multiply;
+    mix-blend-mode: screen;
+    opacity: var(--cerebro-op);
+    pointer-events: none;
+    transition: opacity 0.35s ease;
+    animation: cerebro-encender 1.6s cubic-bezier(0.3, 0.1, 0.4, 1) 0.1s backwards;
+}
+
+@keyframes cerebro-encender {
+    /* posición 80 % = frente justo antes del borde izquierdo; 22 % = recién salido por la derecha */
+    0% {
+        background-position: 0 0, 80% 0;
+    }
+    82% {
+        opacity: calc(var(--cerebro-op) * 1.3);
+        background-position: 0 0, 22% 0;
+    }
+    100% {
+        opacity: var(--cerebro-op);
+        background-position: 0 0, 0% 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-cerebro {
+        animation: none;
+        transition: none;
+    }
+}
+
+/* Al elegir un destacado, el cerebro "piensa" un poco más fuerte */
+.hero:has(.vitrina > .tp:hover) .hero-cerebro {
+    opacity: calc(var(--cerebro-op) + 0.12);
+}
+
+/* Velo negro semitransparente: casi opaco detrás del texto (lectura),
+   cada vez más transparente hacia el cerebro. Lleva un grano muy fino
+   para que el negro no se vea plano. */
+.hero::after {
+    z-index: -2;
+    background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .09 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
+        linear-gradient(90deg, rgba(0, 0, 0, 0.94) 0%, rgba(0, 0, 0, 0.82) 30%, rgba(0, 0, 0, 0.38) 52%, rgba(0, 0, 0, 0.08) 75%, rgba(0, 0, 0, 0.2) 100%),
+        linear-gradient(180deg, rgba(0, 0, 0, 0.5), transparent 18%, transparent 82%, rgba(0, 0, 0, 0.6));
+}
+
 .hero-trazas {
     position: absolute;
     inset: 0;
     z-index: -1;
     width: 100%;
     height: 100%;
-    color: #173a27;
+    color: #1d4a32;
 }
 
 .hero-texto h1 {
-    margin: 0 0 16px;
-    font: 600 clamp(32px, 4.2vw, var(--t-3xl)) / 1.06 var(--fuente-titulo);
+    margin: 0 0 18px;
+    font: 600 clamp(34px, 4.4vw, 54px) / 1.04 var(--fuente-titulo);
     font-stretch: 85%;
     color: #fff;
+    text-wrap: balance;
 }
 
 .hero-sub {
@@ -1824,10 +1908,76 @@ body:has(#pantallaInicio:not([hidden])) .franja-confianza {
 }
 
 .hero-vitrina-titulo {
-    margin: 0 0 12px;
-    font: 500 var(--t-s) var(--fuente-texto);
-    font-stretch: 100%;
-    color: var(--estano);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 14px;
+    font: 600 var(--t-m) / 1.2 var(--fuente-titulo);
+    font-stretch: 90%;
+    color: #fff;
+}
+
+/* Pad que "conecta" el título a la placa */
+.hero-vitrina-titulo::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border: 2px solid var(--verde);
+    border-radius: 50%;
+    box-shadow: 0 0 8px rgba(0, 204, 102, 0.7);
+}
+
+/* Tarjetas de la vitrina sobre la placa: la foto sigue en blanco (las fotos de
+   proveedor tienen fondo blanco) y el cuerpo es oscuro translúcido, para que
+   el cerebro se vea a través. */
+.vitrina > .tp {
+    --texto: #eef3f0;
+    --texto-2: #a9b5ae;
+    --precio: #f08c4a;
+    background: rgba(10, 18, 14, 0.66);
+    border-color: rgba(0, 204, 102, 0.22);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    -webkit-backdrop-filter: blur(10px) saturate(1.3);
+    backdrop-filter: blur(10px) saturate(1.3);
+}
+
+.vitrina > .tp:hover {
+    border-color: rgba(0, 204, 102, 0.75);
+    box-shadow: 0 0 0 1px rgba(0, 204, 102, 0.35), 0 14px 36px rgba(0, 0, 0, 0.55), 0 0 28px rgba(0, 204, 102, 0.12);
+}
+
+.vitrina > .tp .tp-enlace:hover .tp-titulo {
+    color: var(--verde);
+}
+
+.vitrina > .tp .estado::before {
+    box-shadow: 0 0 0 2px #0d1712, 0 0 0 3px currentColor;
+}
+
+.vitrina > .tp .estado-pocas {
+    color: #f7b955;
+}
+
+.vitrina > .tp .btn-contorno {
+    border-color: rgba(255, 255, 255, 0.55);
+    color: #fff;
+}
+
+.vitrina > .tp .btn-contorno:hover {
+    border-color: var(--verde);
+    color: var(--verde);
+}
+
+.vitrina > .tp .btn-avisame {
+    border-color: rgba(255, 255, 255, 0.35);
+}
+
+.vitrina > .tp-skeleton {
+    background: rgba(10, 18, 14, 0.66);
+}
+
+.vitrina > .tp-skeleton .skeleton {
+    background: rgba(255, 255, 255, 0.07);
 }
 
 /* Vitrina: 3 tarjetas conectadas a una traza común; al pasar el mouse
@@ -1840,18 +1990,78 @@ body:has(#pantallaInicio:not([hidden])) .franja-confianza {
     padding-bottom: 40px;
 }
 
-.vitrina > :nth-child(n + 4) {
+.vitrina > .tp:nth-child(n + 4) {
     display: none;
+}
+
+/* La traza común nace en el cerebro (a la izquierda, en el hueco junto al texto)
+   y llega hasta la última tarjeta. Al pasar por una tarjeta se enciende el tramo
+   que la une con el cerebro. Las posiciones salen de: línea = 40px + 5/6 de la vitrina,
+   centro de la tarjeta i = 40px + (línea − 40px) · (2i − 1) / 5. */
+.vitrina {
+    --tramo: 0px;
+}
+
+.vitrina:has(> .tp:nth-child(1):hover, > .tp:nth-child(1):focus-within) {
+    --tramo: calc(40px + (100% - 40px) * 0.2);
+}
+
+.vitrina:has(> .tp:nth-child(2):hover, > .tp:nth-child(2):focus-within) {
+    --tramo: calc(40px + (100% - 40px) * 0.6);
+}
+
+.vitrina:has(> .tp:nth-child(3):hover, > .tp:nth-child(3):focus-within) {
+    --tramo: 100%;
 }
 
 .vitrina::before {
     content: "";
     position: absolute;
-    left: calc(100% / 6);
+    left: -40px;
     right: calc(100% / 6);
     bottom: 14px;
     height: 2px;
-    background: #1f5c3c;
+    background: linear-gradient(90deg, var(--verde) var(--tramo), #1f5c3c var(--tramo));
+}
+
+/* Pad de origen: donde la traza sale del cerebro */
+.vitrina::after {
+    content: "";
+    position: absolute;
+    left: -46px;
+    bottom: 9px;
+    width: 8px;
+    height: 8px;
+    border: 2px solid #2d6e4a;
+    border-radius: 50%;
+    background: var(--negro);
+    transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
+}
+
+.vitrina:has(> .tp:hover, > .tp:focus-within)::after,
+.vitrina.vitrina-pulso-activo::after {
+    border-color: var(--verde);
+    background: var(--verde);
+    box-shadow: 0 0 10px rgba(0, 204, 102, 0.9);
+}
+
+/* Señal de entrada: recorre la traza una vez cuando llegan los destacados */
+.vitrina-pulso {
+    position: absolute;
+    left: -40px;
+    bottom: 11px;
+    width: 8px;
+    height: 8px;
+    margin-left: -4px;
+    border-radius: 50%;
+    background: #d2ffe4;
+    box-shadow: 0 0 6px 2px var(--verde), 0 0 18px 4px rgba(0, 204, 102, 0.55);
+    pointer-events: none;
+}
+
+.vitrina > .tp.tp-encendida {
+    border-color: rgba(0, 204, 102, 0.8);
+    box-shadow: 0 0 0 1px rgba(0, 204, 102, 0.35), 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 26px rgba(0, 204, 102, 0.18);
 }
 
 .vitrina > .tp::after,
@@ -1881,12 +2091,16 @@ body:has(#pantallaInicio:not([hidden])) .franja-confianza {
     background: var(--negro);
 }
 
-.vitrina > .tp:hover::after {
+.vitrina > .tp:hover::after,
+.vitrina > .tp:focus-within::after,
+.vitrina > .tp.tp-encendida::after {
     background: var(--verde);
     box-shadow: 0 0 8px rgba(0, 204, 102, 0.8);
 }
 
-.vitrina > .tp:hover::before {
+.vitrina > .tp:hover::before,
+.vitrina > .tp:focus-within::before,
+.vitrina > .tp.tp-encendida::before {
     border-color: var(--verde);
     background: var(--verde);
     box-shadow: 0 0 10px rgba(0, 204, 102, 0.9);
@@ -2056,14 +2270,42 @@ body:has(#pantallaInicio:not([hidden])) .franja-confianza {
         scroll-snap-align: start;
     }
 
-    .vitrina > :nth-child(n + 4) {
+    .vitrina > .tp:nth-child(n + 4) {
         display: flex;
     }
 
     .vitrina::before,
+    .vitrina::after,
     .vitrina > .tp::after,
-    .vitrina > .tp::before {
+    .vitrina > .tp::before,
+    .vitrina-pulso {
         display: none;
+    }
+
+    /* Una sola columna: el cerebro va centrado detrás del titular, más tenue,
+       y el velo pasa a ser vertical (oscuro donde está el texto largo). */
+    .hero-cerebro {
+        top: -40px;
+        left: 50%;
+        width: min(118%, 760px);
+        height: auto;
+        translate: -50% 0;
+        --cerebro-op: 0.22;
+    }
+
+    /* Escaladas a una columna, las trazas sueltas quedan enormes; el cerebro las reemplaza */
+    .hero-trazas {
+        display: none;
+    }
+
+    .hero::before {
+        background: radial-gradient(ellipse 70% 32% at 50% 18%, rgba(0, 204, 102, 0.14), transparent 75%);
+    }
+
+    .hero::after {
+        background-image:
+            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .09 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
+            linear-gradient(180deg, rgba(0, 0, 0, 0.25) 0%, rgba(0, 0, 0, 0.45) 30%, rgba(0, 0, 0, 0.8) 55%, rgba(0, 0, 0, 0.6) 100%);
     }
 }
 

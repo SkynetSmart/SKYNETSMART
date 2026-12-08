@@ -31,7 +31,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Tektur:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="CSS/1practica.css?v=3.1">
-    <link rel="stylesheet" href="CSS/tienda.css?v=2.2">
+    <link rel="stylesheet" href="CSS/tienda.css?v=2.3">
+    <!-- El cerebro del hero se anima al cargar: que llegue a tiempo -->
+    <link rel="preload" href="IMAGENES/imagenes%20logos/cerebro-fondo.webp" as="image" type="image/webp">
 
     <script type="application/ld+json">
     {
@@ -454,6 +456,7 @@
 
     <!-- Hero: la placa continúa desde la cabecera; los destacados se conectan por una traza -->
     <section class="hero" aria-labelledby="hero-titulo">
+        <div class="hero-cerebro" aria-hidden="true"></div>
         <svg class="hero-trazas" viewBox="0 0 1200 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
             <g fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M0 70H250l40 40h230"/>
