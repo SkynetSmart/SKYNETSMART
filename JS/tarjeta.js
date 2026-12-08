@@ -25,11 +25,17 @@ export function urlProducto(p) {
     return `producto.html?id=${encodeURIComponent(p.id)}`;
 }
 
-function badgeStock(p) {
-    if (p.agotado) return `<span class="badge badge-agotado">Agotado</span>`;
-    if (p.stock === 1) return `<span class="badge badge-pocas">¡Última unidad!</span>`;
-    if (p.stock > 1 && p.stock <= 3) return `<span class="badge badge-pocas">¡Últimas ${p.stock}!</span>`;
-    return `<span class="badge badge-ok">Disponible</span>`;
+// Disponibilidad como "pad" (punto con anillo) + texto. Se usa en tarjeta y ficha.
+export function estadoStock(p) {
+    if (p.agotado) return { clase: "estado estado-agotado", texto: "Agotado" };
+    if (p.stock === 1) return { clase: "estado estado-pocas", texto: "Última unidad" };
+    if (p.stock > 1 && p.stock <= 3) return { clase: "estado estado-pocas", texto: `Últimas ${p.stock}` };
+    return { clase: "estado estado-ok", texto: "Disponible" };
+}
+
+function htmlEstado(p) {
+    const e = estadoStock(p);
+    return `<p class="${e.clase}">${e.texto}</p>`;
 }
 
 export function renderTarjeta(p, indice, lista = "") {
@@ -41,8 +47,8 @@ export function renderTarjeta(p, indice, lista = "") {
         <a href="${url}" class="tp-enlace" data-ver="${escapeHtml(p.id)}" data-indice="${indice}" data-lista="${escapeHtml(lista)}">
             <div class="tp-media">
                 <img src="${escapeHtml(p.imagen)}" alt="${escapeHtml(p.titulo)}" width="220" height="180" loading="lazy" decoding="async">
-                ${badgeStock(p)}
             </div>
+            ${htmlEstado(p)}
             <h3 class="tp-titulo">${escapeHtml(p.titulo)}</h3>
         </a>
         <div class="tp-precio">

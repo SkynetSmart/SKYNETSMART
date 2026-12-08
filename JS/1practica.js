@@ -49,9 +49,25 @@ const anterior = () => {
     }
 };
 
+// Movimiento automático: se detiene si el usuario lo pausa, si pide menos
+// movimiento en su sistema, o mientras el mouse/foco/dedo está sobre el carrusel.
+const menosMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)');
+const cajaCarrusel = document.getElementById('carruselPromo');
+const btnPausaCarrusel = document.getElementById('btnPausaCarrusel');
+let pausadoPorUsuario = menosMovimiento.matches;
+let interaccionando = false;
+
+function marcarBotonPausa(boton, pausado, nombre) {
+    if (!boton) return;
+    boton.setAttribute('aria-pressed', String(pausado));
+    boton.setAttribute('aria-label', `${pausado ? 'Reanudar' : 'Pausar'} ${nombre}`);
+    boton.classList.toggle('pausado', pausado);
+}
+
 const iniciarTemporizador = () => {
     clearInterval(autoavance);
-    autoavance = setInterval(siguiente, 3000);
+    if (pausadoPorUsuario || interaccionando) return;
+    autoavance = setInterval(siguiente, 4000);
 };
 
 document.getElementById('btnSiguiente').addEventListener('click', () => {
@@ -64,6 +80,27 @@ document.getElementById('btnAnterior').addEventListener('click', () => {
     iniciarTemporizador();
 });
 
+if (btnPausaCarrusel) {
+    btnPausaCarrusel.addEventListener('click', () => {
+        pausadoPorUsuario = !pausadoPorUsuario;
+        marcarBotonPausa(btnPausaCarrusel, pausadoPorUsuario, 'carrusel');
+        iniciarTemporizador();
+    });
+}
+
+if (cajaCarrusel) {
+    const detener = () => { interaccionando = true; clearInterval(autoavance); };
+    const reanudar = () => { interaccionando = false; iniciarTemporizador(); };
+    cajaCarrusel.addEventListener('mouseenter', detener);
+    cajaCarrusel.addEventListener('mouseleave', reanudar);
+    cajaCarrusel.addEventListener('focusin', detener);
+    cajaCarrusel.addEventListener('focusout', (e) => {
+        if (!cajaCarrusel.contains(e.relatedTarget)) reanudar();
+    });
+    cajaCarrusel.addEventListener('touchstart', detener, { passive: true });
+}
+
+marcarBotonPausa(btnPausaCarrusel, pausadoPorUsuario, 'carrusel');
 iniciarTemporizador();
 
 // HABILITAR SCROLL HORIZONTAL EN EL MENÚ PRINCIPAL
@@ -286,10 +323,27 @@ document.addEventListener('DOMContentLoaded', () => {
     ];
 
     let indiceActual = 0;
+    const btnPausaVideo = document.getElementById('btnPausaVideo');
+    let videoPausado = menosMovimiento.matches;
+
+    if (videoPausado) {
+        reproductor.removeAttribute('autoplay');
+        reproductor.pause();
+    }
+    marcarBotonPausa(btnPausaVideo, videoPausado, 'video');
+
+    if (btnPausaVideo) {
+        btnPausaVideo.addEventListener('click', () => {
+            videoPausado = !videoPausado;
+            if (videoPausado) reproductor.pause();
+            else reproductor.play().catch(() => {});
+            marcarBotonPausa(btnPausaVideo, videoPausado, 'video');
+        });
+    }
 
     reproductor.addEventListener('ended', () => {
         indiceActual = (indiceActual + 1) % listaVideos.length;
         reproductor.src = listaVideos[indiceActual];
-        reproductor.play();
+        if (!videoPausado) reproductor.play().catch(() => {});
     });
 });

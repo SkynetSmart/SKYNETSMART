@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#000000">
+    <meta name="color-scheme" content="light">
     <title>Skynet Smart</title>
     <meta name="description" content="Skynet Smart en Cuenca: computadoras, laptops, impresoras, suministros y accesorios. Consulta y compra por WhatsApp.">
     <meta property="og:type" content="website">
@@ -25,12 +27,11 @@
     <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
     <link rel="preconnect" href="https://i.ibb.co">
     <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="CSS/1practica.css?v=3.0">
-    <link rel="stylesheet" href="CSS/tienda.css?v=1.1">
-
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=ABeeZee:ital@0;1&family=Oswald:wght@337;600&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Tektur:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="CSS/1practica.css?v=3.1">
+    <link rel="stylesheet" href="CSS/tienda.css?v=2.0">
 
     <script type="application/ld+json">
     {
@@ -60,9 +61,11 @@
 </head>
 <body>
 
+<a href="#contenido" class="saltar" data-saltar>Saltar al contenido</a>
+
 <header class="titulo">
       <div class="fila-superior">
-          <a href="#/" class="logo-enlace" aria-label="Skynet Smart, ir al inicio">
+          <a href="#/" class="logo-enlace" aria-label="Skynet Smart, ir al inicio" translate="no">
               <img src="IMAGENES/imagenes logos/logo-skynet-cabecera.png" class="imagen-esquina" alt="Skynet Smart" width="720" height="214" fetchpriority="high">
           </a>
 
@@ -150,17 +153,20 @@
 </header>
 
 <ul class="franja-confianza" aria-label="Por qué comprar en Skynet Smart">
-    <li><span aria-hidden="true">🚚</span> Envíos a todo Ecuador <small>(Servientrega)</small></li>
-    <li><span aria-hidden="true">💳</span> Efectivo, transferencia y tarjeta</li>
-    <li><span aria-hidden="true">📍</span> Tienda física en Cuenca</li>
-    <li><span aria-hidden="true">💬</span> Atención por WhatsApp</li>
+    <li><span class="pad" aria-hidden="true"></span>Envíos a todo Ecuador <small>(Servientrega)</small></li>
+    <li><span class="pad" aria-hidden="true"></span>Efectivo, transferencia y tarjeta</li>
+    <li><span class="pad" aria-hidden="true"></span>Tienda física en Cuenca</li>
+    <li><span class="pad" aria-hidden="true"></span>Atención por WhatsApp</li>
 </ul>
 
 
 
+<main id="contenido" tabindex="-1">
+<h1 class="sr-only">Skynet Smart: tecnología en Cuenca con envío a todo Ecuador</h1>
+
     <!--secciones ocultas que aparecen al hacer click-->
   <nav id="Computadoras" class="seccion-oculta">
-      <h2> Computadoras </h2>
+      <h2>Computadoras</h2>
     <section class="contenedorCelulares">
        <section class="galeriaCelulares" id="galeriacomputadoras"  > 
 
@@ -171,7 +177,7 @@
   </nav>
 
   <nav id="Celulares & Tablets" class="seccion-oculta">
-    <h2>📱 Celulares & Tablets</h2>
+    <h2>Celulares & Tablets</h2>
     <section class="contenedorCelulares">
         
         <section class="galeriaCelulares" id="galeriaCelulares">
@@ -182,14 +188,14 @@
 </nav>
   
     <section id="Componentes" class="seccion-oculta">
-    <h2>🧩 Componentes de PC</h2>
+    <h2>Componentes de PC</h2>
 
     <div class="panel-filtros-pildora" style="text-align: center; margin-bottom: 20px;">
-        <button id="btnCompTodo" class="btn-pildora activo">Ver Todo</button>
+        <button id="btnCompTodo" class="btn-pildora activo">Ver todo</button>
         <button id="btnCompMainboard" class="btn-pildora">Mainboards</button>
-        <button id="btnCompAlmacenamiento" class="btn-pildora">Discos Duros</button>
+        <button id="btnCompAlmacenamiento" class="btn-pildora">Discos duros</button>
         <button id="btnCompProcesador" class="btn-pildora">Procesadores</button>
-        <button id="btnCompTarjetaVideo" class="btn-pildora">Tarjetas de Video</button>
+        <button id="btnCompTarjetaVideo" class="btn-pildora">Tarjetas de video</button>
         <button id="btnCompRam" class="btn-pildora">Memorias RAM</button>
         <button id="btnCompCase" class="btn-pildora">Case</button>
         <button id="btnCompFuente" class="btn-pildora">Fuente de poder</button>
@@ -204,16 +210,16 @@
 </section>
 
 <section id="Accesorios" class="seccion-oculta">
-    <h2>⌚️ Accesorios</h2>
+    <h2>Accesorios</h2>
 
     <div class="panel-filtros-pildora" style="text-align: center; margin-bottom: 20px;">
-        <button id="btnAccTodo" class="btn-pildora activo">Ver Todo</button>
-        <button id="btnAccCargadores" class="btn-pildora">Cargadores y Cables</button>
-        <button id="btnAccCables" class="btn-pildora">Cables y Adaptadores</button>
-        <button id="btnAccHubs" class="btn-pildora">Hubs y Multipuertos</button>
-        <button id="btnAccFundas" class="btn-pildora">Fundas y Mochilas</button>
-        <button id="btnAccAlmacenamiento" class="btn-pildora">Almacenamiento Externo</button>
-        <button id="btnAccRepuestos" class="btn-pildora">Repuestos Laptop</button>
+        <button id="btnAccTodo" class="btn-pildora activo">Ver todo</button>
+        <button id="btnAccCargadores" class="btn-pildora">Cargadores y cables</button>
+        <button id="btnAccCables" class="btn-pildora">Cables y adaptadores</button>
+        <button id="btnAccHubs" class="btn-pildora">Hubs y multipuertos</button>
+        <button id="btnAccFundas" class="btn-pildora">Fundas y mochilas</button>
+        <button id="btnAccAlmacenamiento" class="btn-pildora">Almacenamiento externo</button>
+        <button id="btnAccRepuestos" class="btn-pildora">Repuestos de laptop</button>
         <button id="btnAccOtros" class="btn-pildora">Otros</button>
     </div>
 
@@ -225,10 +231,10 @@
 </section>
 
  <nav id="Periféricos" class="seccion-oculta">
-    <h2>🖱️ Periféricos</h2>
+    <h2>Periféricos</h2>
     
     <div class="menu-suministros">
-        <button id="btnPeriTodo" class="btn-suministro activo">Ver Todo</button>
+        <button id="btnPeriTodo" class="btn-suministro activo">Ver todo</button>
         <button id="btnPeriMonitores" class="btn-suministro">Monitores</button>
         <button id="btnPeriTeclados" class="btn-suministro">Teclados</button>
         <button id="btnPeriMouses" class="btn-suministro">Mouses</button>
@@ -246,7 +252,7 @@
 </nav>
 
 <nav id="Impresoras" class="seccion-oculta">
-    <h2>🖨️ Impresoras</h2>
+    <h2>Impresoras</h2>
     <section class="contenedorCelulares">
         
         <section class="galeriaCelulares" id="galeriaImpresoras">
@@ -258,12 +264,12 @@
 
 
 <nav id="Suministros de Impresión" class="seccion-oculta">
-    <h2> 📄 Suministros de Impresión</h2>
+    <h2>Suministros de impresión</h2>
 
     <div class="menu-suministros">
-        <button id="btnSubTodo" class="btn-suministro activo">Ver Todo</button>
+        <button id="btnSubTodo" class="btn-suministro activo">Ver todo</button>
         <button id="btnSubTinta" class="btn-suministro">Tinta</button>
-        <button id="btnSubLaser" class="btn-suministro">Laser</button>
+        <button id="btnSubLaser" class="btn-suministro">Láser</button>
         <button id="btnSubTermico" class="btn-suministro">Térmico</button>
         <button id="btnSubMatricial" class="btn-suministro">Matricial</button>
     </div>
@@ -300,7 +306,7 @@
 </nav>
 
 <nav id="Protección eléctrica" class="seccion-oculta">
-    <h2>⚡ Protección eléctrica</h2>
+    <h2>Protección eléctrica</h2>
     <section class="contenedorCelulares">
         
         <section class="galeriaCelulares" id="galeriaProteccion">
@@ -312,7 +318,7 @@
 
   <nav id="Servicios" class="seccion-oculta">
     <div class="encabezado-servicios">
-        <h2>🛠️ SOLUCIONES TECNOLÓGICAS PROFESIONALES</h2>
+        <h2>Soluciones tecnológicas profesionales</h2>
         <p>Expertos en soporte, infraestructura y seguridad electrónica</p>
     </div>
 
@@ -396,7 +402,7 @@
 
 
      <nav id="Software" class="seccion-oculta">
-      <h2>💿 Software</h2>
+      <h2>Software</h2>
       <section class="contenedorCelulares">
       <section class="galeriaCelulares" id="galeriaSoftware">
 
@@ -405,16 +411,16 @@
     </nav>
 
 <section id="Varios" class="seccion-oculta">
-    <h2>📦 Varios</h2>
+    <h2>Varios</h2>
 
     <div class="panel-filtros-pildora" style="text-align: center; margin-bottom: 20px;">
-        <button id="btnVarTodo" class="btn-pildora activo">Ver Todo</button>
-        <button id="btnVarBiometricos" class="btn-pildora">Biométricos y Seguridad</button>
-        <button id="btnVarPuntoVenta" class="btn-pildora">Punto de Venta</button>
-        <button id="btnVarVideo" class="btn-pildora">Video y Streaming</button>
+        <button id="btnVarTodo" class="btn-pildora activo">Ver todo</button>
+        <button id="btnVarBiometricos" class="btn-pildora">Biométricos y seguridad</button>
+        <button id="btnVarPuntoVenta" class="btn-pildora">Punto de venta</button>
+        <button id="btnVarVideo" class="btn-pildora">Video y streaming</button>
         <button id="btnVarTelefonia" class="btn-pildora">Telefonía IP</button>
         <button id="btnVarSoportes" class="btn-pildora">Soportes</button>
-        <button id="btnVarLimpieza" class="btn-pildora">Limpieza y Repuestos</button>
+        <button id="btnVarLimpieza" class="btn-pildora">Limpieza y repuestos</button>
         <button id="btnVarWearables" class="btn-pildora">Wearables</button>
         <button id="btnVarOtros" class="btn-pildora">Otros</button>
     </div>
@@ -427,7 +433,7 @@
 </section>
 
 <nav id="Redes" class="seccion-oculta">
-    <h2> Redes </h2>
+    <h2>Redes</h2>
     <section class="contenedorCelulares">
         
         <section class="galeriaCelulares" id="galeriaRedes">
@@ -446,7 +452,8 @@
 </section>
 
 <div id="pantallaInicio"> <div class="bloque-publicidad-inicio" id="publicidadInicio">
-        <div class="publicidad">
+        <div class="publicidad" id="carruselPromo" aria-roledescription="carrusel" aria-label="Promociones">
+            <button type="button" class="btn-pausa" id="btnPausaCarrusel" aria-label="Pausar carrusel" aria-pressed="false"><span class="icono-pausa" aria-hidden="true"></span></button>
             <button type="button" class="flecha izquierda" id="btnAnterior" aria-label="Anterior">&#10094;</button>
             <div class="publicidad-inner" id="publicidadInner">
                 <img src="IMAGENES/imagenes publicidad/Imagenpropocional.jpg" alt="Promoción Skynet Smart" fetchpriority="high">
@@ -456,9 +463,10 @@
         </div>
 
         <div class="videopublicidad">
-    <video id="reproductor-promo" autoplay muted playsinline preload="metadata">
+    <video id="reproductor-promo" autoplay muted playsinline preload="metadata" aria-label="Video promocional de productos">
         <source src="IMAGENES/imagenes publicidad/publicidadvideolaptopopen.mp4" type="video/mp4">
     </video>
+    <button type="button" class="btn-pausa" id="btnPausaVideo" aria-label="Pausar video" aria-pressed="false"><span class="icono-pausa" aria-hidden="true"></span></button>
 </div>
 
         <!-- <div class="videopublicidad">
@@ -470,120 +478,121 @@
         <div class="marcas-grid">
 
     <div class="columna-marcas">
-        <div class="card-marca" style="cursor: pointer;" onclick="filtrarPorMarca('hikvision')">
+        <a class="card-marca" href="#/marca/hikvision" translate="no">
             <img loading="lazy" decoding="async" width="58" height="58" src="IMAGENES/imagenes marcas/hikvision.png" alt="Hikvision">
-        </div>
-        <div class="card-marca" style="cursor: pointer;" onclick="filtrarPorMarca('hp')">
+        </a>
+        <a class="card-marca" href="#/marca/hp" translate="no">
             <img loading="lazy" decoding="async" width="58" height="58" src="IMAGENES/imagenes marcas/Hp.png" alt="HP">
-        </div>
-        <div class="card-marca" style="cursor: pointer;" onclick="filtrarPorMarca('asus')">
+        </a>
+        <a class="card-marca" href="#/marca/asus" translate="no">
             <img loading="lazy" decoding="async" width="58" height="58" src="IMAGENES/imagenes marcas/Asus.jpg" alt="Asus">
-        </div>
-        <div class="card-marca" style="cursor: pointer;" onclick="filtrarPorMarca('genius')">
+        </a>
+        <a class="card-marca" href="#/marca/genius" translate="no">
             <img loading="lazy" decoding="async" width="58" height="58" src="IMAGENES/imagenes marcas/Genius.png" alt="Genius">
-        </div>
-        <div class="card-marca" style="cursor: pointer;" onclick="filtrarPorMarca('nvidia')">
+        </a>
+        <a class="card-marca" href="#/marca/nvidia" translate="no">
             <img loading="lazy" decoding="async" width="58" height="58" src="IMAGENES/imagenes marcas/nvidia.png" alt="NVIDIA">
-        </div>
-        <div class="card-marca" style="cursor: pointer;" onclick="filtrarPorMarca('3nstar')">
+        </a>
+        <a class="card-marca" href="#/marca/3nstar" translate="no">
             <img loading="lazy" decoding="async" width="58" height="58" src="IMAGENES/imagenes marcas/3nstar.png" alt="3nStar">
-        </div>
-        <div class="card-marca" style="cursor: pointer;" onclick="filtrarPorMarca('msi')">
+        </a>
+        <a class="card-marca" href="#/marca/msi" translate="no">
             <img loading="lazy" decoding="async" width="58" height="58" src="IMAGENES/imagenes marcas/msi.png" alt="MSI">
-        </div>
+        </a>
     </div>
 
     <div class="columna-marcas">
-        <div class="card-marca" style="cursor: pointer;" onclick="filtrarPorMarca('lenovo')">
+        <a class="card-marca" href="#/marca/lenovo" translate="no">
             <img loading="lazy" decoding="async" width="58" height="58" src="IMAGENES/imagenes marcas/Lenovo.png" alt="Lenovo">
-        </div>
-        <div class="card-marca" style="cursor: pointer;" onclick="filtrarPorMarca('apple')">
+        </a>
+        <a class="card-marca" href="#/marca/apple" translate="no">
             <img loading="lazy" decoding="async" width="58" height="58" src="IMAGENES/imagenes marcas/Mac.png" alt="Apple">
-        </div>
-        <div class="card-marca" style="cursor: pointer;" onclick="filtrarPorMarca('samsung')">
+        </a>
+        <a class="card-marca" href="#/marca/samsung" translate="no">
             <img loading="lazy" decoding="async" width="58" height="58" src="IMAGENES/imagenes marcas/Samsung.png" alt="Samsung">
-        </div>
-        <div class="card-marca" style="cursor: pointer;" onclick="filtrarPorMarca('mikrotik')">
+        </a>
+        <a class="card-marca" href="#/marca/mikrotik" translate="no">
             <img loading="lazy" decoding="async" width="58" height="58" src="IMAGENES/imagenes marcas/mikrotik.png" alt="MikroTik">
-        </div>
-        <div class="card-marca" style="cursor: pointer;" onclick="filtrarPorMarca('corsair')">
+        </a>
+        <a class="card-marca" href="#/marca/corsair" translate="no">
             <img loading="lazy" decoding="async" width="58" height="58" src="IMAGENES/imagenes marcas/corsair.webp" alt="Corsair">
-        </div>
-        <div class="card-marca" style="cursor: pointer;" onclick="filtrarPorMarca('lg')">
+        </a>
+        <a class="card-marca" href="#/marca/lg" translate="no">
             <img loading="lazy" decoding="async" width="58" height="58" src="IMAGENES/imagenes marcas/lg.webp" alt="LG">
-        </div>
-        <div class="card-marca" style="cursor: pointer;" onclick="filtrarPorMarca('zebra')">
+        </a>
+        <a class="card-marca" href="#/marca/zebra" translate="no">
             <img loading="lazy" decoding="async" width="58" height="58" src="IMAGENES/imagenes marcas/Zebra.png" alt="Zebra">
-        </div>
+        </a>
     </div>
 
     <div class="columna-marcas">
-        <div class="card-marca" style="cursor: pointer;" onclick="filtrarPorMarca('logitech')">
+        <a class="card-marca" href="#/marca/logitech" translate="no">
             <img loading="lazy" decoding="async" width="58" height="58" src="IMAGENES/imagenes marcas/logitech.webp" alt="Logitech">
-        </div>
-         <div class="card-marca" style="cursor: pointer;" onclick="filtrarPorMarca('intel')">
+        </a>
+         <a class="card-marca" href="#/marca/intel" translate="no">
             <img loading="lazy" decoding="async" width="58" height="58" src="IMAGENES/imagenes marcas/intel.webp" alt="Intel">
-        </div>
-        <div class="card-marca" style="cursor: pointer;" onclick="filtrarPorMarca('microsoft')">
+        </a>
+        <a class="card-marca" href="#/marca/microsoft" translate="no">
             <img loading="lazy" decoding="async" width="58" height="58" src="IMAGENES/imagenes marcas/microsoft.webp" alt="Microsoft">
-        </div>
-        <div class="card-marca" style="cursor: pointer;" onclick="filtrarPorMarca('tp-link')">
+        </a>
+        <a class="card-marca" href="#/marca/tp-link" translate="no">
             <img loading="lazy" decoding="async" width="58" height="58" src="IMAGENES/imagenes marcas/tp-lik.webp" alt="TP-Link">
-        </div>
-        <div class="card-marca" style="cursor: pointer;" onclick="filtrarPorMarca('kingston')">
+        </a>
+        <a class="card-marca" href="#/marca/kingston" translate="no">
             <img loading="lazy" decoding="async" width="58" height="58" src="IMAGENES/imagenes marcas/kingston.webp" alt="Kingston">
-        </div>
-        <div class="card-marca" style="cursor: pointer;" onclick="filtrarPorMarca('d-link')">
+        </a>
+        <a class="card-marca" href="#/marca/d-link" translate="no">
             <img loading="lazy" decoding="async" width="58" height="58" src="IMAGENES/imagenes marcas/d-Link.png" alt="D-Link">
-        </div>
-        <div class="card-marca" style="cursor: pointer;" onclick="filtrarPorMarca('dell')">
+        </a>
+        <a class="card-marca" href="#/marca/dell" translate="no">
             <img loading="lazy" decoding="async" width="58" height="58" src="IMAGENES/imagenes marcas/dell.png" alt="Dell">
-        </div>
+        </a>
     </div>
 
     <div class="columna-marcas">
-        <div class="card-marca" style="cursor: pointer;" onclick="filtrarPorMarca('alcatroz')">
+        <a class="card-marca" href="#/marca/alcatroz" translate="no">
             <img loading="lazy" decoding="async" width="58" height="58" src="IMAGENES/imagenes marcas/alcatroz.png" alt="Alcatroz">
-        </div>
-        <div class="card-marca" style="cursor: pointer;" onclick="filtrarPorMarca('apc')">
+        </a>
+        <a class="card-marca" href="#/marca/apc" translate="no">
             <img loading="lazy" decoding="async" width="58" height="58" src="IMAGENES/imagenes marcas/apc.webp" alt="APC">
-        </div>
-        <div class="card-marca" style="cursor: pointer;" onclick="filtrarPorMarca('epson')">
+        </a>
+        <a class="card-marca" href="#/marca/epson" translate="no">
             <img loading="lazy" decoding="async" width="58" height="58" src="IMAGENES/imagenes marcas/epson.webp" alt="Epson">
-        </div>
-        <div class="card-marca" style="cursor: pointer;" onclick="filtrarPorMarca('infinix')">
+        </a>
+        <a class="card-marca" href="#/marca/infinix" translate="no">
             <img loading="lazy" decoding="async" width="58" height="58" src="IMAGENES/imagenes marcas/infinix.png" alt="Infinix">
-        </div>
-        <div class="card-marca" style="cursor: pointer;" onclick="filtrarPorMarca('imou')">
+        </a>
+        <a class="card-marca" href="#/marca/imou" translate="no">
             <img loading="lazy" decoding="async" width="58" height="58" src="IMAGENES/imagenes marcas/imou.png" alt="Imou">
-        </div>
-        <div class="card-marca" style="cursor: pointer;" onclick="filtrarPorMarca('forza')">
+        </a>
+        <a class="card-marca" href="#/marca/forza" translate="no">
             <img loading="lazy" decoding="async" width="58" height="58" src="IMAGENES/imagenes marcas/forza.png" alt="Forza">
-        </div>
-        <div class="card-marca" style="cursor: pointer;" onclick="filtrarPorMarca('zkteco')">
+        </a>
+        <a class="card-marca" href="#/marca/zkteco" translate="no">
             <img loading="lazy" decoding="async" width="58" height="58" src="IMAGENES/imagenes marcas/Zkteco.png" alt="ZKTeco">
-        </div>
+        </a>
     </div>
 
-</div>  
+</div>
     </div>
 </div>
+</main>
 
   <a href="https://wa.me/593988024097?text=Hola%20Skynet%20Smart%2C%20quiero%20informaci%C3%B3n" class="wa-flotante" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp">
     <svg width="30" height="30" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M13.601 2.326A7.854 7.854 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.933 7.933 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.898 7.898 0 0 0 13.6 2.326zM7.994 14.521a6.573 6.573 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.557 6.557 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592zm3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.729.729 0 0 0-.529.247c-.182.198-.691.677-.691 1.654 0 .977.71 1.916.81 2.049.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232z"/></svg>
   </a>
 
   <button id="btn-abrir-chat" class="btn-flotante-chat" aria-label="Abrir asistente Skynet">
-    <img src="IMAGENES/imagenes logos/logo skynet cerebro.png" alt="">
+    <img src="IMAGENES/imagenes logos/logo skynet cerebro.png" alt="" width="40" height="40">
 </button>
 
 <div id="skynet-chatbot" class="chatbot-container" style="display: none;">
     <div class="chatbot-header">
         <div class="chatbot-titulo">
-            <img src="IMAGENES/imagenes logos/logo skynet cerebro.png" alt="Bot" style="width: 25px; height: 25px; margin-right: 10px;">
+            <img src="IMAGENES/imagenes logos/logo skynet cerebro.png" alt="" width="25" height="25" style="margin-right: 10px;">
             <h3>Asistente Skynet</h3>
         </div>
-        <button id="btn-cerrar-chat" class="btn-cerrar-chat">×</button>
+        <button type="button" id="btn-cerrar-chat" class="btn-cerrar-chat" aria-label="Cerrar asistente">×</button>
     </div>
     
     <div class="chatbot-mensajes" id="chatbot-mensajes">
@@ -649,8 +658,8 @@
     </a>
 </nav>
 
-<script src="JS/1practica.js?v=3.0"></script>
-<script type="module" src="JS/catalogo.js?v=3.0"></script>
+<script src="JS/1practica.js?v=3.1"></script>
+<script type="module" src="JS/catalogo.js?v=3.1"></script>
 
 </body>
 </html>

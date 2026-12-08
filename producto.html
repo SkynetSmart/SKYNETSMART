@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#000000">
+    <meta name="color-scheme" content="light">
     <title>Producto - Skynet Smart</title>
     <meta name="description" content="Detalle del producto en Skynet Smart, Cuenca. Envíos a todo Ecuador. Compra por WhatsApp.">
     <link rel="canonical" href="https://skynetsmart.com.ec/producto.html">
@@ -23,11 +25,15 @@
     <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
     <link rel="preconnect" href="https://i.ibb.co">
     <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="CSS/1practica.css?v=3.0">
-    <link rel="stylesheet" href="CSS/tienda.css?v=1.1">
-    <link href="https://fonts.googleapis.com/css2?family=ABeeZee:ital@0;1&family=Oswald:wght@337;600&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Tektur:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="CSS/1practica.css?v=3.1">
+    <link rel="stylesheet" href="CSS/tienda.css?v=2.0">
 </head>
 <body class="pagina-producto">
+
+    <a href="#contenido" class="saltar">Saltar al contenido</a>
 
     <div id="modal-imagen" class="modal-oculto" role="dialog" aria-modal="true" aria-label="Imagen ampliada">
         <button type="button" class="cerrar-modal" id="btn-cerrar-modal" aria-label="Cerrar">&times;</button>
@@ -36,7 +42,7 @@
 
     <header class="titulo cabecera-producto">
         <div class="fila-superior">
-            <a href="index.html#/" class="logo-enlace" aria-label="Skynet Smart, volver a la tienda">
+            <a href="index.html#/" class="logo-enlace" aria-label="Skynet Smart, volver a la tienda" translate="no">
                 <img src="IMAGENES/imagenes logos/logo-skynet-cabecera.png" class="imagen-esquina" alt="Skynet Smart" width="720" height="214" fetchpriority="high">
             </a>
             <form class="contenedor-buscador" role="search" id="form-buscar-producto">
@@ -58,7 +64,7 @@
         <a href="index.html#/" id="miga-categoria">Catálogo</a>
     </nav>
 
-    <main class="contenedor-detalle-producto">
+    <main class="contenedor-detalle-producto" id="contenido" tabindex="-1">
         <div class="detalle-izq">
             <div class="caja-imagen-principal skeleton skel-img" id="caja-img-skeleton">
                 <img id="prod-imagen" alt="" style="opacity: 0; transition: opacity 0.5s ease;" fetchpriority="high">
@@ -74,14 +80,25 @@
             <div class="caja-precio">
                 <h2 id="prod-precio" class="skeleton skel-precio"></h2>
                 <span class="iva-nota">Precio final, IVA incluido</span>
-                <span id="prod-disponibilidad" class="badge" hidden></span>
             </div>
 
-            <div id="contenedor-alerta-stock" class="alerta-oculta">
-                <span class="alerta-stock-bajo">
-                    ⚠️ Pocas unidades - Consulte disponibilidad
-                </span>
-            </div>
+            <!-- Monitor de stock: disponibilidad + cantidad con LEDs por unidad -->
+            <section class="monitor-stock" id="monitor-stock" aria-label="Disponibilidad y cantidad" hidden>
+                <div class="monitor-cabecera">
+                    <span id="prod-disponibilidad" class="estado"></span>
+                    <span class="monitor-leds" id="monitor-leds" aria-hidden="true"></span>
+                </div>
+                <p class="monitor-nota" id="monitor-nota"></p>
+                <div class="monitor-cantidad" id="monitor-cantidad">
+                    <span class="monitor-etiqueta" id="etq-cantidad">Cantidad</span>
+                    <div class="cantidad" role="group" aria-labelledby="etq-cantidad">
+                        <button type="button" data-paso="-1" aria-label="Quitar una unidad">−</button>
+                        <output id="monitor-valor">1</output>
+                        <button type="button" data-paso="1" aria-label="Agregar una unidad">+</button>
+                    </div>
+                    <span class="monitor-resumen" id="monitor-resumen" aria-live="polite"></span>
+                </div>
+            </section>
 
             <div class="acciones-compra">
                 <button type="button" id="btn-agregar-carrito" class="btn btn-primario btn-grande" disabled>
@@ -95,13 +112,13 @@
             </div>
 
             <ul class="info-compra">
-                <li><span aria-hidden="true">🚚</span> Envíos a todo Ecuador por Servientrega</li>
-                <li><span aria-hidden="true">💳</span> Pagos: efectivo, transferencia y tarjeta</li>
-                <li><span aria-hidden="true">📍</span> Tienda física: Manuel Vega 7-32, Cuenca</li>
+                <li><span class="pad" aria-hidden="true"></span>Envíos a todo Ecuador por Servientrega</li>
+                <li><span class="pad" aria-hidden="true"></span>Pagos: efectivo, transferencia y tarjeta</li>
+                <li><span class="pad" aria-hidden="true"></span>Tienda física: Manuel Vega 7-32, Cuenca</li>
             </ul>
 
             <div class="descripcion-producto">
-                <h3>Características principales:</h3>
+                <h3>Características principales</h3>
                 <p id="prod-descripcion" class="skeleton skel-texto"></p>
             </div>
         </div>
@@ -120,6 +137,6 @@
         </article>
     </footer>
 
-    <script type="module" src="JS/detalle_producto.js?v=3.0"></script>
+    <script type="module" src="JS/detalle_producto.js?v=3.1"></script>
 </body>
 </html>

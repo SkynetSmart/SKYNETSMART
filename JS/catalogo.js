@@ -425,6 +425,16 @@ document.addEventListener("click", (e) => {
         return;
     }
 
+    // "Saltar al contenido": el hash #contenido no es una ruta del router,
+    // así que se enfoca el <main> sin tocar la URL.
+    if (e.target.closest("[data-saltar]")) {
+        e.preventDefault();
+        const destino = document.querySelector(".seccion-activa h2") ? document.querySelector(".seccion-activa") : document.getElementById("contenido");
+        destino.setAttribute("tabindex", "-1");
+        destino.focus();
+        return;
+    }
+
     if (e.target.closest("[data-enfocar-busqueda]")) {
         window.scrollTo({ top: 0, behavior: "smooth" });
         inputBuscar.focus({ preventScroll: true });

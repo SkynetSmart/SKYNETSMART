@@ -1,7 +1,7 @@
 import { collection, getDocs, query, where, doc, getDoc, limit } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 import { db } from "./firebase.js";
 import { NOMBRES_CATEGORIA, TIENDA, formatoPrecio, urlWhatsApp } from "./config.js";
-import { normalizarProducto, renderTarjeta } from "./tarjeta.js";
+import { normalizarProducto, renderTarjeta, estadoStock } from "./tarjeta.js";
 import { iniciarCarritoUI, agregar } from "./carrito.js";
 import { evento, eventoEcommerce, itemGA } from "./analitica.js";
 
@@ -79,16 +79,81 @@ function actualizarSEO(p) {
     document.head.appendChild(script);
 }
 
-function pintarAlertaStock(p) {
-    const contenedor = $("contenedor-alerta-stock");
-    // Escasez solo en productos de ticket alto con 1-3 unidades
-    if (!p.agotado && p.stock > 0 && p.stock <= 3 && p.precio >= 75) {
-        contenedor.querySelector(".alerta-stock-bajo").innerHTML =
-            p.stock === 1
-                ? `🔥 ¡Apresúrate! Solo queda <strong>1</strong> unidad disponible.`
-                : `🔥 ¡Apresúrate! Solo quedan <strong>${p.stock}</strong> unidades disponibles.`;
-        contenedor.classList.remove("alerta-oculta");
+// ---------- Monitor de stock ----------
+// Un LED por unidad: verde = unidad en tienda que el cliente está pidiendo,
+// ámbar = unidad en tienda aún no pedida, punteado = unidad por confirmar.
+const CANTIDAD_MAX = 20;
+let cantidadElegida = 1;
+
+function notaStock(p) {
+    if (p.agotado) return "Escríbenos por WhatsApp y te avisamos cuando llegue.";
+    if (p.stock === 1) return "Es la última en nuestra tienda de Cuenca. Si necesitas más, las conseguimos.";
+    if (p.stock > 1 && p.stock <= 3) return `Quedan ${p.stock} en nuestra tienda de Cuenca. Si necesitas más, las conseguimos.`;
+    return "Lista para retiro en Cuenca o envío a todo Ecuador.";
+}
+
+function pintarLeds(p) {
+    const leds = $("monitor-leds");
+    const stockConocido = p.stock > 0;
+    const mostrar = stockConocido && (p.stock <= 3 || cantidadElegida > p.stock);
+    if (!mostrar) {
+        leds.innerHTML = "";
+        return;
     }
+    const total = Math.min(Math.max(p.stock, cantidadElegida), 8);
+    let html = "";
+    for (let i = 0; i < total; i++) {
+        const clase = i < p.stock ? (i < cantidadElegida ? "led led-pedido" : "led led-libre") : "led led-confirmar";
+        html += `<i class="${clase}"></i>`;
+    }
+    leds.innerHTML = html;
+}
+
+function pintarResumen(p) {
+    const resumen = $("monitor-resumen");
+    if (p.stock > 0 && cantidadElegida > p.stock) {
+        const extra = cantidadElegida - p.stock;
+        resumen.textContent = `${p.stock} en stock y ${extra} por confirmar`;
+        resumen.className = "monitor-resumen por-confirmar";
+    } else if (p.stock > 0) {
+        resumen.textContent = cantidadElegida === 1 ? "Disponible ahora" : `${cantidadElegida} disponibles ahora`;
+        resumen.className = "monitor-resumen";
+    } else {
+        resumen.textContent = "";
+    }
+    $("monitor-valor").textContent = cantidadElegida;
+    const btnAgregar = $("btn-agregar-carrito");
+    if (!p.agotado) {
+        btnAgregar.lastChild.textContent = cantidadElegida > 1 ? ` Agregar ${cantidadElegida} al carrito` : " Agregar al carrito";
+    }
+}
+
+function pintarMonitorStock(p) {
+    const monitor = $("monitor-stock");
+    const estado = estadoStock(p);
+    const disponibilidad = $("prod-disponibilidad");
+    disponibilidad.className = estado.clase;
+    disponibilidad.textContent = estado.texto;
+    $("monitor-nota").textContent = notaStock(p);
+    monitor.classList.toggle("monitor-pocas", estado.clase.includes("estado-pocas"));
+    monitor.hidden = false;
+
+    if (p.agotado) {
+        $("monitor-cantidad").hidden = true;
+        return;
+    }
+
+    const actualizar = () => {
+        pintarLeds(p);
+        pintarResumen(p);
+    };
+    monitor.addEventListener("click", (e) => {
+        const boton = e.target.closest("[data-paso]");
+        if (!boton) return;
+        cantidadElegida = Math.min(CANTIDAD_MAX, Math.max(1, cantidadElegida + Number(boton.dataset.paso)));
+        actualizar();
+    });
+    actualizar();
 }
 
 function pintarGaleria(p) {
@@ -126,23 +191,12 @@ function pintarProducto(p) {
     $("prod-precio").textContent = formatoPrecio(p.precio);
     $("prod-descripcion").textContent = p.descripcion || "Sin descripción disponible.";
 
-    const disponibilidad = $("prod-disponibilidad");
-    disponibilidad.hidden = false;
-    if (p.agotado) {
-        disponibilidad.className = "badge badge-agotado";
-        disponibilidad.textContent = "Agotado";
-    } else {
-        disponibilidad.className = "badge badge-ok";
-        disponibilidad.textContent = "Disponible";
-    }
-
     const miga = $("miga-categoria");
     if (NOMBRES_CATEGORIA[p.categoria]) {
         miga.textContent = NOMBRES_CATEGORIA[p.categoria];
         miga.href = `index.html#/c/${p.categoria}`;
     }
 
-    pintarAlertaStock(p);
     pintarGaleria(p);
 
     const btnAgregar = $("btn-agregar-carrito");
@@ -153,12 +207,14 @@ function pintarProducto(p) {
         btnWhatsApp.lastChild.textContent = " Consultar disponibilidad";
     } else {
         btnAgregar.disabled = false;
-        btnAgregar.addEventListener("click", () => agregar(p));
+        btnAgregar.addEventListener("click", () => agregar(p, cantidadElegida));
     }
+    pintarMonitorStock(p);
 
     btnWhatsApp.addEventListener("click", () => {
         const intro = p.agotado ? "quisiera saber cuándo tendrán disponible este producto" : "estoy interesado en comprar este producto";
-        const mensaje = `Hola Skynet Smart, ${intro}:\n\n*${p.titulo}*\nCódigo: ${p.id}\nPrecio: ${formatoPrecio(p.precio)}\n\nLo vi aquí: ${location.href}`;
+        const cantidad = !p.agotado && cantidadElegida > 1 ? `\nCantidad: ${cantidadElegida}` : "";
+        const mensaje = `Hola Skynet Smart, ${intro}:\n\n*${p.titulo}*\nCódigo: ${p.id}\nPrecio: ${formatoPrecio(p.precio)}${cantidad}\n\nLo vi aquí: ${location.href}`;
         evento("generate_lead", { currency: "USD", value: p.precio, lead_source: "producto_whatsapp" });
         window.open(urlWhatsApp(mensaje), "_blank", "noopener");
     });
