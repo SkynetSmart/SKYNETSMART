@@ -4,6 +4,8 @@ import { NOMBRES_CATEGORIA, escapeHtml, formatoPrecio, normalizar, urlWhatsApp }
 import { normalizarProducto, renderTarjeta, renderSkeleton, urlProducto } from "./tarjeta.js";
 import { iniciarCarritoUI } from "./carrito.js";
 import { evento, eventoEcommerce, itemGA } from "./analitica.js";
+import { pintarInicio } from "./inicio.js";
+import { prepararSalto } from "./cabecera.js";
 
 // Clave = slug de la URL y valor de `categoria` en Firestore. El id de cada sección en index.html es su nombre visible.
 const GALERIAS = {
@@ -277,6 +279,7 @@ function renderRuta() {
         mostrarSolo(null);
         marcarMenu(null);
         inputBuscar.value = "";
+        pintarInicio(errorCarga ? [] : productos);
         irArriba(null);
         return;
     }
@@ -432,6 +435,19 @@ document.addEventListener("click", (e) => {
         const destino = document.querySelector(".seccion-activa h2") ? document.querySelector(".seccion-activa") : document.getElementById("contenido");
         destino.setAttribute("tabindex", "-1");
         destino.focus();
+        return;
+    }
+
+    // Botones que llevan a una sección del inicio sin cambiar la ruta
+    const irSeccion = e.target.closest("[data-ir-seccion]");
+    if (irSeccion) {
+        const destino = document.getElementById(irSeccion.dataset.irSeccion);
+        if (destino) {
+            const suave = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            prepararSalto();
+            destino.scrollIntoView({ behavior: suave ? "smooth" : "auto", block: "start" });
+            destino.focus({ preventScroll: true });
+        }
         return;
     }
 

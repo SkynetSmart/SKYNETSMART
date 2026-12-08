@@ -31,7 +31,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Tektur:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="CSS/1practica.css?v=3.1">
-    <link rel="stylesheet" href="CSS/tienda.css?v=2.0">
+    <link rel="stylesheet" href="CSS/tienda.css?v=2.1">
 
     <script type="application/ld+json">
     {
@@ -162,7 +162,6 @@
 
 
 <main id="contenido" tabindex="-1">
-<h1 class="sr-only">Skynet Smart: tecnología en Cuenca con envío a todo Ecuador</h1>
 
     <!--secciones ocultas que aparecen al hacer click-->
   <nav id="Computadoras" class="seccion-oculta">
@@ -451,7 +450,59 @@
     </div>
 </section>
 
-<div id="pantallaInicio"> <div class="bloque-publicidad-inicio" id="publicidadInicio">
+<div id="pantallaInicio">
+
+    <!-- Hero: la placa continúa desde la cabecera; los destacados se conectan por una traza -->
+    <section class="hero" aria-labelledby="hero-titulo">
+        <svg class="hero-trazas" viewBox="0 0 1200 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+            <g fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M0 70H250l40 40h230"/>
+                <path d="M0 150H170l40 40h170"/>
+                <path d="M0 460H330l40-40h210"/>
+                <path d="M1200 30H930l-30 30H760"/>
+                <path d="M1200 500H1010l-30-30H860"/>
+            </g>
+            <g fill="#000" stroke="currentColor" stroke-width="2">
+                <circle cx="520" cy="110" r="6"/>
+                <circle cx="380" cy="190" r="6"/>
+                <circle cx="580" cy="420" r="6"/>
+                <circle cx="760" cy="60" r="6"/>
+                <circle cx="860" cy="470" r="6"/>
+            </g>
+        </svg>
+
+        <div class="hero-texto">
+            <h1 id="hero-titulo">Tecnología en Cuenca, con envío a todo Ecuador</h1>
+            <p class="hero-sub">Laptops, componentes, impresoras, redes y protección eléctrica. Precio final con IVA y atención directa por WhatsApp.</p>
+            <div class="hero-acciones">
+                <button type="button" class="btn btn-primario btn-grande" data-ir-seccion="categorias-inicio">Ver categorías</button>
+                <a class="btn btn-contorno-claro btn-grande" href="https://wa.me/593988024097?text=Hola%20Skynet%20Smart%2C%20quiero%20informaci%C3%B3n" target="_blank" rel="noopener">Escríbenos por WhatsApp</a>
+            </div>
+            <ul class="hero-confianza">
+                <li><span class="pad" aria-hidden="true"></span>Envío por Servientrega</li>
+                <li><span class="pad" aria-hidden="true"></span>Efectivo, transferencia o tarjeta</li>
+                <li><span class="pad" aria-hidden="true"></span>Tienda física en Cuenca</li>
+            </ul>
+        </div>
+
+        <div class="hero-vitrina">
+            <h2 class="hero-vitrina-titulo">Destacados de hoy</h2>
+            <div class="vitrina" id="vitrina-destacados"></div>
+        </div>
+    </section>
+
+    <section class="inicio-bloque" id="vistos-recientes" aria-labelledby="titulo-vistos" hidden>
+        <h2 id="titulo-vistos">Visto recientemente</h2>
+        <div class="fila-productos" id="fila-vistos"></div>
+    </section>
+
+    <section class="inicio-bloque" id="categorias-inicio" aria-labelledby="titulo-categorias" tabindex="-1">
+        <h2 id="titulo-categorias">Categorías</h2>
+        <div class="grid-categorias" id="grid-categorias"></div>
+    </section>
+
+    <h2 class="inicio-subtitulo">Promociones y marcas</h2>
+    <div class="bloque-publicidad-inicio" id="publicidadInicio">
         <div class="publicidad" id="carruselPromo" aria-roledescription="carrusel" aria-label="Promociones">
             <button type="button" class="btn-pausa" id="btnPausaCarrusel" aria-label="Pausar carrusel" aria-pressed="false"><span class="icono-pausa" aria-hidden="true"></span></button>
             <button type="button" class="flecha izquierda" id="btnAnterior" aria-label="Anterior">&#10094;</button>
@@ -659,7 +710,7 @@
 </nav>
 
 <script src="JS/1practica.js?v=3.1"></script>
-<script type="module" src="JS/catalogo.js?v=3.1"></script>
+<script type="module" src="JS/catalogo.js?v=3.2"></script>
 
 </body>
 </html>

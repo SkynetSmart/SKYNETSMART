@@ -18,6 +18,7 @@ export function normalizarProducto(docId, data) {
         marca: data.marca || "",
         agotado: Boolean(data.agotado),
         stock: Number(data.stock_real) || 0,
+        destacado: data.destacado === true,
     };
 }
 

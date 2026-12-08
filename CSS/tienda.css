@@ -176,6 +176,8 @@ main:focus,
     max-width: 100%;
     height: auto;
     margin: 0;
+    /* Sin transición: cabecera.js mide el cambio de alto al compactar y lo compensa al instante */
+    transition: none;
 }
 
 .contenedor-buscador {
@@ -1665,6 +1667,452 @@ html.sin-scroll {
     font-weight: 600;
     color: var(--texto);
     text-align: left;
+}
+
+/* =========================================================
+   FASE 2: bus de categorías, cabecera compacta, inicio nuevo
+   ========================================================= */
+
+/* --- Bus de categorías: cada enlace aporta un tramo de traza y un pad ---
+   o────o────●────o   (el pad de la categoría actual se enciende) */
+.carrusel .enlace {
+    position: relative;
+    padding: 8px 16px 16px;
+}
+
+.carrusel .enlace::before {
+    content: "";
+    position: absolute;
+    left: -4px;
+    right: -4px;
+    bottom: 4px;
+    height: 2px;
+    background: #1c3f2c;
+    pointer-events: none;
+}
+
+.carrusel .enlace::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: 6px;
+    height: 6px;
+    margin-left: -5px;
+    border: 2px solid #2d5c43;
+    border-radius: 50%;
+    background: var(--negro);
+    transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
+    pointer-events: none;
+}
+
+.carrusel .enlace:hover::after {
+    border-color: var(--estano);
+}
+
+.carrusel .enlace.activo::after {
+    border-color: var(--verde);
+    background: var(--verde);
+    box-shadow: 0 0 10px rgba(0, 204, 102, 0.8);
+}
+
+/* --- Cabecera compacta al bajar (escritorio) --- */
+@media (min-width: 769px) {
+    .titulo.cabecera-compacta {
+        padding-top: 6px;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    .cabecera-compacta .imagen-esquina {
+        width: 170px;
+    }
+
+    .cabecera-compacta .enlace svg {
+        display: none;
+    }
+
+    .cabecera-compacta .carrusel {
+        padding-top: 4px;
+        padding-bottom: 6px;
+    }
+}
+
+/* En el inicio el hero ya muestra la confianza: la franja se oculta para que
+   la placa negra continúe desde la cabecera. */
+body:has(#pantallaInicio:not([hidden])) .franja-confianza {
+    display: none;
+}
+
+/* --- Hero --- */
+.hero {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: center;
+    gap: 40px;
+    padding: 44px max(24px, calc((100% - 1252px) / 2)) 52px;
+    background: var(--negro);
+    color: #fff;
+    overflow: hidden;
+}
+
+.hero-trazas {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    color: #173a27;
+}
+
+.hero-texto h1 {
+    margin: 0 0 16px;
+    font: 600 clamp(32px, 4.2vw, var(--t-3xl)) / 1.06 var(--fuente-titulo);
+    font-stretch: 85%;
+    color: #fff;
+}
+
+.hero-sub {
+    max-width: 46ch;
+    margin: 0 0 24px;
+    font-size: 17px;
+    line-height: 1.5;
+    color: #c9d2cd;
+}
+
+.hero-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.btn-contorno-claro {
+    background: transparent;
+    border-color: rgba(255, 255, 255, 0.55);
+    color: #fff;
+}
+
+.btn-contorno-claro:hover {
+    border-color: var(--verde);
+    color: var(--verde);
+}
+
+.hero-confianza {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 22px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 14px;
+    color: #dfe5e1;
+}
+
+.hero-confianza li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.hero-confianza .pad {
+    width: 5px;
+    height: 5px;
+    color: var(--verde);
+}
+
+.hero-vitrina-titulo {
+    margin: 0 0 12px;
+    font: 500 var(--t-s) var(--fuente-texto);
+    font-stretch: 100%;
+    color: var(--estano);
+}
+
+/* Vitrina: 3 tarjetas conectadas a una traza común; al pasar el mouse
+   por una tarjeta, su conexión se enciende. */
+.vitrina {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    padding-bottom: 40px;
+}
+
+.vitrina > :nth-child(n + 4) {
+    display: none;
+}
+
+.vitrina::before {
+    content: "";
+    position: absolute;
+    left: calc(100% / 6);
+    right: calc(100% / 6);
+    bottom: 14px;
+    height: 2px;
+    background: #1f5c3c;
+}
+
+.vitrina > .tp::after,
+.vitrina > .tp::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    pointer-events: none;
+    transition: background-color 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+
+.vitrina > .tp::after {
+    bottom: -25px;
+    width: 2px;
+    height: 25px;
+    margin-left: -1px;
+    background: #1f5c3c;
+}
+
+.vitrina > .tp::before {
+    bottom: -31px;
+    width: 8px;
+    height: 8px;
+    margin-left: -6px;
+    border: 2px solid #2d6e4a;
+    border-radius: 50%;
+    background: var(--negro);
+}
+
+.vitrina > .tp:hover::after {
+    background: var(--verde);
+    box-shadow: 0 0 8px rgba(0, 204, 102, 0.8);
+}
+
+.vitrina > .tp:hover::before {
+    border-color: var(--verde);
+    background: var(--verde);
+    box-shadow: 0 0 10px rgba(0, 204, 102, 0.9);
+}
+
+/* --- Bloques del inicio --- */
+.inicio-bloque {
+    max-width: 1200px;
+    margin: 36px auto 0;
+    padding: 0 15px;
+    box-sizing: border-box;
+}
+
+.inicio-bloque h2,
+.inicio-subtitulo {
+    margin: 0 0 14px;
+    font: 600 var(--t-xl) / 1.1 var(--fuente-titulo);
+    font-stretch: 85%;
+    color: var(--texto);
+}
+
+.inicio-subtitulo {
+    max-width: 1200px;
+    margin: 44px auto 0;
+    padding: 0 15px;
+    box-sizing: border-box;
+}
+
+.inicio-bloque:focus {
+    outline: none;
+}
+
+/* La cabecera es fija en escritorio: que no tape el título al saltar a la sección */
+@media (min-width: 769px) {
+    .inicio-bloque {
+        scroll-margin-top: 140px;
+    }
+}
+
+.fila-productos {
+    display: flex;
+    gap: 16px;
+    padding: 4px 2px 14px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+}
+
+.fila-productos > .tp {
+    flex: 0 0 210px;
+    scroll-snap-align: start;
+}
+
+/* Categorías con foto real del catálogo */
+.grid-categorias {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 14px;
+}
+
+.tile-categoria {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    align-items: center;
+    gap: 14px;
+    min-height: 104px;
+    padding: 12px;
+    border: 1px solid var(--borde);
+    border-radius: var(--radio-tarjeta);
+    background: #fff;
+    box-shadow: var(--sombra-1);
+    color: var(--texto);
+    text-decoration: none;
+    box-sizing: border-box;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.15s;
+}
+
+.tile-categoria:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--sombra-2);
+    border-color: var(--verde-texto);
+    color: var(--texto);
+}
+
+/* Flex (no grid): en grid el height:100% de la imagen no se resuelve y la foto se desborda */
+.tile-media {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 96px;
+    height: 80px;
+    overflow: hidden;
+}
+
+.tile-media img {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    object-fit: contain;
+}
+
+.tile-texto {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.tile-nombre {
+    font: 600 var(--t-m) / 1.15 var(--fuente-titulo);
+    font-stretch: 85%;
+}
+
+.tile-categoria:hover .tile-nombre {
+    color: var(--verde-texto);
+}
+
+.tile-detalle {
+    font-size: var(--t-xs);
+    color: var(--texto-2);
+}
+
+.tile-skeleton {
+    border: none;
+    box-shadow: none;
+}
+
+.bloque-publicidad-inicio {
+    padding-top: 14px;
+}
+
+/* --- Pie con trazas tenues --- */
+.footer {
+    background-color: var(--negro);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='160' viewBox='0 0 1200 160'%3E%3Cg fill='none' stroke='%23163d28' stroke-width='2'%3E%3Cpath d='M0 30h180l30 30h140'/%3E%3Cpath d='M0 120h120l30-30h90'/%3E%3Cpath d='M1200 40h-160l-30 30H880'/%3E%3Cpath d='M1200 130h-220l-30-30h-80'/%3E%3C/g%3E%3Cg fill='%23000' stroke='%23163d28' stroke-width='2'%3E%3Ccircle cx='350' cy='60' r='5'/%3E%3Ccircle cx='240' cy='90' r='5'/%3E%3Ccircle cx='880' cy='70' r='5'/%3E%3Ccircle cx='870' cy='100' r='5'/%3E%3C/g%3E%3C/svg%3E");
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: auto 100%;
+}
+
+@media (max-width: 1024px) {
+    .hero {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 28px;
+        padding-top: 32px;
+        padding-bottom: 36px;
+    }
+
+    /* En pantallas medianas y celular la vitrina se desliza en horizontal */
+    .vitrina {
+        display: flex;
+        gap: 12px;
+        padding-bottom: 6px;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+    }
+
+    .vitrina::-webkit-scrollbar {
+        display: none;
+    }
+
+    .vitrina > .tp {
+        flex: 0 0 min(220px, 62vw);
+        scroll-snap-align: start;
+    }
+
+    .vitrina > :nth-child(n + 4) {
+        display: flex;
+    }
+
+    .vitrina::before,
+    .vitrina > .tp::after,
+    .vitrina > .tp::before {
+        display: none;
+    }
+}
+
+@media (max-width: 600px) {
+    .hero {
+        padding-left: 14px;
+        padding-right: 14px;
+    }
+
+    .hero-sub {
+        font-size: 15.5px;
+    }
+
+    .hero-acciones .btn {
+        flex: 1 1 100%;
+    }
+
+    .inicio-bloque {
+        margin-top: 28px;
+        padding: 0 10px;
+    }
+
+    .inicio-bloque h2,
+    .inicio-subtitulo {
+        font-size: var(--t-l);
+    }
+
+    .grid-categorias {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .tile-categoria {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+        padding: 10px;
+    }
+
+    .tile-media {
+        width: 100%;
+        height: 86px;
+    }
+
+    .tile-nombre {
+        font-size: 16px;
+    }
+
+    .fila-productos > .tp {
+        flex-basis: 170px;
+    }
 }
 
 /* ---------- Responsive ---------- */

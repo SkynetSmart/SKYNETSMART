@@ -4,6 +4,8 @@ import { NOMBRES_CATEGORIA, TIENDA, formatoPrecio, urlWhatsApp } from "./config.
 import { normalizarProducto, renderTarjeta, estadoStock } from "./tarjeta.js";
 import { iniciarCarritoUI, agregar } from "./carrito.js";
 import { evento, eventoEcommerce, itemGA } from "./analitica.js";
+import { registrarVisto } from "./inicio.js";
+import "./cabecera.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -284,6 +286,7 @@ async function iniciar() {
         }
         const p = normalizarProducto(encontrado.docId, encontrado.data);
         pintarProducto(p);
+        registrarVisto(p.id);
         if (p.categoria) cargarRelacionados(p);
     } catch (error) {
         console.error("Error obteniendo el producto:", error);
