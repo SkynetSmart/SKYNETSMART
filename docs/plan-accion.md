@@ -39,9 +39,9 @@ Este documento es la lista de tareas. El porqué de cada una está en [plan-crec
 
 | Tarea | Quién | Cómo saber que está hecho |
 |---|---|---|
-| Subir el arreglo de la publicación automática (commit y push) | Claude prepara, tú subes | En la pestaña Actions, "Publicar sitio" termina en verde y `skynetsmart.com.ec/catalogo.json` abre |
+| Subir el arreglo de la publicación automática (commit y push) | Claude hizo el commit, tú haces el push | En la pestaña Actions, "Publicar sitio" termina en verde y `skynetsmart.com.ec/catalogo.json` abre |
 | Enviar el sitemap en Search Console y en Bing | Tú | Search Console muestra "Correcto" y unas 522 URL descubiertas |
-| Google Analytics: excluir el tráfico de la tienda y marcar `generate_lead` como evento clave | Tú | El filtro "Internal Traffic" está "Activo" y `generate_lead` tiene la estrella |
+| Google Analytics: excluir el tráfico de la tienda (`generate_lead` ya está como evento clave) | Tú | El filtro "Internal Traffic" está "Activo" |
 | Revisar el perfil de Google Maps con el jefe (lista de abajo) | Jefe | Todos los puntos de la lista marcados |
 | Empezar a pedir reseñas después de cada venta (mensaje de abajo) | Quien atiende | Primeras 3 reseñas nuevas |
 | Preguntar "¿Cómo nos encontró?" en cada chat de WhatsApp y anotarlo | Quien atiende | Una hoja simple con fecha, producto y respuesta |
@@ -49,12 +49,12 @@ Este documento es la lista de tareas. El porqué de cada una está en [plan-crec
 ### Lista para el perfil de Google Maps (para el jefe)
 - [ ] Perfil verificado y sin duplicados (buscar "Skynet Smart Cuenca" en Maps).
 - [ ] Categoría principal: "Tienda de informática". Secundarias, solo las reales: "Servicio de reparación de computadoras", "Tienda de impresoras" y "Proveedor de equipos de redes".
-- [ ] Horario: lunes a viernes de 9:00 a 18:00 y sábados de 9:00 a 13:00. Agregar los horarios especiales de Navidad y Año Nuevo.
+- [ ] Horario: lunes a viernes de 9:00 a 18:00 y sábados de 9:00 a 13:00. Marcar los feriados en "Horario especial" cuando la tienda cierre.
 - [ ] Enlace a la web con seguimiento: `https://skynetsmart.com.ec/?utm_source=google&utm_medium=organic&utm_campaign=perfil_maps` (así Analytics separa las visitas que vienen del mapa).
 - [ ] Teléfono de WhatsApp igual al de la web: +593 98 802 4097.
 - [ ] 20 fotos reales o más: fachada (para que la reconozcan al llegar), interior, mostrador, equipo de trabajo y productos en la vitrina.
 - [ ] Productos: los 10 más vendidos, con foto, precio y enlace a su página en la web.
-- [ ] Servicios: mantenimiento, reparación, instalación de redes y de cámaras, con precio si se puede.
+- [ ] Servicios: los que la tienda realmente ofrece (mantenimiento, reparación, redes…), con precio si se puede.
 - [ ] Una publicación por semana: oferta o producto de la semana, con foto y enlace.
 - [ ] Responder todas las reseñas, también las malas, en menos de 48 horas.
 
@@ -65,18 +65,17 @@ Enviarlo a todos los clientes, no solo a los contentos. No ofrecer descuentos ni
 
 ---
 
-## Semanas 2 y 3 (14 al 24 de diciembre): Navidad y décimo tercer sueldo
+## Semanas 2 y 3 (14 al 24 de diciembre): páginas que responden y ritmo en redes
 
-El décimo tercer sueldo se paga hasta el 24 de diciembre. Es la ventana de compra más fuerte del año.
+No hacemos campaña de Navidad ni de fin de año. Estas semanas se usan para dejar la web lista para que Google la muestre.
 
 | Tarea | Quién | Detalle |
 |---|---|---|
-| Campaña "Regalos tecnológicos" | Tú (fotos y textos), Claude (página) | Una sección en la web con regalos por rango de precio (menos de $20, $20 a $50, $50 a $100 y más de $100), tomada del catálogo real |
-| Kits de regalo | Tú y el jefe | Ejemplos: laptop con mouse y mochila, o impresora con tinta extra. Un precio de kit único y visible |
-| Publicar todos los días en Instagram, Facebook y TikTok | Tú | Un producto por día: video corto de 15 a 30 segundos mostrándolo en la mano, con precio y "Escríbenos por WhatsApp" |
-| Estados de WhatsApp diarios | Quien atiende | Los mismos productos. Los clientes que ya tienen el número los ven sin costo |
 | Página de preguntas frecuentes | Claude | Envíos (a todo Ecuador; costo y tiempo según destino), pagos (efectivo, transferencia y tarjeta), retiro en tienda, factura, garantía y devoluciones |
 | Páginas de categoría (laptops, impresoras, UPS, redes, componentes…) | Claude | Que Google pueda mostrar "laptops en Cuenca" con nuestra página de laptops |
+| Publicar 3 veces por semana en Instagram, Facebook y TikTok | Tú | Un producto por publicación: video corto de 15 a 30 segundos mostrándolo en la mano, con precio y "Escríbenos por WhatsApp" |
+| Estados de WhatsApp con los mismos productos | Quien atiende | Los clientes que ya tienen el número los ven sin costo |
+| Primera publicación semanal en el perfil de Google Maps | Tú, con la cuenta del jefe | Producto de la semana con foto y enlace a su página |
 
 Nota sobre precios: en la web y en las redes solo se dice "aceptamos tarjeta", sin recargos. Los costos de envío no se publican; se cotizan por WhatsApp.
 
@@ -144,8 +143,7 @@ Con 6 a 8 semanas de datos en Analytics, en Search Console y en la hoja de "¿C�
 
 ## Lo que necesito para avanzar
 
-1. Que me pida el commit del arreglo de publicación para subirlo.
-2. Fotos reales del local y del equipo (para el perfil de Maps y la página "Sobre nosotros").
-3. Precios de los servicios técnicos (mantenimiento, reparación, redes y cámaras).
-4. Los 10 productos más vendidos y qué kits quieren armar para Navidad.
-5. La decisión del jefe sobre publicar razón social y RUC.
+1. Fotos reales del local y del equipo (para el perfil de Maps y la página "Sobre nosotros").
+2. Precios de los servicios técnicos.
+3. Los 10 productos más vendidos (para el perfil de Maps y las publicaciones).
+4. La decisión del jefe sobre publicar razón social y RUC.
