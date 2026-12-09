@@ -1,2 +1,8 @@
 # Grafo de código generado por graphify (herramienta local, no es parte de la web)
 graphify-out/
+
+# Sitio generado para publicar (scripts/generar-catalogo.mjs)
+_sitio/
+
+# Dependencias de las herramientas de publicación
+node_modules/

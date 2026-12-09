@@ -1,5 +1,4 @@
-import { collection, getDocs, query, where, doc, getDoc, limit } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
-import { db } from "./firebase.js";
+import { EN_VIVO, cargarCatalogo, idDe, buscarEnFirestore, relacionadosEnFirestore, leerEnVivo } from "./datos.js";
 import { NOMBRES_CATEGORIA, TIENDA, formatoPrecio, urlWhatsApp } from "./config.js";
 import { normalizarProducto, renderTarjeta, estadoStock, avisarCuandoLlegue, ICONO_CAMPANA } from "./tarjeta.js";
 import { iniciarCarritoUI, agregar } from "./carrito.js";
@@ -14,23 +13,17 @@ iniciarCarritoUI();
 $("form-buscar-producto").addEventListener("submit", (e) => {
     e.preventDefault();
     const q = $("buscar").value.trim();
-    if (q) location.href = `index.html#/buscar/${encodeURIComponent(q)}`;
+    if (q) location.href = `/#/buscar/${encodeURIComponent(q)}`;
 });
 
-async function buscarProducto(id) {
-    const productosRef = collection(db, "productos");
-    const consultas = [
-        query(productosRef, where("codigo_caos", "==", id)),
-        query(productosRef, where("codigoInterno", "==", id)),
-    ];
-    if (!isNaN(id)) consultas.push(query(productosRef, where("codigoInterno", "==", Number(id))));
-
-    for (const q of consultas) {
-        const snap = await getDocs(q);
-        if (!snap.empty) return { docId: snap.docs[0].id, data: snap.docs[0].data() };
+// Datos incrustados en la ficha estática (/p/...): abrirla no consulta la base.
+function datosDeLaPagina() {
+    try {
+        const nodo = document.getElementById("datos-producto");
+        return nodo ? JSON.parse(nodo.textContent) : null;
+    } catch {
+        return null;
     }
-    const docSnap = await getDoc(doc(db, "productos", id));
-    return docSnap.exists() ? { docId: docSnap.id, data: docSnap.data() } : null;
 }
 
 function quitarSkeleton() {
@@ -45,7 +38,7 @@ function setMeta(selector, atributo, valor) {
 }
 
 function actualizarSEO(p) {
-    const url = `${TIENDA.url}producto.html?id=${encodeURIComponent(p.id)}`;
+    const url = new URL(p.url || `/producto.html?id=${encodeURIComponent(p.id)}`, TIENDA.url).href;
     const descripcion = (p.descripcion || p.titulo).replace(/\s+/g, " ").slice(0, 155);
     document.title = `${p.titulo} | Skynet Smart`;
     setMeta('meta[name="description"]', "content", descripcion);
@@ -75,6 +68,7 @@ function actualizarSEO(p) {
             seller: { "@type": "Organization", name: TIENDA.nombre },
         };
     }
+    if (document.getElementById("datos-producto")) return; // la ficha estática ya trae sus datos estructurados
     const script = document.createElement("script");
     script.type = "application/ld+json";
     script.textContent = JSON.stringify(datos);
@@ -130,7 +124,7 @@ function pintarResumen(p) {
     }
 }
 
-function pintarMonitorStock(p) {
+function pintarEstadoStock(p) {
     const monitor = $("monitor-stock");
     const estado = estadoStock(p);
     const disponibilidad = $("prod-disponibilidad");
@@ -139,6 +133,11 @@ function pintarMonitorStock(p) {
     $("monitor-nota").textContent = notaStock(p);
     monitor.classList.toggle("monitor-pocas", estado.clase.includes("estado-pocas"));
     monitor.hidden = false;
+}
+
+function pintarMonitorStock(p) {
+    const monitor = $("monitor-stock");
+    pintarEstadoStock(p);
 
     if (p.agotado) {
         $("monitor-cantidad").hidden = true;
@@ -196,7 +195,7 @@ function pintarProducto(p) {
     const miga = $("miga-categoria");
     if (NOMBRES_CATEGORIA[p.categoria]) {
         miga.textContent = NOMBRES_CATEGORIA[p.categoria];
-        miga.href = `index.html#/c/${p.categoria}`;
+        miga.href = `/#/c/${p.categoria}`;
     }
 
     pintarGaleria(p);
@@ -242,9 +241,10 @@ function barajar(lista) {
 async function cargarRelacionados(p) {
     const contenedor = $("contenedor-relacionados");
     try {
-        const snap = await getDocs(query(collection(db, "productos"), where("categoria", "==", p.categoria), limit(20)));
-        const candidatos = snap.docs
-            .map((d) => normalizarProducto(d.id, d.data()))
+        const catalogo = await cargarCatalogo();
+        const lista = catalogo ? catalogo.filter((e) => e.data.categoria === p.categoria) : await relacionadosEnFirestore(p.categoria);
+        const candidatos = lista
+            .map((e) => normalizarProducto(e.docId, e.data))
             .filter((r) => r.id !== p.id && !r.agotado);
         const elegidos = barajar(candidatos).slice(0, 4);
         contenedor.innerHTML = elegidos.length
@@ -276,15 +276,53 @@ function iniciarLightbox() {
     });
 }
 
+// Precio y stock pueden haber cambiado desde la última generación del catálogo:
+// una lectura del documento y, si difieren, se corrigen en pantalla (y en el carrito/WhatsApp,
+// que leen el mismo objeto). Si la base no responde, se queda lo que trae la página.
+async function refrescarEnVivo(p) {
+    if (!EN_VIVO) return;
+    try {
+        const datos = await leerEnVivo(p.docId);
+        if (!datos) return;
+        const fresco = normalizarProducto(p.docId, datos);
+        if (fresco.precio === p.precio && fresco.stock === p.stock) return;
+        p.precio = fresco.precio;
+        p.stock = fresco.stock;
+        $("prod-precio").textContent = formatoPrecio(p.precio);
+        pintarEstadoStock(p);
+        pintarLeds(p);
+        pintarResumen(p);
+    } catch {
+        /* sin conexión o cuota agotada: se mantiene lo publicado */
+    }
+}
+
+// Ficha dinámica (producto.html?id=...): si el producto tiene ficha estática, se va a ella.
+function irAFichaEstatica(entrada) {
+    const destino = entrada?.data?._url;
+    if (!destino || location.pathname === destino) return false;
+    const params = new URLSearchParams(location.search);
+    params.delete("id");
+    const resto = params.toString();
+    location.replace(destino + (resto ? `?${resto}` : "") + location.hash);
+    return true;
+}
+
 async function iniciar() {
     iniciarLightbox();
-    const id = new URLSearchParams(location.search).get("id");
+    const id = document.documentElement.dataset.producto || new URLSearchParams(location.search).get("id");
     if (!id) {
         $("prod-titulo").textContent = "Producto no encontrado.";
         return;
     }
     try {
-        const encontrado = await buscarProducto(id);
+        let encontrado = datosDeLaPagina();
+        if (!encontrado) {
+            const catalogo = await cargarCatalogo();
+            encontrado = catalogo?.find((e) => idDe(e) === id) || null;
+            if (irAFichaEstatica(encontrado)) return;
+            encontrado ??= await buscarEnFirestore(id);
+        }
         if (!encontrado) {
             quitarSkeleton();
             $("prod-titulo").textContent = "El producto no existe o ya no está disponible.";
@@ -294,6 +332,7 @@ async function iniciar() {
         pintarProducto(p);
         registrarVisto(p.id);
         if (p.categoria) cargarRelacionados(p);
+        refrescarEnVivo(p);
     } catch (error) {
         console.error("Error obteniendo el producto:", error);
         $("prod-titulo").textContent = "Error de conexión. Intenta recargar la página.";

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#000000">
+    <meta name="robots" content="noindex">
+    <title>Página no encontrada | Skynet Smart</title>
+    <link rel="icon" href="/IMAGENES/imagenes%20logos/logo%20skynet%20cerebro.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Tektur:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/CSS/tienda.css?v=2.3">
+    <script>
+        // Una ficha cuyo nombre cambió (por ejemplo, se corrigió el título) conserva su código
+        // al inicio de la dirección: /p/<código>-<nombre>.html. Se busca ese código en el
+        // catálogo y se lleva al visitante a la dirección actual.
+        (function () {
+            var m = location.pathname.match(/^\/p\/([^/]+)\.html$/);
+            if (!m) return;
+            document.documentElement.className = "buscando-ficha";
+            fetch("/catalogo.json")
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .then(function (j) {
+                    var lista = (j && j.productos) || [];
+                    var nombre = m[1];
+                    var encontrada = null;
+                    for (var i = 0; i < lista.length; i++) {
+                        var url = lista[i].data && lista[i].data._url;
+                        if (!url) continue;
+                        var codigo = url.slice(3, url.indexOf("-", 3));
+                        if (nombre === codigo || nombre.indexOf(codigo + "-") === 0) {
+                            encontrada = url;
+                            break;
+                        }
+                    }
+                    if (encontrada) location.replace(encontrada + location.search + location.hash);
+                    else document.documentElement.className = "";
+                })
+                .catch(function () { document.documentElement.className = ""; });
+        })();
+    </script>
+    <style>
+        .pagina-404 { min-height: 100vh; display: grid; place-content: center; gap: 18px; padding: 40px 20px; background: var(--negro); color: #fff; text-align: center; font-family: var(--fuente-texto); }
+        .pagina-404 img { width: min(280px, 70vw); height: auto; margin: 0 auto 8px; }
+        .pagina-404 h1 { margin: 0; font: 600 var(--t-2xl)/1.1 var(--fuente-titulo); font-stretch: 85%; }
+        .pagina-404 p { margin: 0 auto; max-width: 44ch; color: #c9d2cd; line-height: 1.5; }
+        .pagina-404 .acciones { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 8px; }
+        .buscando-ficha .pagina-404 { visibility: hidden; }
+    </style>
+</head>
+<body>
+    <main class="pagina-404">
+        <img src="/IMAGENES/imagenes%20logos/logo-skynet-cabecera.png" alt="Skynet Smart" width="720" height="214">
+        <h1>No encontramos esta página</h1>
+        <p>Puede que el producto ya no esté en el catálogo o que el enlace esté incompleto. Busca en la tienda o escríbenos y te ayudamos a encontrarlo.</p>
+        <div class="acciones">
+            <a class="btn btn-primario btn-grande" href="/">Ir a la tienda</a>
+            <a class="btn btn-contorno-claro btn-grande" href="https://wa.me/593988024097?text=Hola%20Skynet%20Smart%2C%20estoy%20buscando%20un%20producto" target="_blank" rel="noopener">Escríbenos por WhatsApp</a>
+        </div>
+    </main>
+</body>
+</html>

@@ -1,0 +1,59 @@
+# Publica el sitio en GitHub Pages con el catálogo ya generado.
+#
+# Cada ejecución lee Firestore UNA vez y genera catalogo.json, las fichas estáticas (/p/...)
+# y el sitemap. Así las visitas no gastan lecturas de la base.
+#
+# Se ejecuta:
+#   - con cada push a main (cambios de código o diseño),
+#   - cada 2 horas en horario de atención (precios y stock al día),
+#   - a mano: pestaña "Actions" → "Publicar sitio" → "Run workflow" (por ejemplo, después de
+#     cambiar precios en admin y querer verlos ya).
+#
+# Requisito (una sola vez): Settings → Pages → Build and deployment → Source: "GitHub Actions".
+
+name: Publicar sitio
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # Hora de Ecuador = UTC − 5. Esto corre a las 8:00, 10:00, 12:00, 14:00, 16:00 y 18:00.
+    - cron: "0 13,15,17,19,21,23 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Una publicación a la vez; si llega otra, espera (no cancela la que está en curso).
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar herramientas
+        run: npm ci --no-audit --no-fund
+
+      - name: Generar catálogo, fichas y sitemap
+        run: node scripts/generar-catalogo.mjs --salida _sitio
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _sitio
+
+      - id: despliegue
+        uses: actions/deploy-pages@v4

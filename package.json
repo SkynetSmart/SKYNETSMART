@@ -1,0 +1,15 @@
+{
+  "name": "skynetsmart-sitio",
+  "private": true,
+  "type": "module",
+  "description": "Herramientas para publicar el sitio (no se publican)",
+  "scripts": {
+    "generar": "node scripts/generar-catalogo.mjs --salida _sitio"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "firebase": "10.8.1"
+  }
+}

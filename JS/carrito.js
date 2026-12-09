@@ -190,7 +190,7 @@ function renderLista() {
         lista.innerHTML = `
             <div class="carrito-vacio">
                 <p>Tu carrito está vacío.</p>
-                <a href="index.html#/" class="btn btn-primario" data-cerrar-carrito>Ver productos</a>
+                <a href="/#/" class="btn btn-primario" data-cerrar-carrito>Ver productos</a>
             </div>`;
         pie.hidden = true;
         return;
@@ -202,7 +202,7 @@ function renderLista() {
         <div class="carrito-item" data-id="${escapeHtml(i.id)}">
             <img src="${escapeHtml(i.imagen)}" alt="" width="64" height="64" loading="lazy">
             <div class="carrito-item-info">
-                <a href="producto.html?id=${encodeURIComponent(i.id)}" class="carrito-item-titulo">${escapeHtml(i.titulo)}</a>
+                <a href="/producto.html?id=${encodeURIComponent(i.id)}" class="carrito-item-titulo">${escapeHtml(i.titulo)}</a>
                 <span class="carrito-item-precio">${formatoPrecio(i.precio)}</span>
                 <div class="cantidad" aria-label="Cantidad">
                     <button type="button" data-accion="menos" aria-label="Quitar uno">−</button>

@@ -1,5 +1,4 @@
-import { collection, getDocs } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
-import { db } from "./firebase.js";
+import { cargarProductos } from "./datos.js";
 import { NOMBRES_CATEGORIA, escapeHtml, formatoPrecio, normalizar, urlWhatsApp } from "./config.js";
 import { normalizarProducto, renderTarjeta, renderSkeleton, urlProducto } from "./tarjeta.js";
 import { iniciarCarritoUI } from "./carrito.js";
@@ -182,9 +181,10 @@ const inputBuscar = document.getElementById("buscar");
 
 async function cargarCatalogo() {
     try {
-        const snap = await getDocs(collection(db, "productos"));
-        productos = snap.docs.map((d) => {
-            const p = normalizarProducto(d.id, d.data());
+        // Catálogo estático (sin lecturas de Firestore); Firestore solo como respaldo
+        const lista = await cargarProductos();
+        productos = lista.map((e) => {
+            const p = normalizarProducto(e.docId, e.data);
             p._titulo = normalizar(p.titulo);
             p._busqueda = normalizar([p.titulo, p.marca, p.categoria, p.subcategoria, p.id].join(" "));
             return p;

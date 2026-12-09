@@ -21,11 +21,13 @@ export function normalizarProducto(docId, data) {
         agotado: Boolean(data.agotado),
         stock: Number(data.stock_real) || 0,
         destacado: data.destacado === true,
+        // Ficha estática generada (/p/...). Sin catálogo, se usa la ficha dinámica.
+        url: data._url || "",
     };
 }
 
 export function urlProducto(p) {
-    return `producto.html?id=${encodeURIComponent(p.id)}`;
+    return p.url || `/producto.html?id=${encodeURIComponent(p.id)}`;
 }
 
 // Disponibilidad como "pad" (punto con anillo) + texto. Se usa en tarjeta y ficha.
