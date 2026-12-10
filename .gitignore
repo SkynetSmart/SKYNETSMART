@@ -6,3 +6,6 @@ _sitio/
 
 # Dependencias de las herramientas de publicación
 node_modules/
+
+# Archivos temporales de Word/Excel abiertos
+~$*
