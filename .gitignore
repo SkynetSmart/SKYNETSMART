@@ -9,3 +9,6 @@ node_modules/
 
 # Archivos temporales de Word/Excel abiertos
 ~$*
+
+# Documentos internos de Word (no van al repositorio público)
+docs/*.docx
