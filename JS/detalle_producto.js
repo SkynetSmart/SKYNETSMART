@@ -195,7 +195,7 @@ function pintarProducto(p) {
     const miga = $("miga-categoria");
     if (NOMBRES_CATEGORIA[p.categoria]) {
         miga.textContent = NOMBRES_CATEGORIA[p.categoria];
-        miga.href = `/#/c/${p.categoria}`;
+        miga.href = `/c/${p.categoria}/`;
     }
 
     pintarGaleria(p);

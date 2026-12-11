@@ -48,11 +48,12 @@ jobs:
       - name: Instalar herramientas
         run: npm ci --no-audit --no-fund
 
-      # Fotos de ImgBB ya copiadas en publicaciones anteriores: solo se descargan las nuevas.
+      # Fotos de ImgBB copiadas en publicaciones anteriores y aún no guardadas en el repositorio
+      # (img/p/): así solo se descargan las nuevas.
       - name: Recuperar fotos copiadas
         uses: actions/cache@v6
         with:
-          path: .cache-fotos
+          path: img/p
           key: fotos-${{ github.run_id }}
           restore-keys: fotos-
 

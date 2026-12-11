@@ -21,6 +21,9 @@ const GALERIAS = {
     software: "galeriaSoftware",
     varios: "galeriaVarios",
 };
+// Página de categoría generada (/c/<slug>/): sin ruta en el hash, muestra esa categoría.
+const CATEGORIA_PAGINA = document.documentElement.dataset.categoria || null;
+
 const CATEGORIAS = Object.fromEntries(
     Object.entries(GALERIAS).map(([slug, galeria]) => [slug, { seccion: NOMBRES_CATEGORIA[slug], nombre: NOMBRES_CATEGORIA[slug], galeria }])
 );
@@ -171,7 +174,7 @@ function htmlChipsCategorias(clase = "chip-categoria", conRol = false) {
     return categoriasSugeridas()
         .map(
             (c, i) =>
-                `<a href="#/c/${c}" class="${clase}"${conRol ? ` role="option" id="sug-c${i}"` : ""}>${escapeHtml(CATEGORIAS[c].nombre)}</a>`
+                `<a href="/c/${c}/" class="${clase}"${conRol ? ` role="option" id="sug-c${i}"` : ""}>${escapeHtml(CATEGORIAS[c].nombre)}</a>`
         )
         .join("");
 }
@@ -262,9 +265,11 @@ function pintar(seccion, galeria, lista, { categoria = null, nombreLista = "", t
 
     if (lista === null) {
         conteo.textContent = "Cargando productos…";
-        galeria.innerHTML = renderSkeleton();
+        // Las páginas de categoría ya traen las tarjetas en el HTML: se dejan hasta que llegue el catálogo.
+        if (!galeria.hasAttribute("data-estatico")) galeria.innerHTML = renderSkeleton();
         return;
     }
+    galeria.removeAttribute("data-estatico");
     if (errorCarga) {
         conteo.textContent = "";
         galeria.innerHTML = `<div class="catalogo-vacio"><p>No pudimos cargar el catálogo.</p><button type="button" class="btn btn-primario" onclick="location.reload()">Reintentar</button></div>`;
@@ -315,6 +320,8 @@ function leerRuta() {
     if (tipo === "c" && CATEGORIAS[resto[0]]) return { tipo: "categoria", categoria: resto[0], sub: resto[1] ? dec(resto[1]) : "todo" };
     if (tipo === "buscar" && resto.join("")) return { tipo: "buscar", q: dec(resto.join("/")) };
     if (tipo === "marca" && resto[0]) return { tipo: "marca", q: dec(resto[0]) };
+    // En una página de categoría, sin ruta (o con #contenido) se muestra su categoría; "#/" es el inicio.
+    if (CATEGORIA_PAGINA && location.hash !== "#/") return { tipo: "categoria", categoria: CATEGORIA_PAGINA, sub: "todo" };
     return { tipo: "inicio" };
 }
 
@@ -326,7 +333,7 @@ function mostrarSolo(seccion) {
 
 function marcarMenu(categoria) {
     document.querySelectorAll(".carrusel .enlace").forEach((a) => {
-        a.classList.toggle("activo", a.getAttribute("href") === `#/c/${categoria}`);
+        a.classList.toggle("activo", a.getAttribute("href") === `/c/${categoria}/`);
     });
 }
 
@@ -340,6 +347,10 @@ function renderRuta() {
     cerrarSugerencias();
 
     if (ruta.tipo === "inicio") {
+        if (CATEGORIA_PAGINA) {
+            location.assign("/");
+            return;
+        }
         mostrarSolo(null);
         marcarMenu(null);
         inputBuscar.value = "";
@@ -528,6 +539,17 @@ caja.addEventListener("click", (e) => {
 document.addEventListener("click", (e) => {
     if (!formBuscar.contains(e.target)) cerrarSugerencias();
 
+    // Enlaces a categorías: son direcciones reales (/c/<slug>/) para que Google las siga.
+    // En el inicio se abren sin recargar la página, con el router; en otras páginas, normal.
+    const enlaceCategoria = !CATEGORIA_PAGINA && !e.defaultPrevented && e.button === 0 && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) && e.target.closest('a[href^="/c/"]');
+    const slugEnlace = enlaceCategoria && enlaceCategoria.getAttribute("href").match(/^\/c\/([a-z]+)\/$/)?.[1];
+    if (slugEnlace && CATEGORIAS[slugEnlace]) {
+        e.preventDefault();
+        cerrarSugerencias();
+        location.hash = `#/c/${slugEnlace}`;
+        return;
+    }
+
     const pildora = e.target.closest(".btn-pildora, .btn-suministro");
     if (pildora && PILDORAS[pildora.id]) {
         const [cat, sub] = PILDORAS[pildora.id];
@@ -539,7 +561,7 @@ document.addEventListener("click", (e) => {
     // así que se enfoca el <main> sin tocar la URL.
     if (e.target.closest("[data-saltar]")) {
         e.preventDefault();
-        const destino = document.querySelector(".seccion-activa h2") ? document.querySelector(".seccion-activa") : document.getElementById("contenido");
+        const destino = document.querySelector(".seccion-activa :is(h1, h2)") ? document.querySelector(".seccion-activa") : document.getElementById("contenido");
         destino.setAttribute("tabindex", "-1");
         destino.focus();
         return;

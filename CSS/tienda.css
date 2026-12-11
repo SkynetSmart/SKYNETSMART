@@ -368,7 +368,9 @@ main:focus,
     display: block;
 }
 
-/* Título de sección: alineado a la izquierda con la cuadrícula, sin resplandor */
+/* Título de sección: alineado a la izquierda con la cuadrícula, sin resplandor.
+   En las páginas de categoría (/c/<slug>/) el título es un h1. */
+.seccion-oculta h1,
 .seccion-oculta h2 {
     max-width: 1200px;
     margin: 28px auto 14px;
@@ -2814,8 +2816,14 @@ body:has(#pantallaInicio:not([hidden])) .franja-confianza {
         font-size: 13.5px;
     }
 
+    .seccion-oculta h1,
     .seccion-oculta h2 {
         margin-top: 20px;
+        padding: 0 10px;
+    }
+
+    .intro-categoria,
+    .faq-categoria {
         padding: 0 10px;
     }
 
@@ -2878,4 +2886,59 @@ body:has(#pantallaInicio:not([hidden])) .franja-confianza {
         transition-duration: 0.01ms !important;
         scroll-behavior: auto !important;
     }
+}
+
+/* ---------- Páginas de categoría (/c/<slug>/): texto de entrada y preguntas frecuentes ---------- */
+
+.intro-categoria {
+    max-width: 1200px;
+    margin: -4px auto 18px;
+    padding: 0 15px;
+    box-sizing: border-box;
+}
+
+.intro-categoria p {
+    max-width: 75ch;
+    margin: 0;
+    font-weight: 400;
+    font-size: var(--t-s);
+    line-height: 1.55;
+    color: var(--texto-2);
+}
+
+.faq-categoria {
+    max-width: 1200px;
+    margin: 36px auto 24px;
+    padding: 0 15px;
+    box-sizing: border-box;
+}
+
+.seccion-oculta .faq-categoria h2 {
+    margin: 0 0 12px;
+    padding: 0;
+    font-size: var(--t-l);
+}
+
+.faq-categoria details {
+    max-width: 75ch;
+    border-bottom: 1px solid var(--borde);
+}
+
+.faq-categoria summary {
+    padding: 14px 4px;
+    font-weight: 600;
+    color: var(--texto);
+    cursor: pointer;
+}
+
+.faq-categoria summary:focus-visible {
+    outline: 2px solid var(--verde-osc);
+    outline-offset: 2px;
+}
+
+.faq-categoria details p {
+    margin: 0 4px 16px;
+    font-weight: 400;
+    line-height: 1.55;
+    color: var(--texto-2);
 }

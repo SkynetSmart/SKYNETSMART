@@ -13,5 +13,3 @@ node_modules/
 # Documentos internos de Word (no van al repositorio público)
 docs/*.docx
 
-# Fotos de ImgBB descargadas al publicar (scripts/generar-catalogo.mjs)
-.cache-fotos/

@@ -5,6 +5,11 @@ Actualizado el 11 de diciembre de 2026. Cubre de diciembre de 2026 a mayo de 202
 
 El porqué de cada idea está en [plan-crecimiento.md](plan-crecimiento.md). Este documento dice qué hacer, quién lo hace, cómo y cuántas horas toma.
 
+### Avance
+- **11 de diciembre:** fotos de ImgBB copiadas al propio dominio (en curso: ImgBB es lento y se completan por partes).
+- **11 de diciembre:** páginas de categoría listas (`/c/computadoras/`, `/c/impresoras/`, `/c/proteccion/`…, 12 en total), con título, texto, productos y preguntas frecuentes. Falta que la tienda revise los textos en `scripts/categorias-seo.mjs`.
+- **11 de diciembre:** Search Console tiene datos desde el 8 de diciembre: 5 clics, 29 impresiones, posición media 8. Es el punto de partida de las metas.
+
 ---
 
 ## 1. Objetivo

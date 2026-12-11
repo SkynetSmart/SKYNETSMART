@@ -3,7 +3,9 @@
 //   - p/<id>-<nombre>.html → una ficha estática por producto (título, precio, foto y datos
 //                        estructurados ya escritos en el HTML: los leen Google, Bing, las IA
 //                        y las vistas previas de WhatsApp/Facebook, que no ejecutan JavaScript)
-//   - sitemap.xml      → inicio + todas las fichas
+//   - c/<categoría>/   → una página por categoría, con título, texto, productos y preguntas
+//                        frecuentes ya escritos en el HTML (textos en scripts/categorias-seo.mjs)
+//   - sitemap.xml      → inicio + categorías + todas las fichas
 //   - img/p/...        → copia de las fotos de ImgBB servida desde el propio dominio (ver "fotos")
 //
 // Lee Firestore UNA vez por ejecución (no por visita), con el mismo SDK de Firebase que usa la web.
@@ -25,10 +27,12 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const { TIENDA, NOMBRES_CATEGORIA, escapeHtml, formatoPrecio } = await import(pathToFileURL(join(RAIZ, "JS/config.js")).href);
 
+const { CATEGORIAS_SEO, PREGUNTAS_COMUNES } = await import(pathToFileURL(join(RAIZ, "scripts/categorias-seo.mjs")).href);
+
 const SITIO = TIENDA.url.replace(/\/$/, "");
 
 // Archivos que no se publican
-const EXCLUIR = [/^\.git/, /^\.github\//, /^scripts\//, /^docs\//, /^graphify-out\//, /^_sitio\//, /^\.cache-fotos\//, /^node_modules\//, /^package(-lock)?\.json$/, /\.md$/];
+const EXCLUIR = [/^\.git/, /^\.github\//, /^scripts\//, /^docs\//, /^graphify-out\//, /^_sitio\//, /^node_modules\//, /^package(-lock)?\.json$/, /\.md$/];
 
 // Campos que usan las páginas (el resto del documento no se publica)
 const CAMPOS = ["codigo_caos", "codigoInterno", "titulo", "descripcion", "precio", "imagen", "imagen2", "categoria", "subcategoria", "marca", "agotado", "stock_real", "destacado"];
@@ -199,7 +203,7 @@ function paginaProducto(plantilla, e) {
         "@type": "BreadcrumbList",
         itemListElement: [
             { "@type": "ListItem", position: 1, name: "Inicio", item: `${SITIO}/` },
-            ...(categoria ? [{ "@type": "ListItem", position: 2, name: categoria, item: `${SITIO}/#/c/${d.categoria}` }] : []),
+            ...(categoria ? [{ "@type": "ListItem", position: 2, name: categoria, item: `${SITIO}/c/${d.categoria}/` }] : []),
             { "@type": "ListItem", position: categoria ? 3 : 2, name: titulo },
         ],
     };
@@ -231,7 +235,7 @@ function paginaProducto(plantilla, e) {
 
     // --- contenido visible, ya escrito (sin esqueletos de carga) ---
     if (categoria) {
-        html = reemplazar(html, '<a href="index.html#/" id="miga-categoria">Catálogo</a>', `<a href="/#/c/${escapeHtml(d.categoria)}" id="miga-categoria">${escapeHtml(categoria)}</a>`);
+        html = reemplazar(html, '<a href="index.html#/" id="miga-categoria">Catálogo</a>', `<a href="/c/${escapeHtml(d.categoria)}/" id="miga-categoria">${escapeHtml(categoria)}</a>`);
     }
     html = reemplazar(html, '<div class="caja-imagen-principal skeleton skel-img" id="caja-img-skeleton">', '<div class="caja-imagen-principal" id="caja-img-skeleton">');
     html = reemplazar(
@@ -248,17 +252,120 @@ function paginaProducto(plantilla, e) {
         `<p id="prod-descripcion">${escapeHtml(d.descripcion || "Sin descripción disponible.")}</p>`
     );
 
-    // Rutas relativas → absolutas desde la raíz (la ficha vive en /p/)
-    html = html.replace(/\b(href|src)="(?!https?:|\/|#|data:|mailto:|tel:|javascript:)([^"]+)"/g, '$1="/$2"');
-    return html;
+    return rutasDesdeLaRaiz(html);
+}
+
+// Rutas relativas → absolutas desde la raíz (las fichas viven en /p/ y las categorías en /c/x/)
+function rutasDesdeLaRaiz(html) {
+    return html
+        .replace(/\b(href|src)="(?!https?:|\/|#|data:|mailto:|tel:|javascript:)([^"]+)"/g, '$1="/$2"')
+        .replace(/url\('(?!https?:|\/|data:)/g, "url('/");
+}
+
+// ---------- páginas de categoría ----------
+
+// Tarjeta simple, con las mismas clases que la de la tienda (JS/tarjeta.js). Al cargar el catálogo,
+// el JavaScript la reemplaza por la tarjeta completa (con "Agregar" al carrito).
+function tarjetaEstatica(e) {
+    const d = e.data;
+    const foto = d._img || (d.imagen && !/^(https?:|\/|data:)/i.test(d.imagen) ? `/${d.imagen}` : d.imagen);
+    const titulo = escapeHtml(d.titulo || "Producto");
+    const stock = Number(d.stock_real) || 0;
+    const estado = d.agotado
+        ? ["estado estado-agotado", "Agotado"]
+        : stock === 1
+        ? ["estado estado-pocas", "Última unidad"]
+        : stock > 1 && stock <= 3
+        ? ["estado estado-pocas", `Últimas ${stock}`]
+        : ["estado estado-ok", "Disponible"];
+    const precio = Number(d.precio) || 0;
+    return `<article class="tp${d.agotado ? " tp-agotado" : ""}"><a href="${escapeHtml(d._url)}" class="tp-enlace"><div class="tp-media">${
+        foto ? `<img src="${escapeHtml(foto)}" alt="${titulo}" width="220" height="180" loading="lazy" decoding="async">` : ""
+    }</div><p class="${estado[0]}">${estado[1]}</p><h3 class="tp-titulo">${titulo}</h3></a><div class="tp-precio"><strong>${escapeHtml(formatoPrecio(precio))}</strong>${
+        precio > 0 ? "<small>IVA incl.</small>" : ""
+    }</div><div class="tp-acciones"><a href="${escapeHtml(d._url)}" class="btn btn-contorno">Ver</a></div></article>`;
+}
+
+function paginaCategoria(plantilla, slug, entradas) {
+    const seo = CATEGORIAS_SEO[slug];
+    const nombre = NOMBRES_CATEGORIA[slug];
+    const url = `${SITIO}/c/${slug}/`;
+    const productos = entradas
+        .filter((e) => e.data.categoria === slug)
+        .sort((a, b) => Boolean(a.data.agotado) - Boolean(b.data.agotado) || (Number(b.data.precio) || 0) - (Number(a.data.precio) || 0));
+    const portada = productos.find((e) => !e.data.agotado && (e.data._img || e.data.imagen));
+    const preguntas = [...seo.preguntas, ...PREGUNTAS_COMUNES];
+
+    const migas = {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Inicio", item: `${SITIO}/` },
+            { "@type": "ListItem", position: 2, name: nombre, item: url },
+        ],
+    };
+
+    let html = plantilla;
+
+    // --- <head> ---
+    html = reemplazar(html, '<html lang="es">', `<html lang="es" data-categoria="${slug}">`);
+    html = html.replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(seo.titulo)}</title>`);
+    html = html.replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${escapeHtml(seo.descripcion)}">`);
+    html = html.replace(/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${url}">`);
+    html = html.replace(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${escapeHtml(seo.h1)}">`);
+    html = html.replace(/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${escapeHtml(seo.descripcion)}">`);
+    html = html.replace(/<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${url}">`);
+    if (portada) {
+        const foto = new URL(portada.data._img || portada.data.imagen, `${SITIO}/`).href;
+        html = html.replace(/<meta property="og:image" content="[^"]*">/, `<meta property="og:image" content="${escapeHtml(foto)}">`);
+    }
+    html = reemplazar(html, "</head>", `    <script type="application/ld+json">${jsonEnHtml(migas)}</script>\n</head>`);
+
+    // --- cuerpo: la sección de la categoría ya visible; el inicio, oculto ---
+    html = html.replace(/<h1 id="hero-titulo">([\s\S]*?)<\/h1>/, '<h2 id="hero-titulo">$1</h2>');
+    html = reemplazar(html, '<div id="pantallaInicio">', '<div id="pantallaInicio" hidden>');
+    html = html.replace(/href="#\/"/g, 'href="/"');
+
+    const apertura = new RegExp(`<(nav|section) id="${nombre.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}" class="seccion-oculta">`);
+    const m = apertura.exec(html);
+    if (!m) throw new Error(`No se encontró la sección "${nombre}" en index.html`);
+    const inicio = m.index;
+    const etiqueta = m[1];
+    // La sección termina donde empieza la siguiente (otra sección oculta o el inicio)
+    const siguiente = html.slice(inicio + m[0].length).search(/<(nav|section) id="[^"]+" class="seccion-oculta">|<div id="pantallaInicio"/);
+    const fin = siguiente < 0 ? html.length : inicio + m[0].length + siguiente;
+    let seccion = html.slice(inicio, fin);
+
+    seccion = seccion.replace(m[0], `<${etiqueta} id="${nombre}" class="seccion-oculta seccion-activa">`);
+    seccion = seccion.replace(
+        /<h2>[\s\S]*?<\/h2>/,
+        `<h1>${escapeHtml(seo.h1)}</h1>\n    <div class="intro-categoria"><p>${escapeHtml(seo.intro)}</p></div>`
+    );
+    if (seo.galeria) {
+        const abreGaleria = new RegExp(`(<[a-z]+ [^>]*id="${seo.galeria}"[^>]*)>`);
+        if (!abreGaleria.test(seccion)) throw new Error(`No se encontró la galería "${seo.galeria}"`);
+        seccion = seccion.replace(abreGaleria, `$1 data-estatico>${productos.map(tarjetaEstatica).join("")}`);
+    }
+    const faq = `
+    <section class="faq-categoria" aria-labelledby="faq-${slug}">
+        <h2 id="faq-${slug}">Preguntas frecuentes</h2>
+        ${preguntas.map((q) => `<details><summary>${escapeHtml(q.p)}</summary><p>${escapeHtml(q.r)}</p></details>`).join("\n        ")}
+    </section>\n`;
+    const cierre = seccion.lastIndexOf(`</${etiqueta}>`);
+    if (cierre < 0) throw new Error(`La sección "${nombre}" no tiene cierre`);
+    seccion = seccion.slice(0, cierre) + faq + seccion.slice(cierre);
+
+    html = html.slice(0, inicio) + seccion + html.slice(fin);
+    return { html: rutasDesdeLaRaiz(html), productos: productos.length };
 }
 
 // ---------- sitemap ----------
 
-function sitemap(entradas, generado) {
+function sitemap(entradas, generado, categorias) {
     const fecha = (iso) => (iso || generado).slice(0, 10);
     const urls = [
         `  <url>\n    <loc>${SITIO}/</loc>\n    <lastmod>${generado.slice(0, 10)}</lastmod>\n  </url>`,
+        ...categorias.map((slug) => `  <url>\n    <loc>${SITIO}/c/${slug}/</loc>\n    <lastmod>${generado.slice(0, 10)}</lastmod>\n  </url>`),
         ...entradas.map((e) => `  <url>\n    <loc>${escapeHtml(SITIO + e.data._url)}</loc>\n    <lastmod>${fecha(e.actualizado)}</lastmod>\n  </url>`),
     ];
     return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`;
@@ -305,15 +412,27 @@ function copiarSitio() {
 // (/img/p/<código>.<ext>), que responde en menos de medio segundo.
 //   - En Firestore no cambia nada: `imagen` sigue con el enlace de ImgBB y admin funciona igual.
 //   - La copia va en los campos `_img` / `_img2`; las páginas los prefieren a `imagen` / `imagen2`.
-//   - Las descargas se guardan en .cache-fotos/ (en GitHub las conserva actions/cache), así que
-//     solo se bajan las fotos nuevas.
+//   - Las copias se guardan en img/p/ y van en el repositorio: la publicación solo descarga las
+//     fotos nuevas (en GitHub, actions/cache conserva también esas descargas entre publicaciones).
+//     Para bajar de una vez todas las que falten, desde una computadora:
+//       node scripts/generar-catalogo.mjs --salida _sitio --tope-fotos-min 120
+//     y luego commit de img/p/.
 //   - Si una foto no se puede descargar, se sigue usando el enlace de ImgBB: nunca queda sin foto.
 //   - Las descargas tienen un tope de tiempo por publicación (ImgBB puede ir muy lento). Lo que
 //     no alcance se descarga en las siguientes publicaciones, que retoman desde la caché.
 
-const CACHE_FOTOS = join(RAIZ, ".cache-fotos");
+const CACHE_FOTOS = join(RAIZ, "img", "p");
 const EXTENSIONES = /\.(webp|jpe?g|png|gif|avif)$/i;
 const TOPE_DESCARGAS_MS = Number(opcion("--tope-fotos-min") ?? 8) * 60000;
+// ImgBB se traba si se le piden muchas fotos a la vez (con 8 a la vez casi todas se cortaban;
+// de a una responden en 1 s). Por eso se piden de 2 en 2.
+const FOTOS_A_LA_VEZ = 2;
+// --sin-descargas: usa solo las fotos ya guardadas en img/p/ (pruebas rápidas en la computadora)
+const SIN_DESCARGAS = args.includes("--sin-descargas");
+const CABECERAS_FOTO = {
+    "user-agent": "Mozilla/5.0 (compatible; SkynetSmart-publicador/1.0; +https://skynetsmart.com.ec)",
+    accept: "image/avif,image/webp,image/*,*/*;q=0.8",
+};
 const esExterna = (u) => typeof u === "string" && /^https?:\/\//i.test(u) && !u.startsWith(SITIO);
 
 function nombreFoto(url) {
@@ -324,7 +443,7 @@ function nombreFoto(url) {
 async function bajarFoto(url, destino) {
     for (let intento = 1; intento <= 2; intento++) {
         try {
-            const r = await fetch(url, { signal: AbortSignal.timeout(30000) });
+            const r = await fetch(url, { headers: CABECERAS_FOTO, signal: AbortSignal.timeout(40000) });
             if (!r.ok) throw new Error(`HTTP ${r.status}`);
             const tipo = r.headers.get("content-type") || "";
             if (!tipo.startsWith("image/")) throw new Error(`no es una imagen (${tipo || "sin tipo"})`);
@@ -349,7 +468,7 @@ async function copiarFotos(entradas) {
     const externas = new Set(entradas.flatMap((e) => [e.data.imagen, e.data.imagen2]).filter(esExterna));
     mkdirSync(CACHE_FOTOS, { recursive: true });
 
-    const pendientes = [...externas].filter((u) => !existsSync(join(CACHE_FOTOS, nombreFoto(u))));
+    const pendientes = SIN_DESCARGAS ? [] : [...externas].filter((u) => !existsSync(join(CACHE_FOTOS, nombreFoto(u))));
     let siguiente = 0;
     const limite = Date.now() + TOPE_DESCARGAS_MS;
     const trabajador = async () => {
@@ -358,18 +477,18 @@ async function copiarFotos(entradas) {
             await bajarFoto(u, join(CACHE_FOTOS, nombreFoto(u)));
         }
     };
-    await Promise.all(Array.from({ length: 8 }, trabajador));
+    await Promise.all(Array.from({ length: FOTOS_A_LA_VEZ }, trabajador));
 
     const sinIntentar = pendientes.length - Math.min(siguiente, pendientes.length);
     if (sinIntentar) console.warn(`⚠ Se acabó el tiempo para fotos: ${sinIntentar} quedan para la próxima publicación.`);
 
-    // La caché guarda solo las fotos que el catálogo usa hoy.
+    // img/p/ guarda solo las fotos que el catálogo usa hoy (y ningún archivo a medias).
     const enUso = new Set([...externas].map(nombreFoto));
-    for (const n of readdirSync(CACHE_FOTOS)) if (!enUso.has(n)) rmSync(join(CACHE_FOTOS, n), { force: true });
+    if (!SIN_DESCARGAS) for (const n of readdirSync(CACHE_FOTOS)) if (!enUso.has(n)) rmSync(join(CACHE_FOTOS, n), { force: true });
 
     const carpeta = join(SALIDA, "img", "p");
     mkdirSync(carpeta, { recursive: true });
-    let copiadas = 0;
+    let servidas = 0;
     let fallidas = 0;
     for (const e of entradas) {
         for (const [campo, copia] of [["imagen", "_img"], ["imagen2", "_img2"]]) {
@@ -381,11 +500,9 @@ async function copiarFotos(entradas) {
                     fallidas++;
                     continue;
                 }
-                if (!existsSync(join(carpeta, nombre))) {
-                    cpSync(join(CACHE_FOTOS, nombre), join(carpeta, nombre));
-                    copiadas++;
-                }
+                if (!existsSync(join(carpeta, nombre))) cpSync(join(CACHE_FOTOS, nombre), join(carpeta, nombre));
                 e.data[copia] = `/img/p/${nombre}`;
+                servidas++;
             } else if (!/^(https?:|\/|data:)/i.test(u)) {
                 // Foto guardada en el sitio (IMAGENES/...): ruta desde la raíz, para que también
                 // funcione en las fichas /p/ y en los productos relacionados.
@@ -393,7 +510,7 @@ async function copiarFotos(entradas) {
             }
         }
     }
-    return { externas: externas.size, nuevas: Math.min(siguiente, pendientes.length), copiadas, fallidas };
+    return { externas: externas.size, nuevas: Math.min(siguiente, pendientes.length), servidas, fallidas };
 }
 
 // ---------- principal ----------
@@ -434,8 +551,18 @@ mkdirSync(join(SALIDA, "p"), { recursive: true });
 for (const e of entradas) writeFileSync(join(SALIDA, e.data._url), paginaProducto(plantilla, e));
 
 writeFileSync(join(SALIDA, "catalogo.json"), JSON.stringify({ generado, fuente, productos: entradas.map(({ docId, actualizado, data }) => ({ docId, actualizado, data })) }));
-writeFileSync(join(SALIDA, "sitemap.xml"), sitemap(entradas, generado));
+// Páginas de categoría: solo las que tienen productos (y Servicios, que no los necesita)
+const plantillaInicio = readFileSync(join(RAIZ, "index.html"), "utf8");
+const categorias = Object.keys(CATEGORIAS_SEO).filter((slug) => !CATEGORIAS_SEO[slug].galeria || entradas.some((e) => e.data.categoria === slug));
+for (const slug of categorias) {
+    const { html } = paginaCategoria(plantillaInicio, slug, entradas);
+    mkdirSync(join(SALIDA, "c", slug), { recursive: true });
+    writeFileSync(join(SALIDA, "c", slug, "index.html"), html);
+}
+
+writeFileSync(join(SALIDA, "sitemap.xml"), sitemap(entradas, generado, categorias));
 
 console.log(`Catálogo: ${entradas.length} productos (fuente: ${fuente})`);
-console.log(`Fotos de ImgBB: ${fotos.externas} (${fotos.nuevas} descargadas ahora, ${fotos.copiadas} servidas desde el dominio, ${fotos.fallidas} aún con el enlace original)`);
+console.log(`Fotos de ImgBB: ${fotos.externas} (${fotos.nuevas} descargadas ahora, ${fotos.servidas} servidas desde el dominio, ${fotos.fallidas} aún con el enlace original)`);
+console.log(`Categorías: ${categorias.length} páginas (${categorias.join(", ")})`);
 console.log(`Sitio: ${copiados} archivos copiados + ${entradas.length} fichas en ${relative(process.cwd(), SALIDA) || "."}`);

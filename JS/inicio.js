@@ -111,7 +111,7 @@ function pintarVistos(productos) {
 
 function tileCategoria(slug, nombre, imagen, detalle) {
     return `
-        <a class="tile-categoria" href="#/c/${slug}">
+        <a class="tile-categoria" href="/c/${slug}/">
             <span class="tile-media">${imagen ? `<img src="${escapeHtml(imagen)}" alt="" width="120" height="96" loading="lazy" decoding="async">` : ""}</span>
             <span class="tile-texto">
                 <span class="tile-nombre">${escapeHtml(nombre)}</span>
