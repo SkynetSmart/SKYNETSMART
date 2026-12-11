@@ -2145,6 +2145,66 @@ body:has(#pantallaInicio:not([hidden])) .franja-confianza {
     outline: none;
 }
 
+/* Texto del inicio: quiénes somos, qué vendemos, cómo comprar */
+.inicio-info {
+    margin-bottom: 40px;
+}
+
+.inicio-info-lead {
+    max-width: 75ch;
+    margin: 0 0 20px;
+    font-size: var(--t-s);
+    line-height: 1.6;
+    color: var(--texto-2);
+}
+
+.inicio-info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+}
+
+.inicio-info-grid article {
+    padding: 18px 20px;
+    background: #fff;
+    border: 1px solid var(--borde);
+    border-radius: var(--radio-tarjeta);
+    box-shadow: var(--sombra-1);
+}
+
+.inicio-info-grid h3 {
+    margin: 0 0 10px;
+    font: 600 var(--t-m) / 1.2 var(--fuente-titulo);
+    font-stretch: 85%;
+    color: var(--texto);
+}
+
+.inicio-info-grid ul,
+.inicio-info-grid ol {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.inicio-info-grid li,
+.inicio-info-grid p {
+    font-size: var(--t-s);
+    line-height: 1.55;
+    color: var(--texto-2);
+}
+
+.inicio-info-grid li + li {
+    margin-top: 6px;
+}
+
+.inicio-info-grid p {
+    margin: 10px 0 0;
+}
+
+.inicio-info-grid a {
+    color: var(--verde-texto);
+    font-weight: 600;
+}
+
 /* La cabecera es fija en escritorio: que no tape el título al saltar a la sección */
 @media (min-width: 769px) {
     .inicio-bloque {

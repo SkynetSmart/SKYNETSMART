@@ -5,6 +5,8 @@ export const TIENDA = {
     telefonos: "(07) 282-4240 / +593 98 802 4097",
     email: "ventas@skynetsmart.com.ec",
     url: "https://skynetsmart.com.ec/",
+    // También escrito en index.html (datos para Google y texto del inicio) y en JS/categorias.js
+    horario: "lunes a viernes de 9:00 a 18:00 y sábados de 9:00 a 13:00",
 };
 
 export const NOMBRES_CATEGORIA = {

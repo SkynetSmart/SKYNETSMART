@@ -11,6 +11,7 @@ El porqué de cada idea está en [plan-crecimiento.md](plan-crecimiento.md). Est
 - **11 de diciembre:** Search Console tiene datos desde el 8 de diciembre: 5 clics, 29 impresiones, posición media 8. Es el punto de partida de las metas.
 - **11 de diciembre:** "Bajo pedido" listo. En admin, la sección **Productos sin stock** permite marcar cada agotado como Agotado, Bajo pedido o Descontinuado. Falta que la tienda los revise (etapa 0).
 - **11 de diciembre:** los 190 nombres en MAYÚSCULAS se publican en formato normal ("Memoria RAM para Laptop Kingston 8GB"). Firestore no cambia y las direcciones de las fichas tampoco. Falta que la tienda revise la lista `Documentos\Skynet - Nombres de productos (revisar).txt`.
+- **11 de diciembre:** el inicio tiene un bloque nuevo de unas 290 palabras: qué vendemos (con enlaces a las categorías), servicio técnico, cómo comprar y pagos, envíos y horario. Además, `skynetsmart.com.ec/llms.txt` resume la tienda para ChatGPT, Claude y otros asistentes; se genera solo en cada publicación.
 
 ---
 

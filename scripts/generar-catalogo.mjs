@@ -340,6 +340,8 @@ function paginaCategoria(plantilla, slug, entradas) {
     // --- cuerpo: la sección de la categoría ya visible; el inicio, oculto ---
     html = html.replace(/<h1 id="hero-titulo">([\s\S]*?)<\/h1>/, '<h2 id="hero-titulo">$1</h2>');
     html = reemplazar(html, '<div id="pantallaInicio">', '<div id="pantallaInicio" hidden>');
+    // El texto de presentación del inicio no se ve en las categorías: fuera, para no repetirlo oculto en 12 páginas
+    html = html.replace(/\s*<!-- Quiénes somos[\s\S]*?-->\s*<section class="inicio-bloque inicio-info"[\s\S]*?<\/section>/, "");
     html = html.replace(/href="#\/"/g, 'href="/"');
 
     const apertura = new RegExp(`<(nav|section) id="${nombre.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}" class="seccion-oculta">`);
@@ -373,6 +375,46 @@ function paginaCategoria(plantilla, slug, entradas) {
 
     html = html.slice(0, inicio) + seccion + html.slice(fin);
     return { html: rutasDesdeLaRaiz(html), productos: productos.length };
+}
+
+// ---------- llms.txt ----------
+
+// Resumen de la tienda para asistentes de IA (ChatGPT, Claude, Perplexity…), formato de llmstxt.org.
+// Se arma en cada publicación con los textos de JS/categorias.js (solo las categorías publicadas).
+function llmsTxt(categorias) {
+    const lineasCategoria = categorias.map((slug) => {
+        const seo = CATEGORIAS_SEO[slug];
+        return `- [${seo.h1}](${SITIO}/c/${slug}/): ${seo.descripcion}`;
+    });
+    return `# ${TIENDA.nombre}
+
+> Tienda de tecnología en Cuenca, Ecuador, con más de 12 años de experiencia. Vende laptops, componentes, impresoras y tintas, equipos de redes, UPS y accesorios con el precio final con IVA incluido, y da servicio técnico a hogares y empresas. Envía a todo Ecuador y atiende pedidos por WhatsApp.
+
+## Datos de la tienda
+
+- Dirección: Manuel Vega 7-32, entre Presidente Córdova y Sucre, Cuenca, Azuay, Ecuador.
+- Horario: ${TIENDA.horario}.
+- WhatsApp: +${TIENDA.whatsapp} (https://wa.me/${TIENDA.whatsapp}). Teléfonos: ${TIENDA.telefonos}. Correo: ${TIENDA.email}.
+- Pagos: efectivo, transferencia bancaria y tarjeta de crédito o débito.
+- Envíos: a todo Ecuador. El costo y el tiempo dependen del destino y se confirman por WhatsApp antes del pago. También se puede retirar en la tienda.
+- Precios: en dólares (USD), con IVA incluido. Precios y disponibilidad se actualizan varias veces al día desde el inventario de la tienda; confírmelos en la ficha del producto o por WhatsApp.
+- Cómo comprar: agregar productos al carrito de la web y enviar el pedido por WhatsApp, o escribir directamente. Lo que no está en el catálogo se puede pedir: muchos equipos se consiguen bajo pedido.
+
+## Categorías
+
+${lineasCategoria.join("\n")}
+
+## Catálogo
+
+- [Catálogo completo (JSON)](${SITIO}/catalogo.json): todos los productos con nombre, precio en USD con IVA, disponibilidad y enlace a su ficha. Campo "agotado": sin stock; "estado_web": "bajo_pedido" si se consigue bajo pedido.
+- [Mapa del sitio](${SITIO}/sitemap.xml): todas las fichas de producto y categorías.
+
+## Optional
+
+- [Facebook](https://www.facebook.com/skynetsmart.one/)
+- [Instagram](https://www.instagram.com/skynet_smart/)
+- [TikTok](https://www.tiktok.com/@skynet_smart)
+`;
 }
 
 // ---------- sitemap ----------
@@ -643,6 +685,7 @@ for (const slug of categorias) {
 }
 
 writeFileSync(join(SALIDA, "sitemap.xml"), sitemap(entradas, generado, categorias));
+writeFileSync(join(SALIDA, "llms.txt"), llmsTxt(categorias));
 
 console.log(`Catálogo: ${entradas.length} productos (fuente: ${fuente})${ocultos ? `; ${ocultos} descontinuados sin publicar` : ""}`);
 console.log(
