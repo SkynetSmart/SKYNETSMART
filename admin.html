@@ -97,6 +97,12 @@
     <input type="file" id="inputExcel" accept=".xlsx, .xls">
     <button id="btnSincronizar" style="background: #28a745;">Actualizar Inventario</button>
     <p id="estadoSincro" style="font-weight: bold; text-align: center; margin-top: 10px;"></p>
+    <!-- La web se vuelve a publicar sola cada 2 horas (8:17 a 18:17). Este enlace es para verlo ya. -->
+    <p id="publicarAhora" hidden style="text-align: center; margin-top: 8px; line-height: 1.5;">
+        La web mostrará estos cambios en la próxima publicación automática (cada 2 horas, de 8:17 a 18:17).<br>
+        ¿Los necesita ya? <a href="https://github.com/SkynetSmart/SKYNETSMART/actions/workflows/publicar.yml" target="_blank" rel="noopener" style="font-weight: bold;">Publicar ahora en la web</a>
+        y en GitHub pulse <b>Run workflow</b> (tarda unos 3 minutos).
+    </p>
 </div>
 
 <section id="herramienta-caos" style="margin-top: 40px; padding: 20px; border: 2px solid #00cc66; border-radius: 10px; background-color: #111; color: white;">
@@ -482,6 +488,7 @@ document.getElementById('categoriaPrincipal').addEventListener('change', functio
                 await batch.commit();
                 estadoText.innerText = `✅ ¡Éxito! ${actualizados} productos fueron actualizados con el stock y precio de CAOS.`;
                 estadoText.style.color = "#28a745";
+                document.getElementById("publicarAhora").hidden = false;
             } else {
                 estadoText.innerText = "⚠️ No se encontraron productos coincidentes para actualizar.";
                 estadoText.style.color = "#ffc107"; // Amarillo de advertencia

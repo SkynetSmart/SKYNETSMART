@@ -462,7 +462,7 @@ function pintarSugerencias() {
                   .map(
                       (p, i) => `
                 <a href="${urlProducto(p)}" class="sug-item" role="option" id="sug-${i}">
-                    <img src="${escapeHtml(p.imagen)}" alt="" width="44" height="44" loading="lazy">
+                    <img src="${escapeHtml(p.miniatura)}" alt="" width="44" height="44" loading="lazy">
                     <span class="sug-titulo">${escapeHtml(p.titulo)}</span>
                     <span class="sug-precio">${formatoPrecio(p.precio)}</span>
                 </a>`

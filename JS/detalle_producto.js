@@ -7,6 +7,8 @@ import { registrarVisto } from "./inicio.js";
 import "./cabecera.js";
 
 const $ = (id) => document.getElementById(id);
+// Ícono original del botón principal, para volver a él si el producto deja de estar agotado
+const ICONO_CARRITO = $("btn-agregar-carrito").querySelector("svg").outerHTML;
 
 iniciarCarritoUI();
 
@@ -135,14 +137,26 @@ function pintarEstadoStock(p) {
     monitor.hidden = false;
 }
 
+// Botones según el estado: disponible → carrito y compra; agotado → aviso y alternativas.
+// Se vuelve a llamar si la consulta en vivo trae un estado distinto al publicado.
+function pintarBotones(p) {
+    const btnAgregar = $("btn-agregar-carrito");
+    const btnWhatsApp = $("btn-comprar-whatsapp");
+    btnAgregar.querySelector("svg").outerHTML = p.agotado ? ICONO_CAMPANA : ICONO_CARRITO;
+    btnAgregar.classList.toggle("btn-avisame", p.agotado);
+    btnAgregar.classList.toggle("btn-primario", !p.agotado);
+    btnAgregar.lastChild.textContent = p.agotado
+        ? " Avísame cuando llegue"
+        : cantidadElegida > 1
+        ? ` Agregar ${cantidadElegida} al carrito`
+        : " Agregar al carrito";
+    btnWhatsApp.lastChild.textContent = p.agotado ? " Preguntar por alternativas" : " Comprar por WhatsApp";
+    $("monitor-cantidad").hidden = p.agotado;
+}
+
 function pintarMonitorStock(p) {
     const monitor = $("monitor-stock");
     pintarEstadoStock(p);
-
-    if (p.agotado) {
-        $("monitor-cantidad").hidden = true;
-        return;
-    }
 
     const actualizar = () => {
         pintarLeds(p);
@@ -204,16 +218,9 @@ function pintarProducto(p) {
     const btnWhatsApp = $("btn-comprar-whatsapp");
     btnWhatsApp.disabled = false;
     btnAgregar.disabled = false;
-    if (p.agotado) {
-        // Agotado: el botón principal pide el aviso; el de WhatsApp pregunta por alternativas.
-        btnAgregar.querySelector("svg").outerHTML = ICONO_CAMPANA;
-        btnAgregar.lastChild.textContent = " Avísame cuando llegue";
-        btnAgregar.classList.replace("btn-primario", "btn-avisame");
-        btnAgregar.addEventListener("click", () => avisarCuandoLlegue(p));
-        btnWhatsApp.lastChild.textContent = " Preguntar por alternativas";
-    } else {
-        btnAgregar.addEventListener("click", () => agregar(p, cantidadElegida, btnAgregar));
-    }
+    // El estado se revisa al hacer clic: puede cambiar con la consulta en vivo.
+    btnAgregar.addEventListener("click", () => (p.agotado ? avisarCuandoLlegue(p) : agregar(p, cantidadElegida, btnAgregar)));
+    pintarBotones(p);
     pintarMonitorStock(p);
 
     btnWhatsApp.addEventListener("click", () => {
@@ -276,7 +283,7 @@ function iniciarLightbox() {
     });
 }
 
-// Precio y stock pueden haber cambiado desde la última generación del catálogo:
+// Precio, stock y "agotado" pueden haber cambiado desde la última generación del catálogo:
 // una lectura del documento y, si difieren, se corrigen en pantalla (y en el carrito/WhatsApp,
 // que leen el mismo objeto). Si la base no responde, se queda lo que trae la página.
 async function refrescarEnVivo(p) {
@@ -285,11 +292,13 @@ async function refrescarEnVivo(p) {
         const datos = await leerEnVivo(p.docId);
         if (!datos) return;
         const fresco = normalizarProducto(p.docId, datos);
-        if (fresco.precio === p.precio && fresco.stock === p.stock) return;
+        if (fresco.precio === p.precio && fresco.stock === p.stock && fresco.agotado === p.agotado) return;
         p.precio = fresco.precio;
         p.stock = fresco.stock;
+        p.agotado = fresco.agotado;
         $("prod-precio").textContent = formatoPrecio(p.precio);
         pintarEstadoStock(p);
+        pintarBotones(p);
         pintarLeds(p);
         pintarResumen(p);
     } catch {

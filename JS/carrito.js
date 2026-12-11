@@ -64,7 +64,7 @@ export function agregar(p, cantidad = 1, origen = null) {
             id,
             titulo: p.titulo,
             precio: Number(p.precio) || 0,
-            imagen: p.imagen || "",
+            imagen: p.miniatura || p.imagen || "",
             categoria: p.categoria || "",
             marca: p.marca || "",
             stock: Number(p.stock) || 0,

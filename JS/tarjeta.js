@@ -13,10 +13,12 @@ export function normalizarProducto(docId, data) {
         titulo: data.titulo || "Producto",
         descripcion: data.descripcion || "",
         precio: Number(data.precio) || 0,
-        // _img/_img2: copia de la foto en el propio dominio (la genera scripts/generar-catalogo.mjs);
-        // es mucho más rápida que ImgBB. Sin copia, se usa el enlace original.
+        // _img/_img2/_min: copias de la foto en el propio dominio, en WebP (las genera
+        // scripts/generar-catalogo.mjs). _img hasta 1000 px para la ficha; _min hasta 480 px para
+        // tarjetas, carrito y buscador. Sin copia, se usa el enlace original.
         imagen: data._img || data.imagen || "",
         imagen2: data._img2 || data.imagen2 || "",
+        miniatura: data._min || data._img || data.imagen || "",
         categoria: data.categoria || "",
         subcategoria: data.subcategoria || "",
         marca: data.marca || "",
@@ -76,7 +78,7 @@ export function renderTarjeta(p, indice, lista = "") {
     <article class="tp${p.agotado ? " tp-agotado" : ""}">
         <a href="${url}" class="tp-enlace" data-ver="${escapeHtml(p.id)}" data-indice="${indice}" data-lista="${escapeHtml(lista)}">
             <div class="tp-media">
-                <img src="${escapeHtml(p.imagen)}" alt="${escapeHtml(p.titulo)}" width="220" height="180" loading="lazy" decoding="async">
+                <img src="${escapeHtml(p.miniatura)}" alt="${escapeHtml(p.titulo)}" width="220" height="180" loading="lazy" decoding="async">
             </div>
             ${htmlEstado(p)}
             <h3 class="tp-titulo">${escapeHtml(p.titulo)}</h3>

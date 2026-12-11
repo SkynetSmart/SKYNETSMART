@@ -13,3 +13,6 @@ node_modules/
 # Documentos internos de Word (no van al repositorio público)
 docs/*.docx
 
+
+# Fotos de IMAGENES/ optimizadas al publicar (scripts/generar-catalogo.mjs); se rehacen solas
+img/l/

@@ -5,7 +5,8 @@
 #
 # Se ejecuta:
 #   - con cada push a main (cambios de código o diseño),
-#   - cada 2 horas en horario de atención (precios y stock al día),
+#   - cada 2 horas en horario de atención (precios y stock al día). GitHub atrasa o se salta las
+#     tareas programadas a la hora en punto (es cuando más se usan); por eso corre a los :17,
 #   - a mano: pestaña "Actions" → "Publicar sitio" → "Run workflow" (por ejemplo, después de
 #     cambiar precios en admin y querer verlos ya).
 #
@@ -17,8 +18,8 @@ on:
   push:
     branches: [main]
   schedule:
-    # Hora de Ecuador = UTC − 5. Esto corre a las 8:00, 10:00, 12:00, 14:00, 16:00 y 18:00.
-    - cron: "0 13,15,17,19,21,23 * * *"
+    # Hora de Ecuador = UTC − 5. Esto corre a las 8:17, 10:17, 12:17, 14:17, 16:17 y 18:17.
+    - cron: "17 13,15,17,19,21,23 * * *"
   workflow_dispatch:
 
 permissions:
@@ -48,12 +49,14 @@ jobs:
       - name: Instalar herramientas
         run: npm ci --no-audit --no-fund
 
-      # Fotos de ImgBB copiadas en publicaciones anteriores y aún no guardadas en el repositorio
-      # (img/p/): así solo se descargan las nuevas.
-      - name: Recuperar fotos copiadas
+      # Fotos ya procesadas en publicaciones anteriores: las de ImgBB aún no guardadas en el
+      # repositorio (img/p/) y las de IMAGENES/ (img/l/). Así solo se procesan las nuevas.
+      - name: Recuperar fotos procesadas
         uses: actions/cache@v6
         with:
-          path: img/p
+          path: |
+            img/p
+            img/l
           key: fotos-${{ github.run_id }}
           restore-keys: fotos-
 

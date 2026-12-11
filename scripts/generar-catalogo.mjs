@@ -268,7 +268,7 @@ function rutasDesdeLaRaiz(html) {
 // el JavaScript la reemplaza por la tarjeta completa (con "Agregar" al carrito).
 function tarjetaEstatica(e) {
     const d = e.data;
-    const foto = d._img || (d.imagen && !/^(https?:|\/|data:)/i.test(d.imagen) ? `/${d.imagen}` : d.imagen);
+    const foto = d._min || d._img || d.imagen;
     const titulo = escapeHtml(d.titulo || "Producto");
     const stock = Number(d.stock_real) || 0;
     const estado = d.agotado
@@ -407,40 +407,60 @@ function copiarSitio() {
 
 // ---------- fotos ----------
 //
-// Las fotos subidas a ImgBB (i.ibb.co) a veces tardan 30 s o responden error 503, y la ficha
-// se queda esperando. En cada publicación se descargan y se sirven desde el propio dominio
-// (/img/p/<código>.<ext>), que responde en menos de medio segundo.
-//   - En Firestore no cambia nada: `imagen` sigue con el enlace de ImgBB y admin funciona igual.
-//   - La copia va en los campos `_img` / `_img2`; las páginas los prefieren a `imagen` / `imagen2`.
-//   - Las copias se guardan en img/p/ y van en el repositorio: la publicación solo descarga las
-//     fotos nuevas (en GitHub, actions/cache conserva también esas descargas entre publicaciones).
-//     Para bajar de una vez todas las que falten, desde una computadora:
-//       node scripts/generar-catalogo.mjs --salida _sitio --tope-fotos-min 120
-//     y luego commit de img/p/.
-//   - Si una foto no se puede descargar, se sigue usando el enlace de ImgBB: nunca queda sin foto.
-//   - Las descargas tienen un tope de tiempo por publicación (ImgBB puede ir muy lento). Lo que
-//     no alcance se descarga en las siguientes publicaciones, que retoman desde la caché.
+// Dos problemas hacían lentas las fotos:
+//   1. ImgBB (i.ibb.co), donde están la mayoría, a veces tarda 30 s o responde error 503.
+//   2. Algunas fotos pesan mucho (hay PNG de varios MB) y se mostraban en tamaño completo.
+// Por eso cada foto de producto se sirve desde el propio dominio, en WebP y en dos tamaños:
+//   - <código>-g.webp: hasta 1000 px, para la ficha del producto.
+//   - <código>-m.webp: hasta 480 px, para tarjetas, carrito y buscador.
+// Dónde se guardan:
+//   - img/p/ → fotos de ImgBB. Van en el repositorio: bajarlas es lento, así que cada
+//     publicación solo descarga las nuevas (de 2 en 2 y con tope de tiempo; lo que no alcance
+//     queda para la siguiente). Para bajar de una vez todas las que falten, en una computadora:
+//       node scripts/generar-catalogo.mjs --salida _sitio --tope-fotos-min 120   y commit de img/p/
+//   - img/l/ → fotos de la carpeta IMAGENES/. Se rehacen al publicar (no van en el repositorio).
+// En Firestore no cambia nada: `imagen` sigue igual y admin funciona como siempre. Las copias van
+// en `_img` / `_min` / `_img2`, y las páginas las prefieren. Si una foto no se puede descargar o
+// procesar, se usa la original: ningún producto queda sin foto.
 
-const CACHE_FOTOS = join(RAIZ, "img", "p");
-const EXTENSIONES = /\.(webp|jpe?g|png|gif|avif)$/i;
+const FOTOS_IMGBB = join(RAIZ, "img", "p");
+const FOTOS_LOCALES = join(RAIZ, "img", "l");
+const ORIGINALES_VIEJOS = [".webp", ".jpg", ".jpeg", ".png", ".gif", ".avif"]; // copias sin procesar de la versión anterior
 const TOPE_DESCARGAS_MS = Number(opcion("--tope-fotos-min") ?? 8) * 60000;
 // ImgBB se traba si se le piden muchas fotos a la vez (con 8 a la vez casi todas se cortaban;
 // de a una responden en 1 s). Por eso se piden de 2 en 2.
 const FOTOS_A_LA_VEZ = 2;
-// --sin-descargas: usa solo las fotos ya guardadas en img/p/ (pruebas rápidas en la computadora)
+// --sin-descargas: no baja nada de ImgBB y no borra copias (pruebas rápidas en la computadora)
 const SIN_DESCARGAS = args.includes("--sin-descargas");
 const CABECERAS_FOTO = {
     "user-agent": "Mozilla/5.0 (compatible; SkynetSmart-publicador/1.0; +https://skynetsmart.com.ec)",
     accept: "image/avif,image/webp,image/*,*/*;q=0.8",
 };
 const esExterna = (u) => typeof u === "string" && /^https?:\/\//i.test(u) && !u.startsWith(SITIO);
+const esLocal = (u) => typeof u === "string" && u && !/^(https?:|\/|data:)/i.test(u);
+const sha = (dato) => createHash("sha1").update(dato).digest("hex").slice(0, 16);
 
-function nombreFoto(url) {
-    const ext = (new URL(url).pathname.match(EXTENSIONES)?.[0] || ".jpg").toLowerCase();
-    return createHash("sha1").update(url).digest("hex").slice(0, 16) + ext;
+const { default: sharp } = await import("sharp");
+
+function escribirSeguro(destino, datos) {
+    // Se escribe aparte y luego se renombra: nunca queda una foto a medias.
+    writeFileSync(`${destino}.tmp`, datos);
+    renameSync(`${destino}.tmp`, destino);
 }
 
-async function bajarFoto(url, destino) {
+async function optimizar(datos, dir, id) {
+    const fuente = sharp(datos, { failOn: "none" }).rotate();
+    const [grande, mini] = await Promise.all([
+        fuente.clone().resize({ width: 1000, height: 1000, fit: "inside", withoutEnlargement: true }).webp({ quality: 80 }).toBuffer(),
+        fuente.clone().resize({ width: 480, height: 480, fit: "inside", withoutEnlargement: true }).webp({ quality: 75 }).toBuffer(),
+    ]);
+    escribirSeguro(join(dir, `${id}-g.webp`), grande);
+    escribirSeguro(join(dir, `${id}-m.webp`), mini);
+}
+
+const lista = (f) => existsSync(join(f.dir, `${f.id}-g.webp`)) && existsSync(join(f.dir, `${f.id}-m.webp`));
+
+async function bajarFoto(url) {
     for (let intento = 1; intento <= 2; intento++) {
         try {
             const r = await fetch(url, { headers: CABECERAS_FOTO, signal: AbortSignal.timeout(40000) });
@@ -449,68 +469,109 @@ async function bajarFoto(url, destino) {
             if (!tipo.startsWith("image/")) throw new Error(`no es una imagen (${tipo || "sin tipo"})`);
             const datos = Buffer.from(await r.arrayBuffer());
             if (!datos.length) throw new Error("archivo vacío");
-            // Se escribe aparte y luego se renombra: nunca queda una foto a medias en la caché.
-            writeFileSync(`${destino}.tmp`, datos);
-            renameSync(`${destino}.tmp`, destino);
-            return true;
+            return datos;
         } catch (e) {
             if (intento === 2) {
                 console.warn(`⚠ Foto no copiada (${e.message}); se usa el enlace original: ${url}`);
-                return false;
+                return null;
             }
             await new Promise((listo) => setTimeout(listo, 3000 * intento));
         }
     }
-    return false;
+    return null;
 }
 
-async function copiarFotos(entradas) {
-    const externas = new Set(entradas.flatMap((e) => [e.data.imagen, e.data.imagen2]).filter(esExterna));
-    mkdirSync(CACHE_FOTOS, { recursive: true });
+async function procesarFotos(entradas) {
+    mkdirSync(FOTOS_IMGBB, { recursive: true });
+    mkdirSync(FOTOS_LOCALES, { recursive: true });
 
-    const pendientes = SIN_DESCARGAS ? [] : [...externas].filter((u) => !existsSync(join(CACHE_FOTOS, nombreFoto(u))));
+    // Una "fuente" por foto distinta: las de ImgBB se identifican por su enlace; las locales, por
+    // su contenido (si se reemplaza el archivo, se vuelve a procesar).
+    const fuentes = new Map();
+    const fuenteDe = (u) => {
+        if (fuentes.has(u)) return fuentes.get(u);
+        let f = null;
+        if (esExterna(u)) f = { tipo: "imgbb", url: u, dir: FOTOS_IMGBB, carpeta: "p", id: sha(u) };
+        else if (esLocal(u) && existsSync(join(RAIZ, u))) f = { tipo: "local", ruta: join(RAIZ, u), dir: FOTOS_LOCALES, carpeta: "l", id: sha(readFileSync(join(RAIZ, u))) };
+        fuentes.set(u, f);
+        return f;
+    };
+    for (const e of entradas) for (const u of [e.data.imagen, e.data.imagen2]) if (u) fuenteDe(u);
+    const todas = [...new Set([...fuentes.values()].filter(Boolean))];
+    const unicas = [...new Map(todas.map((f) => [`${f.carpeta}/${f.id}`, f])).values()];
+
+    const estad = { imgbb: 0, imgbbListas: 0, descargadas: 0, locales: 0, localesNuevas: 0, errores: 0 };
+    const procesar = async (f, datos) => {
+        try {
+            await optimizar(datos, f.dir, f.id);
+            return true;
+        } catch (e) {
+            estad.errores++;
+            console.warn(`⚠ Foto no procesada (${e.message}): ${f.url || relative(RAIZ, f.ruta)}`);
+            return false;
+        }
+    };
+
+    // 1. Fotos de IMAGENES/: rápidas, sin tope
+    for (const f of unicas.filter((f) => f.tipo === "local")) {
+        estad.locales++;
+        if (!lista(f) && (await procesar(f, readFileSync(f.ruta)))) estad.localesNuevas++;
+    }
+
+    // 2. Fotos de ImgBB: primero las copias sin procesar de la versión anterior; luego descargas
+    const deImgbb = unicas.filter((f) => f.tipo === "imgbb");
+    estad.imgbb = deImgbb.length;
+    const pendientes = [];
+    for (const f of deImgbb) {
+        if (lista(f)) continue;
+        const vieja = ORIGINALES_VIEJOS.map((ext) => join(FOTOS_IMGBB, f.id + ext)).find((r) => existsSync(r));
+        if (vieja && (await procesar(f, readFileSync(vieja)))) rmSync(vieja, { force: true });
+        else if (!SIN_DESCARGAS) pendientes.push(f);
+    }
     let siguiente = 0;
     const limite = Date.now() + TOPE_DESCARGAS_MS;
     const trabajador = async () => {
         while (siguiente < pendientes.length && Date.now() < limite) {
-            const u = pendientes[siguiente++];
-            await bajarFoto(u, join(CACHE_FOTOS, nombreFoto(u)));
+            const f = pendientes[siguiente++];
+            const datos = await bajarFoto(f.url);
+            if (datos && (await procesar(f, datos))) estad.descargadas++;
         }
     };
     await Promise.all(Array.from({ length: FOTOS_A_LA_VEZ }, trabajador));
-
     const sinIntentar = pendientes.length - Math.min(siguiente, pendientes.length);
     if (sinIntentar) console.warn(`⚠ Se acabó el tiempo para fotos: ${sinIntentar} quedan para la próxima publicación.`);
 
-    // img/p/ guarda solo las fotos que el catálogo usa hoy (y ningún archivo a medias).
-    const enUso = new Set([...externas].map(nombreFoto));
-    if (!SIN_DESCARGAS) for (const n of readdirSync(CACHE_FOTOS)) if (!enUso.has(n)) rmSync(join(CACHE_FOTOS, n), { force: true });
+    // 3. Limpieza: cada carpeta guarda solo las fotos que el catálogo usa hoy (y nada a medias)
+    if (!SIN_DESCARGAS) {
+        for (const [dir, carpeta] of [[FOTOS_IMGBB, "p"], [FOTOS_LOCALES, "l"]]) {
+            const enUso = new Set(unicas.filter((f) => f.carpeta === carpeta).flatMap((f) => [`${f.id}-g.webp`, `${f.id}-m.webp`]));
+            for (const n of readdirSync(dir)) if (!enUso.has(n)) rmSync(join(dir, n), { force: true });
+        }
+    }
 
-    const carpeta = join(SALIDA, "img", "p");
-    mkdirSync(carpeta, { recursive: true });
-    let servidas = 0;
-    let fallidas = 0;
+    // 4. Al sitio publicado y a los datos de cada producto
+    for (const f of unicas) {
+        if (!lista(f)) continue;
+        if (f.tipo === "imgbb") estad.imgbbListas++;
+        const destino = join(SALIDA, "img", f.carpeta);
+        mkdirSync(destino, { recursive: true });
+        for (const n of [`${f.id}-g.webp`, `${f.id}-m.webp`]) if (!existsSync(join(destino, n))) cpSync(join(f.dir, n), join(destino, n));
+    }
     for (const e of entradas) {
-        for (const [campo, copia] of [["imagen", "_img"], ["imagen2", "_img2"]]) {
+        for (const [campo, grande, mini] of [["imagen", "_img", "_min"], ["imagen2", "_img2", null]]) {
             const u = e.data[campo];
-            if (!u || typeof u !== "string") continue;
-            if (esExterna(u)) {
-                const nombre = nombreFoto(u);
-                if (!existsSync(join(CACHE_FOTOS, nombre))) {
-                    fallidas++;
-                    continue;
-                }
-                if (!existsSync(join(carpeta, nombre))) cpSync(join(CACHE_FOTOS, nombre), join(carpeta, nombre));
-                e.data[copia] = `/img/p/${nombre}`;
-                servidas++;
-            } else if (!/^(https?:|\/|data:)/i.test(u)) {
-                // Foto guardada en el sitio (IMAGENES/...): ruta desde la raíz, para que también
-                // funcione en las fichas /p/ y en los productos relacionados.
-                e.data[copia] = `/${u}`;
+            if (!u) continue;
+            const f = fuentes.get(u);
+            if (f && lista(f)) {
+                e.data[grande] = `/img/${f.carpeta}/${f.id}-g.webp`;
+                if (mini) e.data[mini] = `/img/${f.carpeta}/${f.id}-m.webp`;
+            } else if (esLocal(u)) {
+                // Sin copia: la original, con ruta desde la raíz (funciona también en /p/ y /c/)
+                e.data[grande] = `/${u}`;
             }
         }
     }
-    return { externas: externas.size, nuevas: Math.min(siguiente, pendientes.length), servidas, fallidas };
+    return estad;
 }
 
 // ---------- principal ----------
@@ -545,7 +606,7 @@ const entradas = docs.map((e) => {
 });
 
 const copiados = copiarSitio();
-const fotos = await copiarFotos(entradas);
+const fotos = await procesarFotos(entradas);
 const plantilla = readFileSync(join(RAIZ, "producto.html"), "utf8");
 mkdirSync(join(SALIDA, "p"), { recursive: true });
 for (const e of entradas) writeFileSync(join(SALIDA, e.data._url), paginaProducto(plantilla, e));
@@ -563,6 +624,9 @@ for (const slug of categorias) {
 writeFileSync(join(SALIDA, "sitemap.xml"), sitemap(entradas, generado, categorias));
 
 console.log(`Catálogo: ${entradas.length} productos (fuente: ${fuente})`);
-console.log(`Fotos de ImgBB: ${fotos.externas} (${fotos.nuevas} descargadas ahora, ${fotos.servidas} servidas desde el dominio, ${fotos.fallidas} aún con el enlace original)`);
+console.log(
+    `Fotos: ImgBB ${fotos.imgbbListas} de ${fotos.imgbb} servidas desde el dominio (${fotos.descargadas} descargadas ahora); ` +
+        `IMAGENES ${fotos.locales} (${fotos.localesNuevas} procesadas ahora)${fotos.errores ? `; ${fotos.errores} con error` : ""}`
+);
 console.log(`Categorías: ${categorias.length} páginas (${categorias.join(", ")})`);
 console.log(`Sitio: ${copiados} archivos copiados + ${entradas.length} fichas en ${relative(process.cwd(), SALIDA) || "."}`);

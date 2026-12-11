@@ -135,7 +135,7 @@ function pintarCategorias(productos) {
             const portada =
                 lista.filter((p) => p.imagen && !p.agotado).sort((a, b) => b.precio - a.precio)[0] || lista.find((p) => p.imagen);
             const detalle = `${lista.length} producto${lista.length === 1 ? "" : "s"}`;
-            return tileCategoria(slug, nombre, portada?.imagen, detalle);
+            return tileCategoria(slug, nombre, portada?.miniatura, detalle);
         })
         .join("");
 }
