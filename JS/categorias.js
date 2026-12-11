@@ -1,8 +1,9 @@
-// Textos de las páginas de categoría (/c/<categoría>/) que genera scripts/generar-catalogo.mjs.
+// Textos de cada categoría: título, texto de entrada y preguntas frecuentes.
 //
-// Estas páginas existen para Google: el título, la descripción, el texto de arriba y las
-// preguntas frecuentes son lo que Google lee para mostrarnos en búsquedas como
-// "laptops en Cuenca" o "UPS Cuenca". Dentro de la tienda, la navegación sigue igual.
+// Se usan en dos lugares, siempre con el mismo texto:
+//   - Las páginas /c/<categoría>/ que genera scripts/generar-catalogo.mjs. Ahí van escritos en el
+//     HTML para que Google los lea y nos muestre en búsquedas como "laptops en Cuenca".
+//   - La tienda (JS/catalogo.js), cuando el cliente abre una categoría desde el menú del inicio.
 //
 // Se pueden editar libremente. Reglas del negocio para los textos:
 //   - Envíos: "a todo Ecuador; costo y tiempo según destino". No publicar tarifas ni plazos.

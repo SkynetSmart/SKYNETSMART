@@ -4,6 +4,7 @@ import { normalizarProducto, renderTarjeta, renderSkeleton, urlProducto } from "
 import { iniciarCarritoUI } from "./carrito.js";
 import { evento, eventoEcommerce, itemGA } from "./analitica.js";
 import { pintarInicio } from "./inicio.js";
+import { CATEGORIAS_SEO, PREGUNTAS_COMUNES } from "./categorias.js";
 import { prepararSalto, silenciarTransicion } from "./cabecera.js";
 
 // Clave = slug de la URL y valor de `categoria` en Firestore. El id de cada sección en index.html es su nombre visible.
@@ -23,6 +24,7 @@ const GALERIAS = {
 };
 // Página de categoría generada (/c/<slug>/): sin ruta en el hash, muestra esa categoría.
 const CATEGORIA_PAGINA = document.documentElement.dataset.categoria || null;
+const TITULO_INICIAL = document.title;
 
 const CATEGORIAS = Object.fromEntries(
     Object.entries(GALERIAS).map(([slug, galeria]) => [slug, { seccion: NOMBRES_CATEGORIA[slug], nombre: NOMBRES_CATEGORIA[slug], galeria }])
@@ -325,6 +327,25 @@ function leerRuta() {
     return { tipo: "inicio" };
 }
 
+// Título, texto de entrada y preguntas frecuentes de la categoría (los mismos de /c/<slug>/).
+// Las páginas /c/ ya los traen en el HTML; en el inicio se agregan la primera vez que se abre.
+function asegurarTextos(slug, seccion) {
+    const seo = CATEGORIAS_SEO[slug];
+    if (!seo || seccion.querySelector(".intro-categoria")) return;
+    const titulo = seccion.querySelector("h2");
+    if (titulo) {
+        titulo.textContent = seo.h1;
+        titulo.insertAdjacentHTML("afterend", `<div class="intro-categoria"><p>${escapeHtml(seo.intro)}</p></div>`);
+    }
+    const preguntas = [...seo.preguntas, ...PREGUNTAS_COMUNES]
+        .map((q) => `<details><summary>${escapeHtml(q.p)}</summary><p>${escapeHtml(q.r)}</p></details>`)
+        .join("");
+    seccion.insertAdjacentHTML(
+        "beforeend",
+        `<section class="faq-categoria" aria-labelledby="faq-${slug}"><h2 id="faq-${slug}">Preguntas frecuentes</h2>${preguntas}</section>`
+    );
+}
+
 function mostrarSolo(seccion) {
     document.querySelectorAll(".seccion-oculta.seccion-activa").forEach((s) => s.classList.remove("seccion-activa"));
     pantallaInicio.hidden = Boolean(seccion);
@@ -351,6 +372,7 @@ function renderRuta() {
             location.assign("/");
             return;
         }
+        document.title = TITULO_INICIAL;
         mostrarSolo(null);
         marcarMenu(null);
         inputBuscar.value = "";
@@ -362,6 +384,8 @@ function renderRuta() {
     if (ruta.tipo === "categoria") {
         const cat = CATEGORIAS[ruta.categoria];
         const seccion = document.getElementById(cat.seccion);
+        asegurarTextos(ruta.categoria, seccion);
+        document.title = CATEGORIAS_SEO[ruta.categoria]?.titulo || TITULO_INICIAL;
         mostrarSolo(seccion);
         marcarMenu(ruta.categoria);
         inputBuscar.value = "";
@@ -377,6 +401,7 @@ function renderRuta() {
         return;
     }
 
+    document.title = TITULO_INICIAL;
     const seccion = document.getElementById("Resultados");
     mostrarSolo(seccion);
     marcarMenu(null);

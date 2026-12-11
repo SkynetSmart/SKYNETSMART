@@ -16,3 +16,6 @@ docs/*.docx
 
 # Fotos de IMAGENES/ optimizadas al publicar (scripts/generar-catalogo.mjs); se rehacen solas
 img/l/
+
+# Fotos a medio escribir mientras se procesan
+img/**/*.tmp

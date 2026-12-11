@@ -4,7 +4,7 @@
 //                        estructurados ya escritos en el HTML: los leen Google, Bing, las IA
 //                        y las vistas previas de WhatsApp/Facebook, que no ejecutan JavaScript)
 //   - c/<categoría>/   → una página por categoría, con título, texto, productos y preguntas
-//                        frecuentes ya escritos en el HTML (textos en scripts/categorias-seo.mjs)
+//                        frecuentes ya escritos en el HTML (textos en JS/categorias.js)
 //   - sitemap.xml      → inicio + categorías + todas las fichas
 //   - img/p/...        → copia de las fotos de ImgBB servida desde el propio dominio (ver "fotos")
 //
@@ -27,7 +27,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const { TIENDA, NOMBRES_CATEGORIA, escapeHtml, formatoPrecio } = await import(pathToFileURL(join(RAIZ, "JS/config.js")).href);
 
-const { CATEGORIAS_SEO, PREGUNTAS_COMUNES } = await import(pathToFileURL(join(RAIZ, "scripts/categorias-seo.mjs")).href);
+const { CATEGORIAS_SEO, PREGUNTAS_COMUNES } = await import(pathToFileURL(join(RAIZ, "JS/categorias.js")).href);
 
 const SITIO = TIENDA.url.replace(/\/$/, "");
 
