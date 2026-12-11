@@ -4,6 +4,7 @@
 //                        estructurados ya escritos en el HTML: los leen Google, Bing, las IA
 //                        y las vistas previas de WhatsApp/Facebook, que no ejecutan JavaScript)
 //   - sitemap.xml      → inicio + todas las fichas
+//   - img/p/...        → copia de las fotos de ImgBB servida desde el propio dominio (ver "fotos")
 //
 // Lee Firestore UNA vez por ejecución (no por visita), con el mismo SDK de Firebase que usa la web.
 // Si Firestore falla (por ejemplo, cuota agotada), reutiliza el catalogo.json publicado para no
@@ -16,7 +17,8 @@
 // Requiere Node 22 o superior y `npm install` (dependencia: firebase).
 
 import { execFileSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -26,7 +28,7 @@ const { TIENDA, NOMBRES_CATEGORIA, escapeHtml, formatoPrecio } = await import(pa
 const SITIO = TIENDA.url.replace(/\/$/, "");
 
 // Archivos que no se publican
-const EXCLUIR = [/^\.git/, /^\.github\//, /^scripts\//, /^docs\//, /^graphify-out\//, /^_sitio\//, /^node_modules\//, /^package(-lock)?\.json$/, /\.md$/];
+const EXCLUIR = [/^\.git/, /^\.github\//, /^scripts\//, /^docs\//, /^graphify-out\//, /^_sitio\//, /^\.cache-fotos\//, /^node_modules\//, /^package(-lock)?\.json$/, /\.md$/];
 
 // Campos que usan las páginas (el resto del documento no se publica)
 const CAMPOS = ["codigo_caos", "codigoInterno", "titulo", "descripcion", "precio", "imagen", "imagen2", "categoria", "subcategoria", "marca", "agotado", "stock_real", "destacado"];
@@ -166,7 +168,8 @@ function paginaProducto(plantilla, e) {
         160
     );
     const absoluta = (u) => (u ? new URL(u, `${SITIO}/`).href : "");
-    const imagenes = [d.imagen, d.imagen2].filter(Boolean).map(absoluta);
+    const foto = d._img || d.imagen;
+    const imagenes = [foto, d._img2 || d.imagen2].filter(Boolean).map(absoluta);
 
     const producto = {
         "@context": "https://schema.org",
@@ -211,7 +214,7 @@ function paginaProducto(plantilla, e) {
     html = html.replace(/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${escapeHtml(url)}">`);
     html = html.replace(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${t}">`);
     html = html.replace(/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${escapeHtml(descripcion)}">`);
-    if (d.imagen) html = html.replace(/<meta property="og:image" content="[^"]*">/, `<meta property="og:image" content="${escapeHtml(absoluta(d.imagen))}">`);
+    if (foto) html = html.replace(/<meta property="og:image" content="[^"]*">/, `<meta property="og:image" content="${escapeHtml(absoluta(foto))}">`);
     const extraHead = [
         `<meta property="og:url" content="${escapeHtml(url)}">`,
         precio > 0 ? `<meta property="product:price:amount" content="${precio.toFixed(2)}">` : "",
@@ -234,7 +237,7 @@ function paginaProducto(plantilla, e) {
     html = reemplazar(
         html,
         '<img id="prod-imagen" class="vt-foto" alt="" style="opacity: 0; transition: opacity 0.5s ease;" fetchpriority="high">',
-        `<img id="prod-imagen" class="vt-foto"${d.imagen ? ` src="${escapeHtml(d.imagen)}"` : ""} alt="${t}" fetchpriority="high">`
+        `<img id="prod-imagen" class="vt-foto"${foto ? ` src="${escapeHtml(foto)}"` : ""} alt="${t}" fetchpriority="high">`
     );
     html = reemplazar(html, '<h1 id="prod-titulo" class="skeleton skel-titulo"></h1>', `<h1 id="prod-titulo">${t}</h1>`);
     html = reemplazar(html, '<span id="prod-codigo" class="skeleton skel-codigo"></span>', `<span id="prod-codigo">${escapeHtml(id)}</span>`);
@@ -295,6 +298,104 @@ function copiarSitio() {
     return n;
 }
 
+// ---------- fotos ----------
+//
+// Las fotos subidas a ImgBB (i.ibb.co) a veces tardan 30 s o responden error 503, y la ficha
+// se queda esperando. En cada publicación se descargan y se sirven desde el propio dominio
+// (/img/p/<código>.<ext>), que responde en menos de medio segundo.
+//   - En Firestore no cambia nada: `imagen` sigue con el enlace de ImgBB y admin funciona igual.
+//   - La copia va en los campos `_img` / `_img2`; las páginas los prefieren a `imagen` / `imagen2`.
+//   - Las descargas se guardan en .cache-fotos/ (en GitHub las conserva actions/cache), así que
+//     solo se bajan las fotos nuevas.
+//   - Si una foto no se puede descargar, se sigue usando el enlace de ImgBB: nunca queda sin foto.
+//   - Las descargas tienen un tope de tiempo por publicación (ImgBB puede ir muy lento). Lo que
+//     no alcance se descarga en las siguientes publicaciones, que retoman desde la caché.
+
+const CACHE_FOTOS = join(RAIZ, ".cache-fotos");
+const EXTENSIONES = /\.(webp|jpe?g|png|gif|avif)$/i;
+const TOPE_DESCARGAS_MS = Number(opcion("--tope-fotos-min") ?? 8) * 60000;
+const esExterna = (u) => typeof u === "string" && /^https?:\/\//i.test(u) && !u.startsWith(SITIO);
+
+function nombreFoto(url) {
+    const ext = (new URL(url).pathname.match(EXTENSIONES)?.[0] || ".jpg").toLowerCase();
+    return createHash("sha1").update(url).digest("hex").slice(0, 16) + ext;
+}
+
+async function bajarFoto(url, destino) {
+    for (let intento = 1; intento <= 2; intento++) {
+        try {
+            const r = await fetch(url, { signal: AbortSignal.timeout(30000) });
+            if (!r.ok) throw new Error(`HTTP ${r.status}`);
+            const tipo = r.headers.get("content-type") || "";
+            if (!tipo.startsWith("image/")) throw new Error(`no es una imagen (${tipo || "sin tipo"})`);
+            const datos = Buffer.from(await r.arrayBuffer());
+            if (!datos.length) throw new Error("archivo vacío");
+            // Se escribe aparte y luego se renombra: nunca queda una foto a medias en la caché.
+            writeFileSync(`${destino}.tmp`, datos);
+            renameSync(`${destino}.tmp`, destino);
+            return true;
+        } catch (e) {
+            if (intento === 2) {
+                console.warn(`⚠ Foto no copiada (${e.message}); se usa el enlace original: ${url}`);
+                return false;
+            }
+            await new Promise((listo) => setTimeout(listo, 3000 * intento));
+        }
+    }
+    return false;
+}
+
+async function copiarFotos(entradas) {
+    const externas = new Set(entradas.flatMap((e) => [e.data.imagen, e.data.imagen2]).filter(esExterna));
+    mkdirSync(CACHE_FOTOS, { recursive: true });
+
+    const pendientes = [...externas].filter((u) => !existsSync(join(CACHE_FOTOS, nombreFoto(u))));
+    let siguiente = 0;
+    const limite = Date.now() + TOPE_DESCARGAS_MS;
+    const trabajador = async () => {
+        while (siguiente < pendientes.length && Date.now() < limite) {
+            const u = pendientes[siguiente++];
+            await bajarFoto(u, join(CACHE_FOTOS, nombreFoto(u)));
+        }
+    };
+    await Promise.all(Array.from({ length: 8 }, trabajador));
+
+    const sinIntentar = pendientes.length - Math.min(siguiente, pendientes.length);
+    if (sinIntentar) console.warn(`⚠ Se acabó el tiempo para fotos: ${sinIntentar} quedan para la próxima publicación.`);
+
+    // La caché guarda solo las fotos que el catálogo usa hoy.
+    const enUso = new Set([...externas].map(nombreFoto));
+    for (const n of readdirSync(CACHE_FOTOS)) if (!enUso.has(n)) rmSync(join(CACHE_FOTOS, n), { force: true });
+
+    const carpeta = join(SALIDA, "img", "p");
+    mkdirSync(carpeta, { recursive: true });
+    let copiadas = 0;
+    let fallidas = 0;
+    for (const e of entradas) {
+        for (const [campo, copia] of [["imagen", "_img"], ["imagen2", "_img2"]]) {
+            const u = e.data[campo];
+            if (!u || typeof u !== "string") continue;
+            if (esExterna(u)) {
+                const nombre = nombreFoto(u);
+                if (!existsSync(join(CACHE_FOTOS, nombre))) {
+                    fallidas++;
+                    continue;
+                }
+                if (!existsSync(join(carpeta, nombre))) {
+                    cpSync(join(CACHE_FOTOS, nombre), join(carpeta, nombre));
+                    copiadas++;
+                }
+                e.data[copia] = `/img/p/${nombre}`;
+            } else if (!/^(https?:|\/|data:)/i.test(u)) {
+                // Foto guardada en el sitio (IMAGENES/...): ruta desde la raíz, para que también
+                // funcione en las fichas /p/ y en los productos relacionados.
+                e.data[copia] = `/${u}`;
+            }
+        }
+    }
+    return { externas: externas.size, nuevas: Math.min(siguiente, pendientes.length), copiadas, fallidas };
+}
+
 // ---------- principal ----------
 
 const { docs, fuente } = await obtenerDocumentos();
@@ -307,7 +408,8 @@ const generado = new Date().toISOString();
 const anteriores = new Map();
 if (!ENTRADA) {
     for (const e of await leerPublicado().catch(() => [])) {
-        const { _url, ...resto } = e.data || {};
+        // Los campos "_" (ficha, fotos copiadas) los agrega este script: no cuentan como cambio.
+        const resto = Object.fromEntries(Object.entries(e.data || {}).filter(([k]) => !k.startsWith("_")));
         anteriores.set(e.docId, { firma: JSON.stringify(resto), actualizado: e.actualizado });
     }
 }
@@ -326,6 +428,7 @@ const entradas = docs.map((e) => {
 });
 
 const copiados = copiarSitio();
+const fotos = await copiarFotos(entradas);
 const plantilla = readFileSync(join(RAIZ, "producto.html"), "utf8");
 mkdirSync(join(SALIDA, "p"), { recursive: true });
 for (const e of entradas) writeFileSync(join(SALIDA, e.data._url), paginaProducto(plantilla, e));
@@ -334,4 +437,5 @@ writeFileSync(join(SALIDA, "catalogo.json"), JSON.stringify({ generado, fuente, 
 writeFileSync(join(SALIDA, "sitemap.xml"), sitemap(entradas, generado));
 
 console.log(`Catálogo: ${entradas.length} productos (fuente: ${fuente})`);
+console.log(`Fotos de ImgBB: ${fotos.externas} (${fotos.nuevas} descargadas ahora, ${fotos.copiadas} servidas desde el dominio, ${fotos.fallidas} aún con el enlace original)`);
 console.log(`Sitio: ${copiados} archivos copiados + ${entradas.length} fichas en ${relative(process.cwd(), SALIDA) || "."}`);

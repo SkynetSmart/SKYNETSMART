@@ -13,8 +13,10 @@ export function normalizarProducto(docId, data) {
         titulo: data.titulo || "Producto",
         descripcion: data.descripcion || "",
         precio: Number(data.precio) || 0,
-        imagen: data.imagen || "",
-        imagen2: data.imagen2 || "",
+        // _img/_img2: copia de la foto en el propio dominio (la genera scripts/generar-catalogo.mjs);
+        // es mucho más rápida que ImgBB. Sin copia, se usa el enlace original.
+        imagen: data._img || data.imagen || "",
+        imagen2: data._img2 || data.imagen2 || "",
         categoria: data.categoria || "",
         subcategoria: data.subcategoria || "",
         marca: data.marca || "",

@@ -1,149 +1,184 @@
 # Plan de acción: que nos encuentren y nos compren
 
 Skynet Smart · Manuel Vega 7-32, Cuenca · skynetsmart.com.ec
-Preparado el 9 de diciembre de 2026. Cubre de diciembre de 2026 a marzo de 2027.
+Actualizado el 11 de diciembre de 2026. Cubre de diciembre de 2026 a mayo de 2027 (6 meses).
 
-Este documento es la lista de tareas. El porqué de cada una está en [plan-crecimiento.md](plan-crecimiento.md).
-
----
-
-## Dónde estamos
-
-**Ya hecho**
-- La web aguanta visitas: el catálogo se publica como archivo y las visitas ya no gastan lecturas de Firebase.
-- 521 páginas de producto que Google, Bing y WhatsApp pueden leer: título, foto y precio en cada una.
-- Mapa del sitio con todos los productos.
-- Datos de la tienda para Google: dirección, teléfono, horario y medios de pago.
-- Search Console y Bing Webmaster creados.
-- Google Analytics guarda los datos 14 meses.
-- La web mide los pedidos que salen por WhatsApp.
-
-**Lo que falta para que funcione**
-1. Que la publicación automática termine bien (arreglo listo; falta subirlo).
-2. Que Google nos muestre en el mapa con buena información y reseñas.
-3. Que haya páginas que respondan lo que la gente busca: categorías, guías y preguntas frecuentes.
-4. Que los productos aparezcan donde la gente ya mira: Google, WhatsApp, Instagram, Facebook y TikTok.
-5. Darle a la gente una razón para comprar ahora: ofertas por temporada y kits.
+El porqué de cada idea está en [plan-crecimiento.md](plan-crecimiento.md). Este documento dice qué hacer, quién lo hace, cómo y cuántas horas toma.
 
 ---
 
-## Las tres ideas que guían el plan
+## 1. Objetivo
 
-- **Cuenca primero, Ecuador después.** La mayoría de compradores de una tienda física llega por Google Maps y por recomendación. El mapa y las reseñas pesan más que cualquier otra cosa.
-- **Cada camino termina en WhatsApp.** Anuncio, publicación, guía o ficha de producto: todo lleva al botón de WhatsApp con el pedido ya escrito.
-- **Medir antes de pagar publicidad.** Primero confirmamos de dónde llegan los pedidos. Después ponemos dinero en lo que funciona.
+**Que en mayo de 2027 Skynet Smart reciba el doble de pedidos por WhatsApp que en diciembre de 2026, llegando desde Google, Google Maps y redes, en Cuenca y en el resto del país.**
+
+Tres ideas guían todo el plan:
+- **Cuenca primero, Ecuador después.** La mayoría de compradores de una tienda física llega por Google Maps y por recomendación. El perfil de Google y las reseñas pesan más que cualquier otra cosa.
+- **Cada camino termina en WhatsApp.** Perfil de Google, publicación, guía o ficha de producto: todo lleva al botón de WhatsApp con el pedido ya escrito.
+- **Medir antes de pagar publicidad.** Primero sabemos de dónde llegan los pedidos. Después ponemos dinero solo en lo que funciona.
 
 ---
 
-## Semana 1 (9 al 13 de diciembre): dejar todo listo
+## 2. Metas (al 31 de mayo de 2027)
 
-| Tarea | Quién | Cómo saber que está hecho |
+| Meta | Hoy (diciembre 2026) | Meta a mayo 2027 | Dónde se mide |
+|---|---|---|---|
+| Pedidos por WhatsApp desde la web | Se mide en diciembre (evento `generate_lead`) | El doble que en diciembre | Analytics → Eventos clave |
+| Reseñas en Google | 17 reseñas, 4,6 estrellas | 60 reseñas, 4,6 estrellas o más | Perfil de Google |
+| Acciones en el perfil de Google (llamadas, "Cómo llegar", clics a la web) | 351 interacciones | 50 % más que el mismo período anterior | Perfil → Rendimiento |
+| Páginas de la web que Google muestra | Por confirmar en Search Console | 450 o más | Search Console → Páginas |
+| Clics desde Google a la web | Se mide en diciembre | El triple que en diciembre | Search Console → Rendimiento |
+| Empresas clientes nuevas | — | 10 empresas, 3 con plan de mantenimiento | Hoja de clientes |
+| Saber de dónde llega cada venta | No se anota | "¿Cómo nos encontró?" en todos los chats | Hoja de WhatsApp |
+
+---
+
+## 3. Auditoría SEO de la web (11 de diciembre de 2026)
+
+### Lo que está bien
+- `robots.txt` deja entrar a Google y apunta al mapa del sitio. El mapa del sitio tiene 522 páginas.
+- Cada producto tiene su propia página con título, precio, foto y datos para Google (producto y ruta de navegación). Abren en 0,35 segundos.
+- El inicio tiene título y descripción buenos, una sola etiqueta H1 y los datos de la tienda (dirección, horario, pagos).
+- La web redirige `http` a `https`, y todas las imágenes del inicio tienen texto alternativo.
+
+### Lo que hay que arreglar
+
+| # | Problema | Impacto | Cómo lo vimos | Arreglo | Prioridad |
+|---|---|---|---|---|---|
+| 1 | **Las fotos tardan en cargar.** 303 productos tienen la foto en ImgBB, que a veces tarda 31 segundos o da error. | Alto: la gente se va antes de ver el producto, y Google mide la velocidad. | Medición directa: ImgBB tardó 31 s y respondió error 503; la web propia, 0,4 s. | **Hecho, falta publicarlo:** cada publicación copia las fotos a la web propia. Se completa en 1 o 2 días. | 1 |
+| 2 | **Las categorías no existen para Google.** Las direcciones como `skynetsmart.com.ec/#/c/laptops` se ven como la misma página de inicio. | Alto: nunca saldremos en "laptops en Cuenca" o "UPS Cuenca". | Google ignora todo lo que va después de `#`. | Crear páginas reales: `/laptops/`, `/impresoras/`, `/ups/`, etc., con texto útil y sus productos. | 1 |
+| 3 | **235 de 521 productos (45 %) dicen "Agotado".** Varios tienen foto nueva (Lenovo V15 i7, monitor HP 324PH, access point EAP620). | Alto: el cliente ve "agotado" y se va. Google Shopping no muestra productos agotados. | Revisión del catálogo publicado. | Revisar el stock en admin. Si se puede pedir al proveedor, mostrar "Bajo pedido" en vez de "Agotado" (lo hace Claude). | 1 |
+| 4 | **Faltan páginas de confianza:** preguntas frecuentes, sobre nosotros, garantía y devoluciones, privacidad. | Medio: Google y los clientes premian a las tiendas que muestran quiénes son. | No existen (error 404). | Crear las 4 páginas. | 2 |
+| 5 | **El inicio tiene poco texto** (unas 390 palabras), y casi todo son nombres de productos. | Medio: Google no tiene de qué agarrarse para búsquedas como "tienda de computadoras Cuenca". | Conteo de palabras del inicio. | Agregar secciones: servicios con detalle, por qué comprarnos, zonas de envío, preguntas cortas. | 2 |
+| 6 | **184 productos tienen el nombre en MAYÚSCULAS.** | Bajo: en Google se ven como gritos y reciben menos clics. | Revisión del catálogo. | La publicación los escribe en formato normal, respetando siglas como HP, USB o RAM. | 3 |
+| 7 | **No hay texto para las IA** (ChatGPT, Gemini, Copilot). | Bajo hoy, en aumento. | No existe `llms.txt`. | Crear `llms.txt` y la página "Sobre nosotros". | 3 |
+
+**Falta revisar con sus datos:** en Search Console, cuántas páginas están indexadas, los informes de velocidad (Métricas web principales) y qué búsquedas ya nos traen visitas. Mándeme capturas de **Páginas** y **Rendimiento** a fin de diciembre.
+
+---
+
+## 4. Plan por etapas
+
+**Quién:** "Tienda" es usted, el jefe o quien atiende. "Claude" es trabajo en sesiones como esta: usted revisa, hace el push y aprueba.
+
+### Etapa 0: terminar lo empezado (11 al 13 de diciembre)
+
+| Paso | Quién | Cómo | Horas |
+|---|---|---|---|
+| Publicar el arreglo de las fotos | Claude hace el commit; tienda hace el push | Push y revisar en Actions que "Publicar sitio" quede en verde | Tienda 0,25 · Claude 0,5 |
+| Subir los 9 productos al perfil de Google | Tienda | Carpeta `Documentos\Skynet - Fotos para Google (productos)`, con fotos y fichas listas | Tienda 1,5 |
+| Servicios en el perfil de Google | Tienda | "Editar servicios": mantenimiento y reparación, repotenciación, cámaras y redes, asesoría IT para empresas | Tienda 0,5 |
+| Jefe como propietario y borrar la copia sin verificar | Tienda y jefe | ⋮ → Configuración → Personas y acceso. Antes de borrar la copia, mandar captura a Claude | Tienda 0,5 |
+| Revisar los 235 productos agotados | Tienda | En admin, marcar cada uno: disponible, bajo pedido o descontinuado | Tienda 3 |
+| Hoja "¿Cómo nos encontró?" | Tienda | Hoja simple con fecha, producto y respuesta. Se pregunta en cada chat | Tienda 0,5 |
+
+### Etapa 1: una web que Google entiende (14 de diciembre al 9 de enero)
+
+No hacemos campaña de Navidad ni de fin de año. Estas semanas se usan para dejar la web lista.
+
+| Paso | Quién | Cómo | Horas |
+|---|---|---|---|
+| Páginas de categoría (`/laptops/`, `/impresoras/`, `/ups/`, `/redes/`, `/componentes/`…) | Claude; tienda revisa textos | Se generan solas en cada publicación: título "Laptops en Cuenca", texto corto útil, productos disponibles primero y preguntas frecuentes de la categoría. Se agregan al mapa del sitio y al menú | Claude 8 · Tienda 1,5 |
+| "Bajo pedido" en lugar de "Agotado" | Claude | Nueva marca en admin y en la web, con botón "Consultar por WhatsApp" | Claude 2 |
+| Nombres en mayúsculas a formato normal | Claude; tienda revisa una muestra | Al publicar, sin tocar Firestore | Claude 2 · Tienda 0,5 |
+| Página de preguntas frecuentes | Claude; el jefe aprueba | Envíos (a todo Ecuador; costo y tiempo según destino), pagos (efectivo, transferencia y tarjeta), retiro en tienda, factura, garantía y devoluciones | Claude 3 · Tienda 1 |
+| Página "Sobre nosotros" | Claude; tienda pone fotos y eslogan | Historia de más de 12 años, misión y visión elegidas por el jefe, fotos del local y del equipo. RUC solo si el jefe lo aprueba | Claude 2 · Tienda 2 |
+| Más texto útil en el inicio y `llms.txt` | Claude | Servicios con detalle, por qué comprarnos, zonas de envío | Claude 2 |
+| 20 fotos reales para el perfil de Google | Tienda | Fachada de día, interior, mostrador, equipo trabajando, vitrina. Con buena luz y sin filtros | Tienda 2 |
+| Enlaces con seguimiento en las biografías de redes | Tienda | Instagram: `?utm_source=instagram&utm_medium=bio` · TikTok: `?utm_source=tiktok&utm_medium=bio` · Facebook: `?utm_source=facebook&utm_medium=bio` | Tienda 0,5 |
+
+### Etapa 2: aparecer donde la gente busca productos (enero)
+
+| Paso | Quién | Cómo | Horas |
+|---|---|---|---|
+| Archivo de productos para Google y Meta (feed) | Claude | Se genera solo en cada publicación, con los productos disponibles | Claude 3 |
+| Google Merchant Center | Tienda, con guía de Claude | Que los productos salgan gratis en la pestaña Shopping de Google. Primero confirmamos que Ecuador ya tiene las fichas gratuitas | Tienda 2 · Claude 1 |
+| Catálogo de Meta y de WhatsApp Business | Tienda, con guía | Que los clientes vean productos y precios dentro de WhatsApp, Instagram y Facebook | Tienda 2 |
+| Calculadora "¿Qué UPS necesito?" | Claude; tienda graba un video | El cliente elige sus equipos y la página le dice cuántos VA necesita y qué UPS de la tienda le sirve | Claude 6 · Tienda 1 |
+| Guía "Qué laptop comprar: estudio, oficina o diseño" | Claude; tienda revisa precios | Con los modelos de la tienda y sus precios | Claude 4 · Tienda 1 |
+| Página "Para empresas" | Claude; el jefe define los servicios | Asesoría IT, redes, cámaras, UPS y planes de mantenimiento, con botón de cotización por WhatsApp | Claude 3 · Tienda 1 |
+| Propuesta de mantenimiento para empresas | Claude; el jefe pone precios | Un documento de 1 página para llevar en las visitas | Claude 2 · Tienda 1 |
+
+### Etapa 3: contenido y ventas a empresas (febrero)
+
+| Paso | Quién | Cómo | Horas |
+|---|---|---|---|
+| Guía "Tinta continua o cartuchos: cuánto cuesta cada hoja" | Claude; tienda revisa | Con impresoras y tintas de la tienda | Claude 3 · Tienda 0,5 |
+| Guía "WiFi que no llega: repetidor, mesh o access point" | Claude; tienda revisa | Con equipos de redes de la tienda | Claude 3 · Tienda 0,5 |
+| Página "Mantenimiento de laptop en Cuenca" | Claude; tienda pone precios | Cuándo hacerlo, qué incluye y cuánto cuesta | Claude 2 · Tienda 0,5 |
+| Visitas a empresas | Tienda | 20 negocios por semana (oficinas, consultorios, colegios, locales cercanos), con una oferta concreta: "Revisión gratis de su red y sus UPS" | En la rutina semanal |
+
+Cada guía se convierte en 3 a 5 videos cortos para redes. Por ejemplo: "¿Qué UPS necesito para mi PC?" en 30 segundos, con el enlace a la calculadora.
+
+### Etapa 4: publicidad de prueba y la Costa (marzo a mayo)
+
+| Paso | Quién | Cómo | Horas |
+|---|---|---|---|
+| Prueba en Meta: $5 al día por 14 días ($70) | Tienda; Claude escribe los anuncios | Anuncios "Enviar mensaje por WhatsApp" con los 5 productos más vendidos, solo en Cuenca | Tienda 2 + 15 min al día · Claude 1 |
+| Prueba en Google: $5 al día por 14 días ($70) | Tienda; Claude arma las palabras | Búsquedas "laptops Cuenca", "impresoras Cuenca" y "UPS Cuenca", llevando a las páginas de categoría | Tienda 2 + 15 min al día · Claude 1 |
+| Decidir dónde seguir | Tienda y jefe, con Claude | Se sigue solo con el canal que traiga pedidos a menor costo | Tienda 1 |
+| Regreso a clases en la Costa (abril) | Claude hace la página; tienda, el contenido | Laptops y accesorios para estudiantes de Guayaquil, Manabí y El Oro, con envío a todo Ecuador | Claude 3 · Tienda 3 |
+| Revisión final y plan del segundo semestre | Tienda, jefe y Claude | Comparar con las metas de la sección 2 | Tienda 1 · Claude 1 |
+
+---
+
+## 5. Rutina semanal (tienda)
+
+| Tarea | Cuándo | Tiempo por semana |
 |---|---|---|
-| Subir el arreglo de la publicación automática (commit y push) | Claude hizo el commit, tú haces el push | En la pestaña Actions, "Publicar sitio" termina en verde y `skynetsmart.com.ec/catalogo.json` abre |
-| Enviar el sitemap en Search Console y en Bing | Tú | Search Console muestra "Correcto" y unas 522 URL descubiertas |
-| Google Analytics: excluir el tráfico de la tienda (`generate_lead` ya está como evento clave) | Tú | El filtro "Internal Traffic" está "Activo" |
-| Revisar el perfil de Google Maps con el jefe (lista de abajo) | Jefe | Todos los puntos de la lista marcados |
-| Empezar a pedir reseñas después de cada venta (mensaje de abajo) | Quien atiende | Primeras 3 reseñas nuevas |
-| Preguntar "¿Cómo nos encontró?" en cada chat de WhatsApp y anotarlo | Quien atiende | Una hoja simple con fecha, producto y respuesta |
+| Pedir reseña a cada cliente después de entregar (mensaje de abajo) | En cada venta | 15 min |
+| Responder reseñas nuevas, también las malas, en menos de 48 horas | Cuando llegan | 15 min |
+| Publicación en el perfil de Google: producto de la semana con foto y enlace | Lunes | 20 min |
+| 3 videos cortos en Instagram, Facebook y TikTok: producto en la mano, precio y "Escríbanos por WhatsApp" | Lunes, miércoles y viernes | 1,5 h |
+| Estados de WhatsApp con los mismos productos | Todos los días | 1 h |
+| Anotar "¿Cómo nos encontró?" | En cada chat | 15 min |
+| Revisar los números (sección 6) | Lunes | 30 min |
+| Visitas o mensajes a 20 empresas (desde enero) | Martes y jueves | 4 h |
 
-### Lista para el perfil de Google Maps (para el jefe)
-- [ ] Perfil verificado y sin duplicados (buscar "Skynet Smart Cuenca" en Maps).
-- [ ] Categoría principal: "Tienda de informática". Secundarias, solo las reales: "Servicio de reparación de computadoras", "Tienda de impresoras" y "Proveedor de equipos de redes".
-- [ ] Horario: lunes a viernes de 9:00 a 18:00 y sábados de 9:00 a 13:00. Marcar los feriados en "Horario especial" cuando la tienda cierre.
-- [ ] Enlace a la web con seguimiento: `https://skynetsmart.com.ec/?utm_source=google&utm_medium=organic&utm_campaign=perfil_maps` (así Analytics separa las visitas que vienen del mapa).
-- [ ] Teléfono de WhatsApp igual al de la web: +593 98 802 4097.
-- [ ] 20 fotos reales o más: fachada (para que la reconozcan al llegar), interior, mostrador, equipo de trabajo y productos en la vitrina.
-- [ ] Productos: los 10 más vendidos, con foto, precio y enlace a su página en la web.
-- [ ] Servicios: los que la tienda realmente ofrece (mantenimiento, reparación, redes…), con precio si se puede.
-- [ ] Una publicación por semana: oferta o producto de la semana, con foto y enlace.
-- [ ] Responder todas las reseñas, también las malas, en menos de 48 horas.
+Total: unas **4 horas por semana en diciembre** y unas **8 horas por semana desde enero**.
 
-### Mensaje para pedir reseñas (enviar después de entregar)
-> ¡Gracias por comprar en Skynet Smart! Si quiere contarnos cómo le fue, puede dejar su opinión aquí: [enlace de reseñas del perfil]. Su comentario sincero nos ayuda mucho.
+### Mensaje para pedir reseñas
+> ¡Gracias por comprar en Skynet Smart! Si quiere contarnos cómo le fue, puede dejar su opinión aquí: [enlace de "Solicita opiniones" del perfil]. Su comentario sincero nos ayuda mucho.
 
 Enviarlo a todos los clientes, no solo a los contentos. No ofrecer descuentos ni regalos a cambio de una reseña: Google borra esas reseñas y puede suspender el perfil.
 
 ---
 
-## Semanas 2 y 3 (14 al 24 de diciembre): páginas que responden y ritmo en redes
+## 6. Qué medimos cada lunes (30 minutos)
 
-No hacemos campaña de Navidad ni de fin de año. Estas semanas se usan para dejar la web lista para que Google la muestre.
+| Número | Dónde se ve |
+|---|---|
+| Pedidos enviados por WhatsApp desde la web | Analytics → Eventos clave → `generate_lead` |
+| Llamadas, "Cómo llegar" y clics a la web desde el perfil | Perfil de Google → Rendimiento |
+| Reseñas nuevas y calificación | Perfil de Google |
+| Clics desde Google y páginas indexadas | Search Console → Rendimiento y Páginas |
+| De dónde llegaron las ventas | Hoja "¿Cómo nos encontró?" |
 
-| Tarea | Quién | Detalle |
-|---|---|---|
-| Página de preguntas frecuentes | Claude | Envíos (a todo Ecuador; costo y tiempo según destino), pagos (efectivo, transferencia y tarjeta), retiro en tienda, factura, garantía y devoluciones |
-| Páginas de categoría (laptops, impresoras, UPS, redes, componentes…) | Claude | Que Google pueda mostrar "laptops en Cuenca" con nuestra página de laptops |
-| Publicar 3 veces por semana en Instagram, Facebook y TikTok | Tú | Un producto por publicación: video corto de 15 a 30 segundos mostrándolo en la mano, con precio y "Escríbenos por WhatsApp" |
-| Estados de WhatsApp con los mismos productos | Quien atiende | Los clientes que ya tienen el número los ven sin costo |
-| Primera publicación semanal en el perfil de Google Maps | Tú, con la cuenta del jefe | Producto de la semana con foto y enlace a su página |
-
-Nota sobre precios: en la web y en las redes solo se dice "aceptamos tarjeta", sin recargos. Los costos de envío no se publican; se cotizan por WhatsApp.
+El último lunes de cada mes, comparar con las metas de la sección 2 y ajustar el plan (1 hora).
 
 ---
 
-## Semanas 4 y 5 (26 de diciembre al 9 de enero): aparecer donde la gente busca productos
+## 7. Resumen de horas y costos
 
-| Tarea | Quién | Para qué |
-|---|---|---|
-| Feed de productos (un archivo con los 521 productos que se actualiza solo) | Claude | Lo usan Google Merchant Center y el catálogo de Meta |
-| Google Merchant Center | Tú, con guía | Que los productos salgan gratis en la pestaña Shopping de Google. Antes hay que confirmar que Ecuador ya tiene habilitadas las fichas gratuitas |
-| Catálogo de Meta y catálogo de WhatsApp Business | Tú, con guía | Que los clientes vean productos y precios dentro de WhatsApp, Instagram y Facebook |
-| `llms.txt` y página "Sobre nosotros" | Claude (RUC solo si el jefe aprueba) | Que ChatGPT, Gemini y Copilot sepan quiénes somos y qué vendemos |
-| Enlaces con seguimiento en todas las biografías | Tú | Instagram: `?utm_source=instagram&utm_medium=bio` · TikTok: `?utm_source=tiktok&utm_medium=bio` · Facebook: `?utm_source=facebook&utm_medium=bio` |
+| Etapa | Fechas | Tienda (tareas únicas) | Claude |
+|---|---|---|---|
+| 0. Terminar lo empezado | 11 al 13 de diciembre | 6,25 h | 0,5 h |
+| 1. Web que Google entiende | 14 de diciembre al 9 de enero | 7,5 h | 19 h |
+| 2. Aparecer donde se busca | Enero | 8 h | 19 h |
+| 3. Contenido y empresas | Febrero | 1,5 h | 8 h |
+| 4. Publicidad de prueba y Costa | Marzo a mayo | 16 h | 6 h |
+| **Total tareas únicas** | | **unas 39 h** | **unas 52 h** |
+| Rutina semanal | Diciembre a mayo | unas 180 h (4 h por semana en diciembre, 8 h por semana desde enero) | — |
 
----
-
-## Enero: contenido que trae compradores todo el año
-
-Contenido que responde lo que la gente busca antes de comprar. Cada pieza termina con los productos de la tienda que sirven para eso.
-
-| Pieza | Qué busca la gente | Prioridad |
-|---|---|---|
-| ¿Qué UPS necesito? Calculadora: elige tus equipos y te dice cuántos VA | "qué UPS comprar", "UPS para PC" | 1 |
-| Guía: laptop para estudiar, para trabajar o para diseño, con precios en Ecuador | "mejor laptop calidad precio Ecuador" | 1 |
-| Tinta continua o cartuchos: cuánto cuesta imprimir cada hoja | "impresora tinta continua Epson precio" | 2 |
-| WiFi que no llega: repetidor, mesh o access point | "mejorar WiFi casa" | 2 |
-| Mantenimiento de laptop: cuándo hacerlo y cuánto cuesta | "mantenimiento laptop Cuenca" | 2 |
-
-En redes, cada guía se convierte en 3 a 5 videos cortos. Ejemplo: "¿Qué UPS necesito para mi PC gamer?" en 30 segundos, con el enlace a la calculadora.
-
-### Ventas a empresas en Cuenca
-Oficinas, consultorios, colegios y negocios compran UPS, impresoras, redes, cámaras y mantenimiento, y repiten.
-- Hacer una lista de 20 negocios cercanos por semana.
-- Visitarlos o escribirles con una oferta concreta: "Revisión gratis de su red y sus UPS" o "Plan de mantenimiento trimestral".
-- Una página "Para empresas" en la web con formulario de cotización por WhatsApp (Claude la hace).
+**Dinero:** $140 para las dos pruebas de publicidad de marzo. Todo lo demás es gratis.
 
 ---
 
-## Febrero y marzo: medir y poner dinero donde funciona
+## 8. Lo que necesito para avanzar
 
-Con 6 a 8 semanas de datos en Analytics, en Search Console y en la hoja de "¿Cómo nos encontró?":
-
-- **Si Maps trae más clientes:** más fotos, más publicaciones y más reseñas.
-- **Si las búsquedas de Google traen visitas pero pocos pedidos:** mejorar esas páginas (precio, fotos, botón de WhatsApp).
-- **Prueba de publicidad pagada pequeña ($5 diarios durante 2 semanas, uno a la vez):**
-  - Meta, anuncios "Enviar mensaje por WhatsApp" con los 5 productos más vendidos, solo en Cuenca.
-  - Google, búsqueda de "laptops Cuenca", "impresoras Cuenca" y "UPS Cuenca".
-  - Se sigue solo con el que traiga pedidos a menor costo.
-- **Regreso a clases en la Costa (abril):** como enviamos a todo Ecuador, preparar en marzo una campaña de laptops y útiles tecnológicos para Guayaquil, Manabí y El Oro.
-
----
-
-## Qué medimos cada lunes (10 minutos)
-
-| Número | Dónde se ve | Meta a marzo |
-|---|---|---|
-| Pedidos enviados por WhatsApp desde la web | Analytics → Eventos clave → `generate_lead` | Que suba mes a mes |
-| Llamadas, "Cómo llegar" y clics a la web desde Maps | Perfil de Google → Rendimiento | Que suba mes a mes |
-| Reseñas nuevas | Perfil de Google | 30 reseñas nuevas en 3 meses |
-| Clics desde Google y páginas indexadas | Search Console → Rendimiento y Páginas | 400 o más páginas indexadas |
-| Respuestas a "¿Cómo nos encontró?" | Hoja de WhatsApp | Saber qué canal trae más ventas |
-
----
-
-## Lo que necesito para avanzar
-
-1. Fotos reales del local y del equipo (para el perfil de Maps y la página "Sobre nosotros").
-2. Precios de los servicios técnicos.
-3. Los 10 productos más vendidos (para el perfil de Maps y las publicaciones).
-4. La decisión del jefe sobre publicar razón social y RUC.
+1. Push de los cambios de las fotos, y revisar que "Publicar sitio" quede en verde.
+2. Revisión de los productos agotados (etapa 0).
+3. Capturas de Search Console (**Páginas** y **Rendimiento**) a fin de diciembre.
+4. Fotos reales del local y del equipo.
+5. Precios de los servicios técnicos y del plan de mantenimiento para empresas.
+6. La misión y la visión que elija el jefe, y el eslogan.
+7. La decisión del jefe sobre publicar razón social y RUC.

@@ -48,6 +48,14 @@ jobs:
       - name: Instalar herramientas
         run: npm ci --no-audit --no-fund
 
+      # Fotos de ImgBB ya copiadas en publicaciones anteriores: solo se descargan las nuevas.
+      - name: Recuperar fotos copiadas
+        uses: actions/cache@v6
+        with:
+          path: .cache-fotos
+          key: fotos-${{ github.run_id }}
+          restore-keys: fotos-
+
       - name: Generar catálogo, fichas y sitemap
         run: node scripts/generar-catalogo.mjs --salida _sitio
 
