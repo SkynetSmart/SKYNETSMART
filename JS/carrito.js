@@ -59,6 +59,7 @@ export function agregar(p, cantidad = 1, origen = null) {
     if (item) {
         item.cantidad = Math.min(item.cantidad + cantidad, 99);
         item.stock = Number(p.stock) || 0;
+        item.bajoPedido = Boolean(p.bajoPedido);
     } else {
         item = {
             id,
@@ -68,6 +69,7 @@ export function agregar(p, cantidad = 1, origen = null) {
             categoria: p.categoria || "",
             marca: p.marca || "",
             stock: Number(p.stock) || 0,
+            bajoPedido: Boolean(p.bajoPedido),
             cantidad,
         };
         items.push(item);
@@ -118,6 +120,7 @@ export function mensajePedido(cliente) {
         const precio = Number(i.precio) > 0 ? `${formatoPrecio(i.precio)} c/u` : "precio a consultar";
         let linea = `${n + 1}) ${i.cantidad} x *${i.titulo}*\n    ${precio} — Cód: ${i.id}`;
         if (excedeStock(i)) linea += `\n    ⚠️ Stock por confirmar (en la web hay ${i.stock})`;
+        if (i.bajoPedido) linea += `\n    📦 Bajo pedido: ¿en cuánto tiempo llega?`;
         return linea;
     });
     const partes = [
@@ -212,6 +215,8 @@ function renderLista() {
                 ${
                     excedeStock(i)
                         ? `<p class="carrito-item-stock"><strong>Stock por confirmar</strong> ${textoExcedente(i)}</p>`
+                        : i.bajoPedido
+                        ? `<p class="carrito-item-stock"><strong>Bajo pedido</strong> Te confirmamos el tiempo de entrega por WhatsApp.</p>`
                         : ""
                 }
             </div>

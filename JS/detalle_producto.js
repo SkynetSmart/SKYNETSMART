@@ -65,7 +65,11 @@ function actualizarSEO(p) {
             url,
             priceCurrency: "USD",
             price: p.precio.toFixed(2),
-            availability: p.agotado ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
+            availability: p.bajoPedido
+                ? "https://schema.org/BackOrder"
+                : p.agotado
+                ? "https://schema.org/OutOfStock"
+                : "https://schema.org/InStock",
             itemCondition: "https://schema.org/NewCondition",
             seller: { "@type": "Organization", name: TIENDA.nombre },
         };
@@ -84,6 +88,7 @@ const CANTIDAD_MAX = 20;
 let cantidadElegida = 1;
 
 function notaStock(p) {
+    if (p.bajoPedido) return "No lo tenemos en la tienda ahora, pero lo pedimos para ti. Escríbenos y te confirmamos el tiempo de entrega.";
     if (p.agotado) return "Pídenos un aviso y te escribimos por WhatsApp apenas vuelva a estar disponible.";
     if (p.stock === 1) return "Es la última en nuestra tienda de Cuenca. Si necesitas más, las conseguimos.";
     if (p.stock > 1 && p.stock <= 3) return `Quedan ${p.stock} en nuestra tienda de Cuenca. Si necesitas más, las conseguimos.`;
@@ -150,7 +155,11 @@ function pintarBotones(p) {
         : cantidadElegida > 1
         ? ` Agregar ${cantidadElegida} al carrito`
         : " Agregar al carrito";
-    btnWhatsApp.lastChild.textContent = p.agotado ? " Preguntar por alternativas" : " Comprar por WhatsApp";
+    btnWhatsApp.lastChild.textContent = p.agotado
+        ? " Preguntar por alternativas"
+        : p.bajoPedido
+        ? " Consultar por WhatsApp"
+        : " Comprar por WhatsApp";
     $("monitor-cantidad").hidden = p.agotado;
 }
 
@@ -224,12 +233,14 @@ function pintarProducto(p) {
     pintarMonitorStock(p);
 
     btnWhatsApp.addEventListener("click", () => {
+        const cantidad = cantidadElegida > 1 ? `\nCantidad: ${cantidadElegida}` : "";
         const mensaje = p.agotado
             ? `Hola Skynet Smart, este producto aparece agotado:\n\n*${p.titulo}*\nCódigo: ${p.id}\n\n¿Tienen alguna alternativa similar?\n\nLo vi aquí: ${location.href}`
-            : `Hola Skynet Smart, estoy interesado en comprar este producto:\n\n*${p.titulo}*\nCódigo: ${p.id}\nPrecio: ${formatoPrecio(p.precio)}${
-                  cantidadElegida > 1 ? `\nCantidad: ${cantidadElegida}` : ""
-              }\n\nLo vi aquí: ${location.href}`;
-        evento("generate_lead", { currency: "USD", value: p.precio, lead_source: p.agotado ? "producto_alternativas" : "producto_whatsapp" });
+            : p.bajoPedido
+            ? `Hola Skynet Smart, me interesa este producto bajo pedido:\n\n*${p.titulo}*\nCódigo: ${p.id}\nPrecio publicado: ${formatoPrecio(p.precio)}${cantidad}\n\n¿En cuánto tiempo lo tendrían?\n\nLo vi aquí: ${location.href}`
+            : `Hola Skynet Smart, estoy interesado en comprar este producto:\n\n*${p.titulo}*\nCódigo: ${p.id}\nPrecio: ${formatoPrecio(p.precio)}${cantidad}\n\nLo vi aquí: ${location.href}`;
+        const origen = p.agotado ? "producto_alternativas" : p.bajoPedido ? "producto_bajo_pedido" : "producto_whatsapp";
+        evento("generate_lead", { currency: "USD", value: p.precio, lead_source: origen });
         window.open(urlWhatsApp(mensaje), "_blank", "noopener");
     });
 
@@ -283,7 +294,7 @@ function iniciarLightbox() {
     });
 }
 
-// Precio, stock y "agotado" pueden haber cambiado desde la última generación del catálogo:
+// Precio, stock, "agotado" y "bajo pedido" pueden haber cambiado desde la última generación del catálogo:
 // una lectura del documento y, si difieren, se corrigen en pantalla (y en el carrito/WhatsApp,
 // que leen el mismo objeto). Si la base no responde, se queda lo que trae la página.
 async function refrescarEnVivo(p) {
@@ -292,10 +303,11 @@ async function refrescarEnVivo(p) {
         const datos = await leerEnVivo(p.docId);
         if (!datos) return;
         const fresco = normalizarProducto(p.docId, datos);
-        if (fresco.precio === p.precio && fresco.stock === p.stock && fresco.agotado === p.agotado) return;
+        if (fresco.precio === p.precio && fresco.stock === p.stock && fresco.agotado === p.agotado && fresco.bajoPedido === p.bajoPedido) return;
         p.precio = fresco.precio;
         p.stock = fresco.stock;
         p.agotado = fresco.agotado;
+        p.bajoPedido = fresco.bajoPedido;
         $("prod-precio").textContent = formatoPrecio(p.precio);
         pintarEstadoStock(p);
         pintarBotones(p);

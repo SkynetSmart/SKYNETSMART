@@ -236,7 +236,9 @@ function ordenar(lista, categoria) {
     if (estado.orden === "precio-asc") copia.sort((a, b) => compararPrecio(a, b, 1));
     else if (estado.orden === "precio-desc") copia.sort((a, b) => compararPrecio(a, b, -1));
     else if (categoria) copia.sort(comparadorRecomendado(categoria));
-    return copia.sort((a, b) => a.agotado - b.agotado);
+    // Primero lo que hay en tienda, luego "Bajo pedido" y al final los agotados
+    const rango = (p) => (p.agotado ? 2 : p.bajoPedido ? 1 : 0);
+    return copia.sort((a, b) => rango(a) - rango(b));
 }
 
 function asegurarBarra(seccion, galeria) {

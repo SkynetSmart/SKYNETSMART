@@ -648,6 +648,16 @@ main:focus,
     background: transparent;
 }
 
+/* Bajo pedido: no está en tienda, pero se consigue */
+.estado-pedido {
+    color: #1d5a9e;
+}
+
+.estado-pedido::before {
+    color: #2f80ed;
+    background: transparent;
+}
+
 .tp-acciones {
     display: grid;
     grid-template-columns: 1fr auto;

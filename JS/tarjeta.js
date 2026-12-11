@@ -7,6 +7,10 @@ const registro = new Map();
 export const ICONO_CAMPANA = `<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 16a2 2 0 0 0 2-2H6a2 2 0 0 0 2 2M8 1.918l-.797.161A4 4 0 0 0 4 6c0 .628-.134 2.197-.459 3.742-.16.767-.376 1.566-.663 2.258h10.244c-.287-.692-.502-1.49-.663-2.258C12.134 8.197 12 6.628 12 6a4 4 0 0 0-3.203-3.92zM14.22 12c.223.447.481.801.78 1H1c.299-.199.557-.553.78-1C2.68 10.2 3 6.88 3 6c0-2.42 1.72-4.44 4.005-4.901a1 1 0 1 1 1.99 0A5 5 0 0 1 13 6c0 .88.32 4.2 1.22 6"/></svg>`;
 
 export function normalizarProducto(docId, data) {
+    // "Bajo pedido" (estado_web, se marca en admin): sin stock, pero la tienda lo consigue.
+    // Solo cuenta mientras está agotado; si vuelve a haber stock, se muestra normal.
+    const sinStock = Boolean(data.agotado);
+    const bajoPedido = sinStock && data.estado_web === "bajo_pedido";
     return {
         id: String(data.codigo_caos || data.codigoInterno || docId),
         docId,
@@ -22,8 +26,9 @@ export function normalizarProducto(docId, data) {
         categoria: data.categoria || "",
         subcategoria: data.subcategoria || "",
         marca: data.marca || "",
-        agotado: Boolean(data.agotado),
-        stock: Number(data.stock_real) || 0,
+        agotado: sinStock && !bajoPedido,
+        bajoPedido,
+        stock:Number(data.stock_real) || 0,
         destacado: data.destacado === true,
         // Ficha estática generada (/p/...). Sin catálogo, se usa la ficha dinámica.
         url: data._url || "",
@@ -36,6 +41,7 @@ export function urlProducto(p) {
 
 // Disponibilidad como "pad" (punto con anillo) + texto. Se usa en tarjeta y ficha.
 export function estadoStock(p) {
+    if (p.bajoPedido) return { clase: "estado estado-pedido", texto: "Bajo pedido" };
     if (p.agotado) return { clase: "estado estado-agotado", texto: "Agotado" };
     if (p.stock === 1) return { clase: "estado estado-pocas", texto: "Última unidad" };
     if (p.stock > 1 && p.stock <= 3) return { clase: "estado estado-pocas", texto: `Últimas ${p.stock}` };

@@ -23,6 +23,7 @@ import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { tituloNormal } from "./titulos.mjs";
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const { TIENDA, NOMBRES_CATEGORIA, escapeHtml, formatoPrecio } = await import(pathToFileURL(join(RAIZ, "JS/config.js")).href);
@@ -35,7 +36,15 @@ const SITIO = TIENDA.url.replace(/\/$/, "");
 const EXCLUIR = [/^\.git/, /^\.github\//, /^scripts\//, /^docs\//, /^graphify-out\//, /^_sitio\//, /^node_modules\//, /^package(-lock)?\.json$/, /\.md$/];
 
 // Campos que usan las páginas (el resto del documento no se publica)
-const CAMPOS = ["codigo_caos", "codigoInterno", "titulo", "descripcion", "precio", "imagen", "imagen2", "categoria", "subcategoria", "marca", "agotado", "stock_real", "destacado"];
+const CAMPOS = ["codigo_caos", "codigoInterno", "titulo", "descripcion", "precio", "imagen", "imagen2", "categoria", "subcategoria", "marca", "agotado", "estado_web", "stock_real", "destacado"];
+
+// Estado en la web (estado_web, se marca en admin). Misma regla que JS/tarjeta.js y JS/datos.js:
+// solo cuenta mientras el producto está agotado; si vuelve a haber stock, se muestra normal.
+const esBajoPedido = (d) => Boolean(d.agotado) && d.estado_web === "bajo_pedido";
+const esAgotado = (d) => Boolean(d.agotado) && !esBajoPedido(d);
+const ocultoEnWeb = (d) => Boolean(d.agotado) && d.estado_web === "descontinuado";
+// Orden en listas: en tienda, bajo pedido, agotado
+const rangoStock = (d) => (esAgotado(d) ? 2 : esBajoPedido(d) ? 1 : 0);
 
 // ---------- argumentos ----------
 
@@ -151,6 +160,7 @@ function textoPlano(t, max) {
 }
 
 function disponibilidad(d) {
+    if (esBajoPedido(d)) return "Bajo pedido";
     if (d.agotado) return "Agotado por ahora";
     const s = Number(d.stock_real) || 0;
     if (s === 1) return "Última unidad";
@@ -192,7 +202,11 @@ function paginaProducto(plantilla, e) {
                       url,
                       priceCurrency: "USD",
                       price: precio.toFixed(2),
-                      availability: d.agotado ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
+                      availability: esBajoPedido(d)
+                          ? "https://schema.org/BackOrder"
+                          : d.agotado
+                          ? "https://schema.org/OutOfStock"
+                          : "https://schema.org/InStock",
                       itemCondition: "https://schema.org/NewCondition",
                       seller: { "@type": "Organization", name: TIENDA.nombre },
                   }
@@ -271,7 +285,9 @@ function tarjetaEstatica(e) {
     const foto = d._min || d._img || d.imagen;
     const titulo = escapeHtml(d.titulo || "Producto");
     const stock = Number(d.stock_real) || 0;
-    const estado = d.agotado
+    const estado = esBajoPedido(d)
+        ? ["estado estado-pedido", "Bajo pedido"]
+        : d.agotado
         ? ["estado estado-agotado", "Agotado"]
         : stock === 1
         ? ["estado estado-pocas", "Última unidad"]
@@ -279,7 +295,7 @@ function tarjetaEstatica(e) {
         ? ["estado estado-pocas", `Últimas ${stock}`]
         : ["estado estado-ok", "Disponible"];
     const precio = Number(d.precio) || 0;
-    return `<article class="tp${d.agotado ? " tp-agotado" : ""}"><a href="${escapeHtml(d._url)}" class="tp-enlace"><div class="tp-media">${
+    return `<article class="tp${esAgotado(d) ? " tp-agotado" : ""}"><a href="${escapeHtml(d._url)}" class="tp-enlace"><div class="tp-media">${
         foto ? `<img src="${escapeHtml(foto)}" alt="${titulo}" width="220" height="180" loading="lazy" decoding="async">` : ""
     }</div><p class="${estado[0]}">${estado[1]}</p><h3 class="tp-titulo">${titulo}</h3></a><div class="tp-precio"><strong>${escapeHtml(formatoPrecio(precio))}</strong>${
         precio > 0 ? "<small>IVA incl.</small>" : ""
@@ -292,8 +308,8 @@ function paginaCategoria(plantilla, slug, entradas) {
     const url = `${SITIO}/c/${slug}/`;
     const productos = entradas
         .filter((e) => e.data.categoria === slug)
-        .sort((a, b) => Boolean(a.data.agotado) - Boolean(b.data.agotado) || (Number(b.data.precio) || 0) - (Number(a.data.precio) || 0));
-    const portada = productos.find((e) => !e.data.agotado && (e.data._img || e.data.imagen));
+        .sort((a, b) => rangoStock(a.data) - rangoStock(b.data) || (Number(b.data.precio) || 0) - (Number(a.data.precio) || 0));
+    const portada = productos.find((e) => rangoStock(e.data) === 0 && (e.data._img || e.data.imagen));
     const preguntas = [...seo.preguntas, ...PREGUNTAS_COMUNES];
 
     const migas = {
@@ -593,11 +609,16 @@ if (!ENTRADA) {
 }
 const firmaDe = (data) => JSON.stringify(data);
 const usadas = new Set();
-const entradas = docs.map((e) => {
+// Los descontinuados sin stock no se publican: ni ficha, ni catálogo, ni sitemap.
+const ocultos = docs.filter((e) => ocultoEnWeb(e.data)).length;
+const entradas = docs.filter((e) => !ocultoEnWeb(e.data)).map((e) => {
     const data = Object.fromEntries(CAMPOS.filter((c) => e.data[c] !== undefined && e.data[c] !== null).map((c) => [c, e.data[c]]));
+    // Nombres todo en MAYÚSCULAS → formato normal (scripts/titulos.mjs). La dirección /p/ sale
+    // del nombre original, para que no cambie.
+    if (data.titulo) data.titulo = tituloNormal(data.titulo);
     const previo = anteriores.get(e.docId);
     const actualizado = e.actualizado || (previo && previo.firma === firmaDe(data) ? previo.actualizado : generado);
-    const base = `${slug(idDe({ docId: e.docId, data })) || slug(e.docId)}-${slug(data.titulo).slice(0, 70).replace(/-+$/, "") || "producto"}`;
+    const base = `${slug(idDe({ docId: e.docId, data })) || slug(e.docId)}-${slug(e.data.titulo).slice(0, 70).replace(/-+$/, "") || "producto"}`;
     let nombre = base;
     for (let i = 2; usadas.has(nombre); i++) nombre = `${base}-${i}`;
     usadas.add(nombre);
@@ -623,7 +644,7 @@ for (const slug of categorias) {
 
 writeFileSync(join(SALIDA, "sitemap.xml"), sitemap(entradas, generado, categorias));
 
-console.log(`Catálogo: ${entradas.length} productos (fuente: ${fuente})`);
+console.log(`Catálogo: ${entradas.length} productos (fuente: ${fuente})${ocultos ? `; ${ocultos} descontinuados sin publicar` : ""}`);
 console.log(
     `Fotos: ImgBB ${fotos.imgbbListas} de ${fotos.imgbb} servidas desde el dominio (${fotos.descargadas} descargadas ahora); ` +
         `IMAGENES ${fotos.locales} (${fotos.localesNuevas} procesadas ahora)${fotos.errores ? `; ${fotos.errores} con error` : ""}`

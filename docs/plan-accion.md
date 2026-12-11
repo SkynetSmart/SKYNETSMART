@@ -9,6 +9,8 @@ El porqué de cada idea está en [plan-crecimiento.md](plan-crecimiento.md). Est
 - **11 de diciembre:** fotos de ImgBB copiadas al propio dominio (en curso: ImgBB es lento y se completan por partes).
 - **11 de diciembre:** páginas de categoría listas (`/c/computadoras/`, `/c/impresoras/`, `/c/proteccion/`…, 12 en total), con título, texto, productos y preguntas frecuentes. Falta que la tienda revise los textos en `JS/categorias.js`.
 - **11 de diciembre:** Search Console tiene datos desde el 8 de diciembre: 5 clics, 29 impresiones, posición media 8. Es el punto de partida de las metas.
+- **11 de diciembre:** "Bajo pedido" listo. En admin, la sección **Productos sin stock** permite marcar cada agotado como Agotado, Bajo pedido o Descontinuado. Falta que la tienda los revise (etapa 0).
+- **11 de diciembre:** los 190 nombres en MAYÚSCULAS se publican en formato normal ("Memoria RAM para Laptop Kingston 8GB"). Firestore no cambia y las direcciones de las fichas tampoco. Falta que la tienda revise la lista `Documentos\Skynet - Nombres de productos (revisar).txt`.
 
 ---
 
@@ -73,7 +75,7 @@ Tres ideas guían todo el plan:
 | Subir los 9 productos al perfil de Google | Tienda | Carpeta `Documentos\Skynet - Fotos para Google (productos)`, con fotos y fichas listas | Tienda 1,5 |
 | Servicios en el perfil de Google | Tienda | "Editar servicios": mantenimiento y reparación, repotenciación, cámaras y redes, asesoría IT para empresas | Tienda 0,5 |
 | Jefe como propietario y borrar la copia sin verificar | Tienda y jefe | ⋮ → Configuración → Personas y acceso. Antes de borrar la copia, mandar captura a Claude | Tienda 0,5 |
-| Revisar los 235 productos agotados | Tienda | En admin, marcar cada uno: disponible, bajo pedido o descontinuado | Tienda 3 |
+| Revisar los 235 productos agotados | Tienda | En admin, sección **Productos sin stock**: marcar cada uno como agotado, bajo pedido o descontinuado. Si en realidad hay stock, corregirlo en CAOS y sincronizar | Tienda 3 |
 | Hoja "¿Cómo nos encontró?" | Tienda | Hoja simple con fecha, producto y respuesta. Se pregunta en cada chat | Tienda 0,5 |
 
 ### Etapa 1: una web que Google entiende (14 de diciembre al 9 de enero)

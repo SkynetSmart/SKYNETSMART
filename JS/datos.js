@@ -36,8 +36,12 @@ export async function cargarProductos() {
     if (lista) return lista;
     const { getDocs, collection, db } = await firestore();
     const snap = await getDocs(collection(db, "productos"));
-    return snap.docs.map((d) => ({ docId: d.id, data: d.data() }));
+    return snap.docs.map((d) => ({ docId: d.id, data: d.data() })).filter((e) => !ocultoEnWeb(e.data));
 }
+
+// "Descontinuado" (estado_web, se marca en admin): no se muestra mientras no haya stock.
+// Misma regla en scripts/generar-catalogo.mjs, que lo deja fuera del catálogo publicado.
+export const ocultoEnWeb = (data) => Boolean(data.agotado) && data.estado_web === "descontinuado";
 
 // Mismo criterio de identificador que normalizarProducto()
 export const idDe = (e) => String(e.data.codigo_caos || e.data.codigoInterno || e.docId);

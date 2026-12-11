@@ -60,7 +60,7 @@ function barajar(lista, rnd) {
 // Primero los marcados con `destacado: true` en Firestore; luego se completa
 // con un producto disponible por categoría, rotando cada día.
 export function elegirDestacados(productos, cantidad = 6) {
-    const vendibles = productos.filter((p) => !p.agotado && p.imagen && p.precio > 0);
+    const vendibles = productos.filter((p) => !p.agotado && !p.bajoPedido && p.imagen && p.precio > 0);
     const elegidos = vendibles.filter((p) => p.destacado).slice(0, cantidad);
     const usados = new Set(elegidos.map((p) => p.id));
     const rnd = aleatorioDelDia();
@@ -133,7 +133,7 @@ function pintarCategorias(productos) {
             if (!lista.length) return "";
             // Foto representativa: el producto disponible más caro con imagen (suele ser el más vistoso).
             const portada =
-                lista.filter((p) => p.imagen && !p.agotado).sort((a, b) => b.precio - a.precio)[0] || lista.find((p) => p.imagen);
+                lista.filter((p) => p.imagen && !p.agotado && !p.bajoPedido).sort((a, b) => b.precio - a.precio)[0] || lista.find((p) => p.imagen);
             const detalle = `${lista.length} producto${lista.length === 1 ? "" : "s"}`;
             return tileCategoria(slug, nombre, portada?.miniatura, detalle);
         })

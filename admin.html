@@ -105,6 +105,42 @@
     </p>
 </div>
 
+<!-- Qué muestra la web de cada producto sin stock. Guarda el campo estado_web:
+     "bajo_pedido" o "descontinuado" (sin campo = agotado normal). Solo cuenta mientras
+     el producto está agotado: si CAOS vuelve a traer stock, la web lo muestra disponible. -->
+<section id="estado-agotados" style="margin: 40px auto 0; max-width: 960px; padding: 20px; border: 2px solid #2f80ed; border-radius: 10px; background: #fff; color: #222;">
+    <h2 style="margin-top: 0;">📦 Productos sin stock: ¿qué mostrar en la web?</h2>
+    <ul style="line-height: 1.6; padding-left: 20px;">
+        <li><b>Agotado:</b> se ve gris, con el botón "Avísame cuando llegue".</li>
+        <li><b>Bajo pedido:</b> se ve normal, con "Bajo pedido" en azul. El cliente puede agregarlo al carrito o consultar por WhatsApp.</li>
+        <li><b>Descontinuado:</b> desaparece de la web mientras no haya stock.</li>
+        <li><b>Disponible:</b> solo para productos que no se actualizan con CAOS. Si el producto sí está en CAOS, corrija ahí el stock y vuelva a sincronizar.</li>
+    </ul>
+    <button id="btn-cargar-agotados" style="background: #2f80ed;">Cargar productos sin stock</button>
+    <div id="panel-agotados" hidden>
+        <div style="display: flex; gap: 10px;">
+            <input type="search" id="filtro-agotados" placeholder="Buscar por nombre, código o categoría…" style="flex: 2;">
+            <select id="filtro-estado" style="flex: 1;">
+                <option value="">Todos</option>
+                <option value="agotado">Solo "Agotado"</option>
+                <option value="bajo_pedido">Solo "Bajo pedido"</option>
+                <option value="descontinuado">Solo "Descontinuado"</option>
+            </select>
+        </div>
+        <p id="resumen-agotados" style="font-weight: bold; margin: 0 0 10px;"></p>
+        <div style="max-height: 600px; overflow-y: auto; border: 1px solid #ddd;">
+            <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+                <thead style="position: sticky; top: 0; background: #f0f4fa;">
+                    <tr><th style="padding: 8px; width: 56px;"></th><th style="padding: 8px; text-align: left;">Producto</th><th style="padding: 8px; width: 190px; text-align: left;">En la web</th></tr>
+                </thead>
+                <tbody id="tabla-agotados"></tbody>
+            </table>
+        </div>
+        <p style="font-size: 13px; color: #555; margin-top: 10px;">Cada cambio se guarda al momento. La web lo muestra en la próxima publicación automática (cada 2 horas, de 8:17 a 18:17) o con
+            <a href="https://github.com/SkynetSmart/SKYNETSMART/actions/workflows/publicar.yml" target="_blank" rel="noopener">Publicar ahora en la web</a> → <b>Run workflow</b>.</p>
+    </div>
+</section>
+
 <section id="herramienta-caos" style="margin-top: 40px; padding: 20px; border: 2px solid #00cc66; border-radius: 10px; background-color: #111; color: white;">
     <h2>🔄 Vinculador Inteligente CAOS</h2>
     <p>Sube el archivo Excel exportado de CAOS para vincular los códigos con los productos de la web.</p>
@@ -174,7 +210,7 @@
 
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
-    import { getFirestore, writeBatch, doc, setDoc, collection, query, where, getDocs, updateDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+    import { getFirestore, writeBatch, doc, setDoc, collection, query, where, getDocs, updateDoc, deleteField } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
     // IMPORTACIÓN NUEVA PARA EL LOGIN
     import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
 
@@ -503,6 +539,123 @@ document.getElementById('categoriaPrincipal').addEventListener('change', functio
             btn.innerText = "Actualizar Inventario";
         }
     });
+
+    // --- 3. PRODUCTOS SIN STOCK: AGOTADO / BAJO PEDIDO / DESCONTINUADO ---
+    // Lee todos los productos una vez (unas 520 lecturas) y guarda cada cambio al momento.
+    const ETIQUETAS_ESTADO = { agotado: "Agotado", bajo_pedido: "Bajo pedido", descontinuado: "Descontinuado" };
+    let sinStock = [];
+
+    const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+    const sinTildes = (t) => String(t ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+    const estadoDe = (p) => (p.disponible ? "disponible" : ETIQUETAS_ESTADO[p.estado_web] ? p.estado_web : "agotado");
+
+    function pintarAgotados() {
+        const texto = sinTildes(document.getElementById("filtro-agotados").value.trim());
+        const filtro = document.getElementById("filtro-estado").value;
+        const visibles = sinStock.filter((p) => (!filtro || estadoDe(p) === filtro) && (!texto || p.busqueda.includes(texto)));
+        pintarAgotadosResumen(visibles.length);
+
+        document.getElementById("tabla-agotados").innerHTML = visibles
+            .map((p) => {
+                const estado = estadoDe(p);
+                const opciones = ["agotado", "bajo_pedido", "descontinuado", "disponible"]
+                    .map((v) => `<option value="${v}"${v === estado ? " selected" : ""}>${v === "disponible" ? "Disponible (hay stock)" : ETIQUETAS_ESTADO[v]}</option>`)
+                    .join("");
+                return `<tr data-id="${esc(p.id)}" style="border-top: 1px solid #eee;">
+                    <td style="padding: 6px;">${p.imagen ? `<img src="${esc(p.imagen)}" alt="" width="44" height="44" loading="lazy" style="object-fit: contain;">` : ""}</td>
+                    <td style="padding: 6px;"><b>${esc(p.titulo)}</b><br><small style="color: #666;">Código ${esc(p.codigo)} · ${esc(p.categoria)} · stock CAOS: ${esc(p.stock)}</small></td>
+                    <td style="padding: 6px;"><select data-estado style="margin: 0;">${opciones}</select><small data-guardado style="color: #28a745;"></small></td>
+                </tr>`;
+            })
+            .join("");
+    }
+
+    document.getElementById("btn-cargar-agotados").addEventListener("click", async () => {
+        const btn = document.getElementById("btn-cargar-agotados");
+        btn.disabled = true;
+        btn.innerText = "⏳ Cargando...";
+        try {
+            const snapshot = await getDocs(collection(db, "productos"));
+            sinStock = snapshot.docs
+                .filter((d) => d.data().agotado === true)
+                .map((d) => {
+                    const x = d.data();
+                    const codigo = x.codigo_caos || x.codigoInterno || d.id;
+                    return {
+                        id: d.id,
+                        titulo: x.titulo || d.id,
+                        codigo,
+                        categoria: x.categoria || "",
+                        stock: x.stock_real ?? "—",
+                        imagen: x.imagen || "",
+                        estado_web: x.estado_web || "",
+                        busqueda: sinTildes(`${x.titulo} ${codigo} ${x.categoria} ${x.marca || ""}`),
+                    };
+                })
+                .sort((a, b) => a.categoria.localeCompare(b.categoria) || a.titulo.localeCompare(b.titulo));
+            document.getElementById("panel-agotados").hidden = false;
+            pintarAgotados();
+            btn.innerText = "Volver a cargar";
+        } catch (error) {
+            console.error("Error cargando agotados:", error);
+            alert("❌ No se pudieron cargar los productos: " + error.message);
+            btn.innerText = "Cargar productos sin stock";
+        } finally {
+            btn.disabled = false;
+        }
+    });
+
+    document.getElementById("filtro-agotados").addEventListener("input", pintarAgotados);
+    document.getElementById("filtro-estado").addEventListener("change", pintarAgotados);
+
+    document.getElementById("tabla-agotados").addEventListener("change", async (e) => {
+        const select = e.target.closest("[data-estado]");
+        if (!select) return;
+        const fila = select.closest("tr");
+        const p = sinStock.find((x) => x.id === fila.dataset.id);
+        const aviso = fila.querySelector("[data-guardado]");
+        const nuevo = select.value;
+        const anterior = estadoDe(p);
+
+        if (nuevo === "disponible" && !confirm(`¿Seguro que "${p.titulo}" tiene stock?\n\nSi este producto está en CAOS con stock 0, la próxima sincronización lo volverá a poner agotado. En ese caso corrija el stock en CAOS.`)) {
+            select.value = anterior;
+            return;
+        }
+
+        select.disabled = true;
+        aviso.textContent = " ⏳";
+        try {
+            const cambios =
+                nuevo === "disponible"
+                    ? { agotado: false, estado_web: deleteField() }
+                    : { agotado: true, estado_web: nuevo === "agotado" ? deleteField() : nuevo };
+            await updateDoc(doc(db, "productos", p.id), cambios);
+            p.disponible = nuevo === "disponible";
+            p.estado_web = nuevo === "agotado" || nuevo === "disponible" ? "" : nuevo;
+            aviso.style.color = "#28a745";
+            aviso.textContent = " ✓ Guardado";
+            pintarAgotadosResumen();
+            document.getElementById("publicarAhora").hidden = false;
+        } catch (error) {
+            console.error("Error guardando estado:", error);
+            select.value = anterior;
+            aviso.style.color = "#dc3545";
+            aviso.textContent = " ❌ No se guardó";
+        } finally {
+            select.disabled = false;
+        }
+    });
+
+    // Resumen de conteos. Al guardar se llama solo a esta (sin volver a dibujar la tabla,
+    // para no perder el "✓ Guardado" de la fila).
+    function pintarAgotadosResumen(mostrando = null) {
+        const cuenta = { agotado: 0, bajo_pedido: 0, descontinuado: 0, disponible: 0 };
+        sinStock.forEach((p) => cuenta[estadoDe(p)]++);
+        document.getElementById("resumen-agotados").textContent =
+            `${sinStock.length} sin stock: ${cuenta.agotado} agotado, ${cuenta.bajo_pedido} bajo pedido, ${cuenta.descontinuado} descontinuado` +
+            (cuenta.disponible ? `, ${cuenta.disponible} pasados a disponible` : "") +
+            (mostrando !== null && mostrando !== sinStock.length ? ` · mostrando ${mostrando}` : "");
+    }
 
 
 
