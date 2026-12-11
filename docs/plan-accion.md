@@ -12,6 +12,7 @@ El porqué de cada idea está en [plan-crecimiento.md](plan-crecimiento.md). Est
 - **11 de diciembre:** "Bajo pedido" listo. En admin, la sección **Productos sin stock** permite marcar cada agotado como Agotado, Bajo pedido o Descontinuado. Falta que la tienda los revise (etapa 0).
 - **11 de diciembre:** los 190 nombres en MAYÚSCULAS se publican en formato normal ("Memoria RAM para Laptop Kingston 8GB"). Firestore no cambia y las direcciones de las fichas tampoco. Falta que la tienda revise la lista `Documentos\Skynet - Nombres de productos (revisar).txt`.
 - **11 de diciembre:** el inicio tiene un bloque nuevo de unas 290 palabras: qué vendemos (con enlaces a las categorías), servicio técnico, cómo comprar y pagos, envíos y horario. Además, `skynetsmart.com.ec/llms.txt` resume la tienda para ChatGPT, Claude y otros asistentes; se genera solo en cada publicación.
+- **11 de diciembre:** en admin, "Subir nuevo producto" pide el stock en unidades y no deja guardar sin él. Con 0 unidades hay que elegir Agotado o Bajo pedido, así ningún producto nuevo nace agotado por error.
 
 ---
 
@@ -183,7 +184,7 @@ El último lunes de cada mes, comparar con las metas de la sección 2 y ajustar 
 
 ## 8. Lo que necesito para avanzar
 
-1. Push de los cambios de las fotos, y revisar que "Publicar sitio" quede en verde.
+1. Revisión de los textos de categoría (`JS/categorias.js`) y de la lista de nombres de productos.
 2. Revisión de los productos agotados (etapa 0).
 3. Capturas de Search Console (**Páginas** y **Rendimiento**) a fin de diciembre.
 4. Fotos reales del local y del equipo.

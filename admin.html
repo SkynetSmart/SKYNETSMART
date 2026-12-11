@@ -37,15 +37,20 @@
 <div class="caja">
     <h2 style="text-align: center;">🚀 Subir Nuevo Producto</h2>
     
-    <label style="color: rgb(19, 18, 18); display: block; margin: 10px 0; font-weight: bold;">
-        <input type="checkbox" id="checkAgotado" style="width: auto;"> ¿Producto Agotado?
-    </label>
-
     <input type="text" id="codigo_caos" placeholder="Código CAOS (Ej. 4357) - ¡Vital para sincronizar!">
     <input type="text" id="idLimpio" placeholder="ID Web (Ej. teclado-genius-kb700) - Sin espacios">
     
     <input type="text" id="titulo" placeholder="Nombre del equipo (Ej. Lenovo IdeaPad)">
     <input type="text" id="precio" placeholder="Precio (Ej. 550.00)">
+    <!-- Stock obligatorio: el producto nace con su disponibilidad real (no "agotado" por defecto).
+         Si el código está en CAOS, la próxima sincronización del Excel lo actualiza. -->
+    <label class="etiqueta-foto" for="stockNuevo">📦 Stock disponible (obligatorio):</label>
+    <input type="number" id="stockNuevo" min="0" step="1" inputmode="numeric" placeholder="Unidades en la tienda (0 si no hay)">
+    <select id="estadoSinStock" hidden>
+        <option value="" disabled selected>Sin stock: ¿qué mostrar en la web?</option>
+        <option value="agotado">Agotado (botón "Avísame cuando llegue")</option>
+        <option value="bajo_pedido">Bajo pedido (el cliente lo puede pedir)</option>
+    </select>
     <textarea id="descripcion" placeholder="Descripción detallada separada por guiones (-)"></textarea>
     
     <select id="categoriaPrincipal">
@@ -364,10 +369,19 @@ document.getElementById('categoriaPrincipal').addEventListener('change', functio
         return data.success ? data.data.url : null;
     }
 
+    // Con 0 unidades hay que elegir qué muestra la web (agotado o bajo pedido).
+    const inputStockNuevo = document.getElementById('stockNuevo');
+    const selectSinStock = document.getElementById('estadoSinStock');
+    inputStockNuevo.addEventListener('input', () => {
+        selectSinStock.hidden = !(inputStockNuevo.value !== '' && Number(inputStockNuevo.value) === 0);
+    });
+
     // --- 1. GUARDAR PRODUCTO NUEVO ---
     document.getElementById('btnGuardar').addEventListener('click', async () => {
         const btn = document.getElementById('btnGuardar');
-        const esAgotado = document.getElementById('checkAgotado').checked;
+        const textoStock = inputStockNuevo.value.trim();
+        const stockNuevo = Number(textoStock);
+        const estadoSinStock = selectSinStock.value;
         const inputCodigo = document.getElementById('codigo_caos').value.trim();
         const inputIdLimpio = document.getElementById('idLimpio').value.trim();
         const inputTitulo = document.getElementById('titulo').value.trim();
@@ -382,6 +396,16 @@ document.getElementById('categoriaPrincipal').addEventListener('change', functio
         // Validaciones
         if (!inputCodigo || !inputIdLimpio || !inputTitulo || !inputPrecio || !archivo1 || !inputCatPrincipal) {
             alert("⚠️ Por favor completa todos los campos de texto, elige una categoría y sube al menos la Foto Principal.");
+            return;
+        }
+        if (textoStock === '' || !Number.isInteger(stockNuevo) || stockNuevo < 0) {
+            alert("⚠️ Escribe el stock disponible: cuántas unidades hay en la tienda (0 si no hay).");
+            inputStockNuevo.focus();
+            return;
+        }
+        if (stockNuevo === 0 && !estadoSinStock) {
+            alert("⚠️ El stock es 0: elige si en la web se muestra como \"Agotado\" o \"Bajo pedido\".");
+            selectSinStock.focus();
             return;
         }
 
@@ -399,7 +423,7 @@ document.getElementById('categoriaPrincipal').addEventListener('change', functio
             btn.innerText = "⏳ Guardando en Base de Datos...";
 
             // Guardamos en Firebase con setDoc para usar el ID Web (idLimpio)
-            await setDoc(doc(db, "productos", inputIdLimpio), { 
+            const producto = {
                 codigo_caos: inputCodigo,
                 titulo: inputTitulo,
                 precio: parseFloat(inputPrecio.replace('$', '')),
@@ -408,15 +432,18 @@ document.getElementById('categoriaPrincipal').addEventListener('change', functio
                 subcategoria: inputSubCategoria,
                 imagen: link1,
                 imagen2: link2 || link1,
-                agotado: esAgotado,
-                stock_real: 0 // Nace en 0 por seguridad hasta la próxima sincronización con Excel
-            });
+                agotado: stockNuevo === 0,
+                stock_real: stockNuevo // Lo escrito aquí; la sincronización con CAOS lo actualiza después
+            };
+            if (stockNuevo === 0 && estadoSinStock === 'bajo_pedido') producto.estado_web = 'bajo_pedido';
+            await setDoc(doc(db, "productos", inputIdLimpio), producto);
 
             alert("✅ ¡Producto guardado con éxito!");
-            
+
             // Limpiar formulario completo
-            document.querySelectorAll('input[type="text"], textarea, input[type="file"]').forEach(el => el.value = '');
-            document.getElementById('checkAgotado').checked = false;
+            document.querySelectorAll('.caja input[type="text"], .caja input[type="number"], .caja textarea, .caja input[type="file"]').forEach(el => el.value = '');
+            selectSinStock.value = '';
+            selectSinStock.hidden = true;
             document.getElementById('categoriaPrincipal').value = '';
 
         } catch (error) {
