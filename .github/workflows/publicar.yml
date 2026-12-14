@@ -7,6 +7,9 @@
 #   - con cada push a main (cambios de código o diseño),
 #   - cada 2 horas en horario de atención (precios y stock al día). GitHub atrasa o se salta las
 #     tareas programadas a la hora en punto (es cuando más se usan); por eso corre a los :17,
+#     En la práctica GitHub lo corre una vez al día; por eso también:
+#   - desde cron-job.org cada 2 horas (POST a la API .../actions/workflows/publicar.yml/dispatches
+#     con un token fine-grained que solo tiene "Actions: write" en este repositorio),
 #   - a mano: pestaña "Actions" → "Publicar sitio" → "Run workflow" (por ejemplo, después de
 #     cambiar precios en admin y querer verlos ya).
 #

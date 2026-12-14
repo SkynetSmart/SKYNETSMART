@@ -18,6 +18,8 @@ El porqué de cada idea está en [plan-crecimiento.md](plan-crecimiento.md). Est
 - **14 de diciembre:** página `/preguntas-frecuentes/` publicada, con 11 preguntas sobre compras, pagos, envíos y servicio técnico, y enlazada desde el pie de página. Factura, garantía y devoluciones se agregan cuando el jefe las apruebe.
 - **14 de diciembre:** archivos de productos listos para Google (`/productos-google.xml`, 276 productos) y Meta (`/productos-meta.xml`, 261 productos). Se generan solos en cada publicación, solo con productos disponibles, con precio y con foto. La marca se detecta del nombre en 192 de 276 productos.
 - **14 de diciembre:** hoja "¿Cómo nos encontró?" creada en Claude, con una pestaña **Registro** para anotar cada chat y una pestaña **Resumen** que cuenta consultas, compras y ventas por origen.
+- **14 de diciembre:** productos genéricos (código CAOS 2000). Pueden repetir el código, la web los identifica por su ID web y el Excel de CAOS ya no cambia su precio ni su stock: se manejan a mano en **Editar productos** → **Genéricos**. Antes, los dos genéricos recibían el precio y el stock de la fila genérica de CAOS ($16 y 655 unidades).
+- **14 de diciembre:** fotos completas. Las 302 fotos principales y las 290 segundas fotos de ImgBB ya se sirven desde el propio dominio.
 - **14 de diciembre:** la publicación automática no corre 6 veces al día como estaba programada. GitHub la ejecuta más o menos una vez al día, a cualquier hora. Para ver un cambio enseguida, usar "Publicar ahora" en admin. Hay dos arreglos posibles (sección 8).
 
 ---
@@ -191,14 +193,14 @@ El último lunes de cada mes, comparar con las metas de la sección 2 y ajustar 
 ## 8. Lo que necesito para avanzar
 
 1. Revisión de los textos de categoría (`JS/categorias.js`) y de la lista de nombres de productos.
-2. Terminar la revisión de agotados y corregir los 8 códigos CAOS repetidos (admin → **Editar productos** → filtro **Código repetido**).
+2. Terminar la revisión de agotados y corregir los 7 códigos CAOS repetidos (admin → **Editar productos** → filtro **Código repetido**). Corregir a mano el precio y el stock de los 2 genéricos (filtro **Genéricos**).
 3. Capturas de Search Console (**Páginas** y **Rendimiento**) a fin de diciembre.
 4. Fotos reales del local y del equipo.
 5. Precios de los servicios técnicos y del plan de mantenimiento para empresas.
 6. La misión y la visión que elija el jefe, y el eslogan.
 7. La decisión del jefe sobre publicar razón social y RUC.
-8. Confirmar en Firebase → Firestore → Reglas que solo un usuario con sesión iniciada puede escribir en `productos`.
-9. Elegir cómo arreglar la publicación automática: un servicio gratuito (cron-job.org) que la pida cada 2 horas, o un botón "Publicar" dentro de admin.
+8. Confirmar en Firebase → Firestore → Reglas que solo la cuenta de admin puede escribir en `productos`, y desactivar el registro de cuentas nuevas en Authentication.
+9. Publicación automática: se eligió cron-job.org cada 2 horas. Falta crear el token en GitHub y la tarea en cron-job.org.
 10. Lo que pide Merchant Center sobre envíos. Si exige un costo, el jefe decide qué publicar.
 11. Para la etapa 2: qué textos de garantía, factura y devoluciones aprueba el jefe; qué servicios y precios van en "Para empresas" y en la propuesta de mantenimiento.
 
@@ -220,12 +222,13 @@ El último lunes de cada mes, comparar con las metas de la sección 2 y ajustar 
 | 9 | Eliminar producto | Pide escribir ELIMINAR para confirmar |
 | 10 | Se quitó el Vinculador | Ya no hace falta: los códigos se corrigen en Editar productos |
 | 11 | Funciona en el celular y el inicio de sesión acepta Enter | Cargar productos desde la tienda |
+| 12 | Productos genéricos (código 2000) | Se pueden subir varios con el mismo código, el Excel no los toca y tienen su filtro **Genéricos**. La lista de códigos genéricos está en `JS/config.js` |
 
 ### Pendiente
 | # | Tarea | Quién |
 |---|---|---|
 | 1 | Confirmar las reglas de Firestore (sección 8, punto 8) | Tienda |
-| 2 | Arreglar la publicación automática (sección 8, punto 9) | Tienda elige; Claude lo arma |
-| 3 | Corregir los 8 códigos repetidos | Tienda |
+| 2 | Publicación cada 2 horas con cron-job.org (sección 8, punto 9) | Tienda, con la guía de Claude |
+| 3 | Corregir los 7 códigos repetidos y el precio y stock de los 2 genéricos | Tienda |
 | 4 | Pasar productos a las subcategorías nuevas; después, Claude agrega los botones en la web | Tienda, luego Claude |
 | 5 | Comprimir las fotos antes de subirlas a ImgBB (opcional) | Claude |

@@ -9,7 +9,9 @@
 // Cada entrada es { docId, data }, con `data` en el mismo formato que el documento de Firestore,
 // así normalizarProducto() funciona igual con las dos fuentes.
 
-const SDK_FIRESTORE = "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+import { idPublico } from "./config.js";
+
+const SDK_FIRESTORE ="https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
 // Solo en el sitio publicado se consulta Firestore en vivo (precio y stock al abrir una ficha).
 // En pruebas locales no se gasta la cuota real.
@@ -44,8 +46,8 @@ export async function cargarProductos() {
 // Misma regla en scripts/generar-catalogo.mjs, que los deja fuera del catálogo publicado.
 export const ocultoEnWeb = (data) => data.esBorrador === true || (Boolean(data.agotado) && data.estado_web === "descontinuado");
 
-// Mismo criterio de identificador que normalizarProducto()
-export const idDe = (e) => String(e.data.codigo_caos || e.data.codigoInterno || e.docId);
+// Mismo criterio de identificador que normalizarProducto() (código CAOS, o ID web si es genérico)
+export const idDe = (e) => idPublico(e.docId, e.data);
 
 // Un producto por su código, sin catálogo (respaldo). Hasta 4 consultas pequeñas.
 export async function buscarEnFirestore(id) {

@@ -1,4 +1,4 @@
-import { escapeHtml, formatoPrecio, urlWhatsApp } from "./config.js";
+import { escapeHtml, formatoPrecio, urlWhatsApp, idPublico } from "./config.js";
 import { agregar } from "./carrito.js";
 import { itemGA, eventoEcommerce, evento } from "./analitica.js";
 
@@ -12,7 +12,7 @@ export function normalizarProducto(docId, data) {
     const sinStock = Boolean(data.agotado);
     const bajoPedido = sinStock && data.estado_web === "bajo_pedido";
     return {
-        id: String(data.codigo_caos || data.codigoInterno || docId),
+        id: idPublico(docId, data),
         docId,
         titulo: data.titulo || "Producto",
         descripcion: data.descripcion || "",

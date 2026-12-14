@@ -26,7 +26,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { tituloNormal } from "./titulos.mjs";
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const { TIENDA, NOMBRES_CATEGORIA, escapeHtml, formatoPrecio } = await import(pathToFileURL(join(RAIZ, "JS/config.js")).href);
+const { TIENDA, NOMBRES_CATEGORIA, escapeHtml, formatoPrecio, idPublico } = await import(pathToFileURL(join(RAIZ, "JS/config.js")).href);
 
 const { CATEGORIAS_SEO, PREGUNTAS_COMUNES } = await import(pathToFileURL(join(RAIZ, "JS/categorias.js")).href);
 const { marcaDe } = await import(pathToFileURL(join(RAIZ, "JS/marcas.js")).href);
@@ -149,8 +149,9 @@ const slug = (texto) =>
         .replace(/[^a-z0-9]+/g, "-")
         .replace(/^-+|-+$/g, "");
 
-// Mismo criterio que normalizarProducto() en JS/tarjeta.js
-const idDe = (e) => String(e.data.codigo_caos || e.data.codigoInterno || e.docId);
+// Mismo criterio que normalizarProducto() en JS/tarjeta.js: código CAOS, o ID web si el
+// código es genérico (2000), para que dos productos genéricos no compartan id en Google y Meta.
+const idDe = (e) => idPublico(e.docId, e.data);
 
 const jsonEnHtml = (dato) => JSON.stringify(dato).replace(/</g, "\\u003c");
 
@@ -804,7 +805,8 @@ const entradas = docs.filter((e) => !ocultoEnWeb(e.data)).map((e) => {
     if (data.titulo) data.titulo = tituloNormal(data.titulo);
     const previo = anteriores.get(e.docId);
     const actualizado = e.actualizado || (previo && previo.firma === firmaDe(data) ? previo.actualizado : generado);
-    const base = `${slug(idDe({ docId: e.docId, data })) || slug(e.docId)}-${slug(e.data.titulo).slice(0, 70).replace(/-+$/, "") || "producto"}`;
+    // Con el código tal cual (también el genérico 2000), para no cambiar direcciones ya publicadas.
+    const base = `${slug(String(data.codigo_caos || data.codigoInterno || e.docId)) || slug(e.docId)}-${slug(e.data.titulo).slice(0, 70).replace(/-+$/, "") || "producto"}`;
     let nombre = base;
     for (let i = 2; usadas.has(nombre); i++) nombre = `${base}-${i}`;
     usadas.add(nombre);

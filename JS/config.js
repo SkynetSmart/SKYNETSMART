@@ -28,6 +28,21 @@ export function urlWhatsApp(mensaje) {
     return `https://wa.me/${TIENDA.whatsapp}?text=${encodeURIComponent(mensaje)}`;
 }
 
+// Códigos CAOS genéricos: en CAOS, varios productos distintos se facturan con el mismo código
+// (2000 = producto genérico). Por eso estos productos:
+//   - se identifican en la web por su ID web (id del documento), no por el código;
+//   - no se sincronizan con el Excel de CAOS: precio y stock se manejan a mano en admin;
+//   - pueden repetir el código sin que admin lo marque como error.
+export const CODIGOS_GENERICOS = ["2000"];
+export const esCodigoGenerico = (codigo) => CODIGOS_GENERICOS.includes(String(codigo ?? "").trim());
+
+// Identificador público de un producto (carrito, WhatsApp, Google, ficha dinámica):
+// el código CAOS, o el ID web si no tiene código o el código es genérico.
+export function idPublico(docId, data) {
+    const codigo = String(data.codigo_caos || data.codigoInterno || "").trim();
+    return codigo && !esCodigoGenerico(codigo) ? codigo : String(docId);
+}
+
 const ENTIDADES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 
 export function escapeHtml(valor) {

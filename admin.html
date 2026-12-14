@@ -38,6 +38,7 @@
         .e-agotado { background: #f8d7da; color: #842029; }
         .e-pedido { background: #dbe8fb; color: #1d5a9e; }
         .e-destacado { background: #fff0c2; color: #7a5b00; }
+        .e-generico { background: #e6ecfb; color: #2b4a99; }
         .ok { color: #1e7e34; } .error { color: #dc3545; } .revisar { color: #dc3545; font-weight: bold; }
         details { margin: 8px 0; } summary { cursor: pointer; font-weight: bold; }
         dialog { width: min(720px, 96vw); max-height: 92vh; border: none; border-radius: 10px; padding: 20px; box-shadow: 0 10px 40px rgba(0,0,0,0.3); }
@@ -117,7 +118,8 @@
     <section class="panel angosto" id="nuevo">
         <h2 style="text-align: center;">🚀 Subir Nuevo Producto</h2>
 
-        <input type="text" id="codigo_caos" placeholder="Código CAOS (Ej. 4357) - ¡Vital para sincronizar!">
+        <input type="text" id="codigo_caos" placeholder="Código CAOS (Ej. 4357). Producto genérico: 2000">
+        <p id="aviso-generico" class="nota" hidden>Código genérico: este producto no se actualiza con el Excel de CAOS. El precio y el stock que escriba aquí se cambian después a mano en <b>Editar productos</b>.</p>
         <input type="text" id="titulo" placeholder="Nombre del equipo (Ej. Laptop Lenovo IdeaPad Slim 3 Core i5)">
         <input type="text" id="idLimpio" placeholder="ID Web (se llena solo con el nombre)">
         <input type="text" id="marca" list="lista-marcas" placeholder="Marca (Ej. Lenovo). Se sugiere sola con el nombre">
@@ -252,6 +254,7 @@
     import { getFirestore, writeBatch, doc, setDoc, collection, query, where, getDocs, getDoc, updateDoc, deleteField, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
     import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
     import { MARCAS, marcaDe } from "./JS/marcas.js";
+    import { esCodigoGenerico, CODIGOS_GENERICOS } from "./JS/config.js";
 
     const firebaseConfig = {
         apiKey: "AIzaSyDawRJ_UEd60LCwxD3Lk-eZsmMffpjWXlg",
@@ -546,11 +549,13 @@
             const mapaCAOS = mapaDeCAOS(filas);
             const lista = await productos(true);
             const cambios = [];
-            const rep = { encontrados: 0, precios: [], agotados: [], volvieron: [], noEnCaos: [] };
+            const rep = { encontrados: 0, precios: [], agotados: [], volvieron: [], noEnCaos: [], genericos: 0 };
 
             for (const p of lista) {
                 const cod = codigoDe(p.d);
                 if (!cod) continue;
+                // Genéricos (2000): la fila de CAOS es de muchos productos distintos; no se toca.
+                if (esCodigoGenerico(cod)) { rep.genericos++; continue; }
                 const hoy = mapaCAOS.get(cod);
                 if (!hoy) {
                     if (!p.d.esBorrador) rep.noEnCaos.push(p);
@@ -616,7 +621,8 @@
             bloque("💲 Precios que cambiaron", rep.precios, `<div class="tabla-scroll" style="max-height: 300px;"><table><thead><tr><th>Producto</th><th>Antes</th><th>Ahora</th><th>Cambio</th></tr></thead><tbody>${filasPrecio}</tbody></table></div>`, true) +
             bloque("⛔ Se agotaron", rep.agotados, lista(rep.agotados) + `<p class="nota">Decida qué muestra la web en <b>Productos sin stock</b> (agotado, bajo pedido o descontinuado).</p>`) +
             bloque("✅ Volvieron a tener stock", rep.volvieron, lista(rep.volvieron)) +
-            bloque("❓ En la web pero no en el Excel", rep.noEnCaos, lista(rep.noEnCaos) + `<p class="nota">Estos no se actualizan. Revise que el código esté bien (en <b>Editar productos</b>) o, si ya no se venden, elimínelos.</p>`)
+            bloque("❓ En la web pero no en el Excel", rep.noEnCaos, lista(rep.noEnCaos) + `<p class="nota">Estos no se actualizan. Revise que el código esté bien (en <b>Editar productos</b>) o, si ya no se venden, elimínelos.</p>`) +
+            (rep.genericos ? `<p class="nota">${rep.genericos} productos con código genérico (${CODIGOS_GENERICOS.join(", ")}) no se tocaron: su precio y su stock se cambian a mano en <b>Editar productos</b> → <b>Genéricos</b>.</p>` : "")
         );
     }
 
@@ -632,7 +638,7 @@
             const filas = await leerExcel();
             if (!filas) return;
             const codigosEnWeb = new Set((await productos()).map((p) => codigoDe(p.d)).filter(Boolean));
-            const faltantes = [...mapaDeCAOS(filas).entries()].filter(([cod, x]) => x.stock > 0 && !codigosEnWeb.has(cod));
+            const faltantes = [...mapaDeCAOS(filas).entries()].filter(([cod, x]) => x.stock > 0 && !codigosEnWeb.has(cod) && !esCodigoGenerico(cod));
             $("tabla-faltantes").innerHTML = faltantes
                 .map(([cod, x]) => {
                     const esBasura = palabrasBasura.some((palabra) => x.nombre.toUpperCase().includes(palabra));
@@ -698,6 +704,7 @@
     let marcaManual = false;
     $("idLimpio").addEventListener("input", () => (idManual = $("idLimpio").value.trim() !== ""));
     $("marca").addEventListener("input", () => (marcaManual = $("marca").value.trim() !== ""));
+    $("codigo_caos").addEventListener("input", () => ($("aviso-generico").hidden = !esCodigoGenerico($("codigo_caos").value)));
     $("titulo").addEventListener("input", () => {
         const titulo = $("titulo").value;
         if (!idManual) $("idLimpio").value = slug(titulo).slice(0, 80);
@@ -761,8 +768,9 @@
                 alert(`⚠️ Ya existe un producto con el ID "${inputIdLimpio}": ${existente.data().titulo || ""}.\n\nCambie el ID Web, o búsquelo en "Editar productos" si quiere modificarlo.`);
                 return;
             }
-            const mismoCodigo = await getDocs(query(collection(db, "productos"), where("codigo_caos", "==", inputCodigo)));
-            if (!mismoCodigo.empty) {
+            // El código genérico (2000) lo comparten muchos productos: no se revisa.
+            const mismoCodigo = esCodigoGenerico(inputCodigo) ? null : await getDocs(query(collection(db, "productos"), where("codigo_caos", "==", inputCodigo)));
+            if (mismoCodigo && !mismoCodigo.empty) {
                 alert(`⚠️ El código CAOS ${inputCodigo} ya lo tiene: ${mismoCodigo.docs[0].data().titulo || mismoCodigo.docs[0].id}.\n\nBúsquelo en "Editar productos".`);
                 return;
             }
@@ -793,6 +801,7 @@
             alert("✅ ¡Producto guardado con éxito!");
             avisarPublicar();
             document.querySelectorAll('#nuevo input[type="text"], #nuevo input[type="number"], #nuevo textarea, #nuevo input[type="file"]').forEach((el) => (el.value = ""));
+            $("aviso-generico").hidden = true;
             selectSinStock.value = "";
             selectSinStock.hidden = true;
             idManual = marcaManual = false;
@@ -820,7 +829,9 @@
         descCorta: ["Descripción corta", (d) => descripcionVacia(d.descripcion)],
         sinCodigo: ["Sin código CAOS", (d) => !codigoDe(d)],
         // Dos productos con el mismo código reciben el mismo stock y precio de CAOS: uno sobra o tiene el código mal.
+        // El código genérico (2000) no cuenta: se repite a propósito.
         repetidos: ["Código repetido", (d) => codigosRepetidos.has(codigoDe(d))],
+        genericos: ["Genéricos", (d) => esCodigoGenerico(codigoDe(d))],
         destacados: ["⭐ Destacados", (d) => d.destacado === true],
     };
     let codigosRepetidos = new Set();
@@ -828,7 +839,7 @@
         const vistos = new Map();
         for (const p of todos || []) {
             const c = codigoDe(p.d);
-            if (c) vistos.set(c, (vistos.get(c) || 0) + 1);
+            if (c && !esCodigoGenerico(c)) vistos.set(c, (vistos.get(c) || 0) + 1);
         }
         codigosRepetidos = new Set([...vistos].filter(([, n]) => n > 1).map(([c]) => c));
     }
@@ -886,6 +897,7 @@
                     d.esBorrador ? '<span class="etiqueta e-borrador">Borrador</span>' : "",
                     !d.esBorrador && d.agotado ? (d.estado_web === "bajo_pedido" ? '<span class="etiqueta e-pedido">Bajo pedido</span>' : d.estado_web === "descontinuado" ? '<span class="etiqueta e-agotado">Descontinuado</span>' : '<span class="etiqueta e-agotado">Agotado</span>') : "",
                     d.destacado ? '<span class="etiqueta e-destacado">⭐ Destacado</span>' : "",
+                    esCodigoGenerico(codigoDe(d)) ? '<span class="etiqueta e-generico">Genérico</span>' : "",
                 ].join("");
                 const marca = d.marca || marcaDe(d.titulo);
                 return `<tr>
@@ -924,7 +936,10 @@
         editando = p;
         const d = p.d;
         $("ed-titulo-dlg").textContent = d.esBorrador ? "Completar borrador" : "Editar producto";
-        $("ed-info").innerHTML = `ID ${esc(p.id)}` + (d.esBorrador ? "" : ` · <a href="/producto.html?id=${encodeURIComponent(codigoDe(d) || p.id)}" target="_blank" rel="noopener">Ver en la web</a>`);
+        const generico = esCodigoGenerico(codigoDe(d));
+        const idWeb = codigoDe(d) && !generico ? codigoDe(d) : p.id;
+        $("ed-info").innerHTML = `ID ${esc(p.id)}` + (d.esBorrador ? "" : ` · <a href="/producto.html?id=${encodeURIComponent(idWeb)}" target="_blank" rel="noopener">Ver en la web</a>`) +
+            (generico ? "<br>Código genérico: el Excel de CAOS no cambia su precio ni su stock. Corríjalos aquí." : "");
         $("ed-borrador").hidden = !d.esBorrador;
         $("ed-publicar").checked = false;
         $("ed-codigo").value = codigoDe(d);
@@ -980,7 +995,7 @@
         if (!titulo) return mensaje("⚠️ El nombre no puede quedar vacío.", "error");
         if (!(precio >= 0)) return mensaje("⚠️ Precio no válido.", "error");
         if (stockTocado && (textoStock === "" || !Number.isInteger(stock) || stock < 0)) return mensaje("⚠️ El stock debe ser un número entero (0 o más).", "error");
-        if (codigo && todos.some((x) => x !== p && codigoDe(x.d) === codigo)) {
+        if (codigo && !esCodigoGenerico(codigo) && todos.some((x) => x !== p && codigoDe(x.d) === codigo)) {
             const otro = todos.find((x) => x !== p && codigoDe(x.d) === codigo);
             return mensaje(`⚠️ El código ${codigo} ya lo tiene "${otro.d.titulo}".`, "error");
         }
