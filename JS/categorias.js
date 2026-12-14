@@ -151,10 +151,12 @@ export const CATEGORIAS_SEO = {
         h1: "UPS, reguladores e inversores en Cuenca",
         intro: "UPS para computadoras y servidores, reguladores de voltaje, inversores, generadores, baterías de reemplazo y enchufes industriales. Si no sabe qué capacidad necesita, envíenos la lista de equipos que quiere proteger y le recomendamos el modelo.",
         galeria: "galeriaProteccion",
+        // Enlace bajo el texto de la categoría (página generada y vista dentro de la tienda)
+        enlace: { href: "/calculadora-ups/", texto: "Calcule qué UPS necesita" },
         preguntas: [
             {
                 p: "¿Qué UPS necesito para mi computadora?",
-                r: "Sume el consumo de los equipos que va a conectar y elija un UPS con al menos un 30 % más de capacidad. Para una PC de oficina con su monitor suele bastar uno de 750 a 1000 VA. Envíenos la lista de equipos y se lo confirmamos.",
+                r: "Sume el consumo de los equipos que va a conectar y elija un UPS con al menos un 30 % más de capacidad. Para una PC de oficina con su monitor suele bastar uno de 750 a 1000 VA. Puede calcularlo en skynetsmart.com.ec/calculadora-ups/ o enviarnos la lista de equipos y se lo confirmamos.",
             },
             {
                 p: "¿Tienen baterías de reemplazo para UPS?",

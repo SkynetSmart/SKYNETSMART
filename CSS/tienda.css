@@ -1300,6 +1300,330 @@ html.sin-scroll {
     color: var(--texto);
 }
 
+/* ---------- Calculadora de UPS (/calculadora-ups/, JS/calculadora-ups.js) ---------- */
+
+.intro-enlace {
+    margin: 8px 0 0;
+}
+
+.intro-enlace a {
+    color: var(--verde-texto);
+    font-weight: 600;
+}
+
+.herramienta {
+    max-width: 1200px;
+    margin: 8px auto 0;
+    padding: 0 15px;
+    box-sizing: border-box;
+}
+
+.cu {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 24px;
+    align-items: start;
+}
+
+.cu h2 {
+    margin: 0 0 12px;
+    font-family: var(--fuente-titulo);
+    font-size: var(--t-m);
+    color: var(--texto);
+}
+
+.cu-equipos ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--borde);
+}
+
+.cu-equipo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 4px;
+    border-bottom: 1px solid var(--borde);
+}
+
+.cu-nombre {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    font-weight: 600;
+    color: var(--texto);
+}
+
+.cu-nombre small {
+    font-weight: 400;
+    font-size: var(--t-xs);
+    color: var(--texto-2);
+}
+
+.cu-otro-campos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.cu-otro-campos input {
+    font: inherit;
+    font-weight: 400;
+    padding: 6px 10px;
+    border: 1px solid var(--estano);
+    border-radius: 8px;
+    min-width: 0;
+}
+
+.cu-otro-campos input[type="text"] {
+    flex: 1 1 140px;
+}
+
+.cu-otro-campos input[type="number"] {
+    flex: 0 1 100px;
+}
+
+.cu-otro-campos input:focus {
+    outline: none;
+    border-color: var(--verde-osc);
+    box-shadow: var(--foco);
+}
+
+.cu-cantidad {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    border: 1px solid var(--estano);
+    border-radius: 999px;
+    background: #fff;
+}
+
+.cu-cantidad button {
+    width: 40px;
+    height: 40px;
+    border: 0;
+    background: none;
+    font-size: 20px;
+    line-height: 1;
+    color: var(--texto);
+    cursor: pointer;
+    border-radius: 50%;
+}
+
+.cu-cantidad button:hover {
+    background: var(--verde-suave);
+}
+
+.cu-cantidad button:focus-visible {
+    outline: 2px solid var(--verde-osc);
+    outline-offset: -2px;
+}
+
+.cu-cantidad output {
+    min-width: 2ch;
+    text-align: center;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.cu-nota {
+    max-width: 75ch;
+    margin: 14px 0 0;
+    padding: 10px 14px;
+    border-left: 3px solid var(--alerta);
+    background: var(--alerta-suave);
+    font-size: var(--t-s);
+    line-height: 1.5;
+    color: var(--texto);
+}
+
+/* Panel del resultado: negro placa, como la cabecera, para que se lea como "el aparato" */
+.cu-resultado {
+    position: sticky;
+    top: 90px;
+    padding: 20px;
+    border-radius: var(--radio-panel);
+    background: var(--negro);
+    color: #fff;
+}
+
+.cu-resultado h2 {
+    color: #fff;
+}
+
+.cu-respaldo {
+    margin: 0 0 16px;
+    padding: 0;
+    border: 0;
+}
+
+.cu-respaldo legend {
+    margin-bottom: 6px;
+    font-size: var(--t-s);
+    color: var(--estano);
+}
+
+.cu-respaldo label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0;
+    cursor: pointer;
+}
+
+.cu-respaldo input {
+    accent-color: var(--verde);
+    width: 18px;
+    height: 18px;
+}
+
+.cu-cifras dl {
+    margin: 0;
+    display: grid;
+    gap: 10px;
+}
+
+.cu-cifras dt {
+    font-size: var(--t-xs);
+    color: var(--estano);
+}
+
+.cu-cifras dd {
+    margin: 0;
+    font-family: var(--fuente-titulo);
+    font-size: var(--t-l);
+    font-variant-numeric: tabular-nums;
+}
+
+.cu-minimo dd {
+    font-size: 34px;
+    color: var(--verde);
+}
+
+.cu-minimo dd span {
+    font-size: var(--t-m);
+    color: #fff;
+}
+
+/* Medidor de carga: segmentos como una barra de batería */
+.cu-medidor {
+    margin-top: 16px;
+    height: 18px;
+    padding: 3px;
+    border: 1px solid var(--traza);
+    border-radius: 6px;
+    background: var(--negro-2);
+}
+
+.cu-medidor span {
+    display: block;
+    height: 100%;
+    border-radius: 3px;
+    background: repeating-linear-gradient(90deg, var(--verde) 0 10px, transparent 10px 13px);
+    transition: inline-size 0.35s ease;
+}
+
+.cu-medidor-texto {
+    margin: 8px 0 0;
+    font-size: var(--t-xs);
+    line-height: 1.5;
+    color: var(--estano);
+}
+
+.cu-vacio {
+    margin: 0;
+    line-height: 1.5;
+    color: inherit;
+    opacity: 0.85;
+}
+
+.cu-wa {
+    display: flex;
+    justify-content: center;
+    margin-top: 18px;
+}
+
+.cu-modelos {
+    margin-top: 32px;
+}
+
+.cu-modelos h2 {
+    margin: 0 0 14px;
+    font-family: var(--fuente-titulo);
+    font-size: var(--t-l);
+}
+
+.cu-modelos .cu-vacio {
+    max-width: 75ch;
+    color: var(--texto-2);
+}
+
+.cu-mini {
+    display: none;
+}
+
+@media (max-width: 860px) {
+    .cu {
+        grid-template-columns: 1fr;
+    }
+
+    .cu-mini:not([hidden]) {
+        position: sticky;
+        bottom: 10px;
+        z-index: 5;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 2px 12px;
+        margin-top: 12px;
+        /* a la derecha queda el botón redondo del chat */
+        margin-right: 64px;
+        padding: 10px 16px;
+        border-radius: var(--radio-boton);
+        background: var(--negro);
+        color: #fff;
+        text-decoration: none;
+        box-shadow: var(--sombra-2);
+        font-size: var(--t-s);
+    }
+
+    .cu-mini strong {
+        color: var(--verde);
+        font-family: var(--fuente-titulo);
+        font-weight: 400;
+    }
+
+    .cu-mini-ver {
+        margin-left: auto;
+        text-decoration: underline;
+    }
+
+    .cu-resultado {
+        position: static;
+    }
+
+    .herramienta {
+        padding: 0 10px;
+    }
+}
+
+/* Sobre la barra inferior del celular */
+@media (max-width: 768px) {
+    .cu-mini:not([hidden]) {
+        bottom: calc(68px + env(safe-area-inset-bottom));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cu-medidor span {
+        transition: none;
+    }
+}
+
 /* ---------- Página de producto ---------- */
 
 .migas {

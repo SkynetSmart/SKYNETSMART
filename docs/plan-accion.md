@@ -199,8 +199,8 @@ El último lunes de cada mes, comparar con las metas de la sección 2 y ajustar 
 5. Precios de los servicios técnicos y del plan de mantenimiento para empresas.
 6. La misión y la visión que elija el jefe, y el eslogan.
 7. La decisión del jefe sobre publicar razón social y RUC.
-8. Confirmar en Firebase → Firestore → Reglas que solo la cuenta de admin puede escribir en `productos`, y desactivar el registro de cuentas nuevas en Authentication.
-9. Publicación automática: se eligió cron-job.org cada 2 horas. Falta crear el token en GitHub y la tarea en cron-job.org.
+8. ~~Reglas de Firestore y registro de cuentas~~ Hecho el 14 de diciembre: solo las 2 cuentas encargadas escriben en `productos` y el registro está desactivado.
+9. ~~Publicación automática~~ Hecho el 14 de diciembre: cron-job.org publica a las 8, 10, 12, 14, 16 y 18 h. Renovar el token de GitHub antes de que caduque.
 10. Lo que pide Merchant Center sobre envíos. Si exige un costo, el jefe decide qué publicar.
 11. Para la etapa 2: qué textos de garantía, factura y devoluciones aprueba el jefe; qué servicios y precios van en "Para empresas" y en la propuesta de mantenimiento.
 
@@ -227,8 +227,8 @@ El último lunes de cada mes, comparar con las metas de la sección 2 y ajustar 
 ### Pendiente
 | # | Tarea | Quién |
 |---|---|---|
-| 1 | Confirmar las reglas de Firestore (sección 8, punto 8) | Tienda |
-| 2 | Publicación cada 2 horas con cron-job.org (sección 8, punto 9) | Tienda, con la guía de Claude |
+| 1 | ~~Confirmar las reglas de Firestore~~ Hecho | Tienda |
+| 2 | ~~Publicación cada 2 horas con cron-job.org~~ Hecho | Tienda |
 | 3 | Corregir los 7 códigos repetidos y el precio y stock de los 2 genéricos | Tienda |
 | 4 | Pasar productos a las subcategorías nuevas; después, Claude agrega los botones en la web | Tienda, luego Claude |
 | 5 | Comprimir las fotos antes de subirlas a ImgBB (opcional) | Claude |

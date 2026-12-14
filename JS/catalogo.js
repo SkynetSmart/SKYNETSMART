@@ -340,7 +340,7 @@ function asegurarTextos(slug, seccion) {
     const titulo = seccion.querySelector("h2");
     if (titulo) {
         titulo.textContent = seo.h1;
-        titulo.insertAdjacentHTML("afterend", `<div class="intro-categoria"><p>${escapeHtml(seo.intro)}</p></div>`);
+        titulo.insertAdjacentHTML("afterend", `<div class="intro-categoria"><p>${escapeHtml(seo.intro)}</p>${seo.enlace ? `<p class="intro-enlace"><a href="${escapeHtml(seo.enlace.href)}">${escapeHtml(seo.enlace.texto)}</a></p>` : ""}</div>`);
     }
     const preguntas = [...seo.preguntas, ...PREGUNTAS_COMUNES]
         .map((q) => `<details><summary>${escapeHtml(q.p)}</summary><p>${escapeHtml(q.r)}</p></details>`)

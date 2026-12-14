@@ -285,6 +285,8 @@ function rutasDesdeLaRaiz(html) {
 
 // ---------- páginas de categoría ----------
 
+const enlaceIntro = (seo) => (seo.enlace ? `<p class="intro-enlace"><a href="${escapeHtml(seo.enlace.href)}">${escapeHtml(seo.enlace.texto)}</a></p>` : "");
+
 // Tarjeta simple, con las mismas clases que la de la tienda (JS/tarjeta.js). Al cargar el catálogo,
 // el JavaScript la reemplaza por la tarjeta completa (con "Agregar" al carrito).
 function tarjetaEstatica(e) {
@@ -364,7 +366,7 @@ function paginaCategoria(plantilla, slug, entradas) {
     seccion = seccion.replace(m[0], `<${etiqueta} id="${nombre}" class="seccion-oculta seccion-activa">`);
     seccion = seccion.replace(
         /<h2>[\s\S]*?<\/h2>/,
-        `<h1>${escapeHtml(seo.h1)}</h1>\n    <div class="intro-categoria"><p>${escapeHtml(seo.intro)}</p></div>`
+        `<h1>${escapeHtml(seo.h1)}</h1>\n    <div class="intro-categoria"><p>${escapeHtml(seo.intro)}</p>${enlaceIntro(seo)}</div>`
     );
     if (seo.galeria) {
         const abreGaleria = new RegExp(`(<[a-z]+ [^>]*id="${seo.galeria}"[^>]*)>`);
@@ -414,7 +416,8 @@ function paginaFija(plantilla, slug, pagina) {
     const seccion = `<section id="${id}" class="seccion-oculta seccion-activa pagina-fija">
     <h1>${escapeHtml(pagina.h1)}</h1>
     <div class="intro-categoria"><p>${escapeHtml(pagina.intro)}</p></div>
-${pagina.grupos
+${pagina.herramienta ? `    <div class="herramienta" data-herramienta="${escapeHtml(pagina.herramienta)}"></div>
+` : ""}${pagina.grupos
     .map(
         (g, i) => `    <section class="faq-categoria" aria-labelledby="${id}-${i}">
         <h2 id="${id}-${i}">${escapeHtml(g.titulo)}</h2>
@@ -442,6 +445,9 @@ ${pagina.grupos
     html = html.replace(/\s*<!-- Quiénes somos[\s\S]*?-->\s*<section class="inicio-bloque inicio-info"[\s\S]*?<\/section>/, "");
     html = reemplazar(html, '<div id="pantallaInicio">', `${seccion}<div id="pantallaInicio" hidden>`);
     html = html.replace(/href="#\/"/g, 'href="/"');
+    // Herramienta interactiva (JS/<herramienta>.js), después del script de la tienda
+    if (pagina.herramienta) html = reemplazar(html, "</body>", `<script type="module" src="/JS/${pagina.herramienta}.js?v=1"></script>
+</body>`);
     return rutasDesdeLaRaiz(html);
 }
 

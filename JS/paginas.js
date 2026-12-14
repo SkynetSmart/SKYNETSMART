@@ -82,4 +82,44 @@ export const PAGINAS = {
         cierre: "¿Tiene otra pregunta?",
         mensajeWhatsApp: "Hola Skynet Smart, tengo una pregunta",
     },
+
+    // Calculadora: la arma JS/calculadora-ups.js dentro de <div data-herramienta>. Los UPS que
+    // recomienda salen del catálogo (título con "UPS" y la capacidad en VA; los watts del título o,
+    // si no están, la mitad de los VA).
+    "calculadora-ups": {
+        titulo: "¿Qué UPS necesito? Calculadora de UPS | Skynet Smart, Cuenca",
+        descripcion: "Elija los equipos que quiere proteger y le decimos cuántos watts y VA necesita su UPS, con los modelos que tenemos en Cuenca. Envíos a todo Ecuador.",
+        h1: "¿Qué UPS necesito?",
+        intro: "Marque los equipos que va a conectar al UPS. La calculadora suma su consumo, le dice la capacidad mínima y le muestra los modelos de la tienda que le sirven. Los consumos son aproximados; si tiene dudas, envíenos la lista por WhatsApp y se lo confirmamos.",
+        herramienta: "calculadora-ups",
+        grupos: [
+            {
+                titulo: "Preguntas sobre UPS",
+                preguntas: [
+                    {
+                        p: "¿Qué es un UPS y para qué sirve?",
+                        r: "Es un equipo con batería que mantiene encendidos sus aparatos cuando se va la luz y los protege de bajones y picos de voltaje. Le da tiempo para guardar su trabajo y apagar la computadora sin perder información ni dañar el disco.",
+                    },
+                    {
+                        p: "¿Qué diferencia hay entre VA y watts?",
+                        r: "Los watts (W) son la potencia real que el UPS puede entregar; los VA son la potencia aparente. Un UPS de 1000 VA suele entregar entre 500 y 600 W. Para elegir, lo importante es que los watts del UPS superen el consumo de sus equipos.",
+                    },
+                    {
+                        p: "¿Cuánto tiempo dura un UPS cuando se va la luz?",
+                        r: "Depende de la carga. Un UPS de oficina con una computadora y su monitor suele dar entre 5 y 15 minutos, suficiente para guardar y apagar. Si necesita más tiempo, elija un UPS más grande para que trabaje a la mitad de su capacidad, o pregúntenos por inversores con baterías.",
+                    },
+                    {
+                        p: "¿Puedo conectar una impresora láser al UPS?",
+                        r: "No. Las impresoras láser consumen mucha energía al calentar y pueden sobrecargar el UPS. Conéctelas a un regulador de voltaje. Las impresoras de tinta sí se pueden conectar.",
+                    },
+                    {
+                        p: "¿Cada cuánto se cambia la batería del UPS?",
+                        r: "Por lo general cada 2 a 3 años, según el uso y la cantidad de cortes de luz. Si su UPS ya no aguanta como antes, tenemos baterías de reemplazo.",
+                    },
+                ],
+            },
+        ],
+        cierre: "¿Prefiere que le recomendemos nosotros?",
+        mensajeWhatsApp: "Hola Skynet Smart, necesito ayuda para elegir un UPS",
+    },
 };
