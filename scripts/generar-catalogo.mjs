@@ -29,6 +29,8 @@ const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const { TIENDA, NOMBRES_CATEGORIA, escapeHtml, formatoPrecio } = await import(pathToFileURL(join(RAIZ, "JS/config.js")).href);
 
 const { CATEGORIAS_SEO, PREGUNTAS_COMUNES } = await import(pathToFileURL(join(RAIZ, "JS/categorias.js")).href);
+const { marcaDe } = await import(pathToFileURL(join(RAIZ, "JS/marcas.js")).href);
+const { PAGINAS } = await import(pathToFileURL(join(RAIZ, "JS/paginas.js")).href);
 
 const SITIO = TIENDA.url.replace(/\/$/, "");
 
@@ -42,7 +44,10 @@ const CAMPOS = ["codigo_caos", "codigoInterno", "titulo", "descripcion", "precio
 // solo cuenta mientras el producto está agotado; si vuelve a haber stock, se muestra normal.
 const esBajoPedido = (d) => Boolean(d.agotado) && d.estado_web === "bajo_pedido";
 const esAgotado = (d) => Boolean(d.agotado) && !esBajoPedido(d);
-const ocultoEnWeb = (d) => Boolean(d.agotado) && d.estado_web === "descontinuado";
+// Fuera de la web: descontinuados sin stock y borradores (esBorrador, creados desde el Excel de
+// CAOS en admin; se publican al completarlos en "Editar productos"). Igual en JS/datos.js.
+const esBorrador = (d) => d.esBorrador === true;
+const ocultoEnWeb = (d) => esBorrador(d) || (Boolean(d.agotado) && d.estado_web === "descontinuado");
 // Orden en listas: en tienda, bajo pedido, agotado
 const rangoStock = (d) => (esAgotado(d) ? 2 : esBajoPedido(d) ? 1 : 0);
 
@@ -184,6 +189,7 @@ function paginaProducto(plantilla, e) {
     const absoluta = (u) => (u ? new URL(u, `${SITIO}/`).href : "");
     const foto = d._img || d.imagen;
     const imagenes = [foto, d._img2 || d.imagen2].filter(Boolean).map(absoluta);
+    const marca = d.marca || marcaDe(titulo);
 
     const producto = {
         "@context": "https://schema.org",
@@ -193,7 +199,7 @@ function paginaProducto(plantilla, e) {
         url,
         image: imagenes.length ? imagenes : undefined,
         description: textoPlano(d.descripcion, 5000) || undefined,
-        brand: d.marca ? { "@type": "Brand", name: d.marca } : undefined,
+        brand: marca ? { "@type": "Brand", name: marca } : undefined,
         category: categoria,
         offers:
             precio > 0
@@ -377,6 +383,67 @@ function paginaCategoria(plantilla, slug, entradas) {
     return { html: rutasDesdeLaRaiz(html), productos: productos.length };
 }
 
+// ---------- páginas fijas (/preguntas-frecuentes/…) ----------
+
+// Texto de JS/paginas.js con la plantilla de index.html (menú, buscador y carrito iguales).
+// El router (JS/catalogo.js) muestra la sección marcada en data-pagina mientras no haya ruta en el hash.
+function paginaFija(plantilla, slug, pagina) {
+    const url = `${SITIO}/${slug}/`;
+    const id = `pagina-${slug}`;
+    const preguntas = pagina.grupos.flatMap((g) => g.preguntas);
+    const datos = [
+        {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+                { "@type": "ListItem", position: 1, name: "Inicio", item: `${SITIO}/` },
+                { "@type": "ListItem", position: 2, name: pagina.h1, item: url },
+            ],
+        },
+        preguntas.length
+            ? {
+                  "@context": "https://schema.org",
+                  "@type": "FAQPage",
+                  mainEntity: preguntas.map((q) => ({ "@type": "Question", name: q.p, acceptedAnswer: { "@type": "Answer", text: q.r } })),
+              }
+            : null,
+    ].filter(Boolean);
+
+    const whatsapp = `https://wa.me/${TIENDA.whatsapp}?text=${encodeURIComponent(pagina.mensajeWhatsApp || "Hola Skynet Smart")}`;
+    const seccion = `<section id="${id}" class="seccion-oculta seccion-activa pagina-fija">
+    <h1>${escapeHtml(pagina.h1)}</h1>
+    <div class="intro-categoria"><p>${escapeHtml(pagina.intro)}</p></div>
+${pagina.grupos
+    .map(
+        (g, i) => `    <section class="faq-categoria" aria-labelledby="${id}-${i}">
+        <h2 id="${id}-${i}">${escapeHtml(g.titulo)}</h2>
+        ${g.preguntas.map((q) => `<details><summary>${escapeHtml(q.p)}</summary><p>${escapeHtml(q.r)}</p></details>`).join("\n        ")}
+    </section>`
+    )
+    .join("\n")}
+    <div class="pagina-cierre">
+        <p>${escapeHtml(pagina.cierre || "¿Tiene otra pregunta?")}</p>
+        <a class="btn btn-primario" href="${escapeHtml(whatsapp)}" target="_blank" rel="noopener">Escríbanos por WhatsApp</a>
+    </div>
+</section>
+`;
+
+    let html = plantilla;
+    html = reemplazar(html, '<html lang="es">', `<html lang="es" data-pagina="${id}">`);
+    html = html.replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(pagina.titulo)}</title>`);
+    html = html.replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${escapeHtml(pagina.descripcion)}">`);
+    html = html.replace(/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${url}">`);
+    html = html.replace(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${escapeHtml(pagina.h1)}">`);
+    html = html.replace(/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${escapeHtml(pagina.descripcion)}">`);
+    html = html.replace(/<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${url}">`);
+    html = reemplazar(html, "</head>", `${datos.map((d) => `    <script type="application/ld+json">${jsonEnHtml(d)}</script>`).join("\n")}\n</head>`);
+    html = html.replace(/<h1 id="hero-titulo">([\s\S]*?)<\/h1>/, '<h2 id="hero-titulo">$1</h2>');
+    html = html.replace(/\s*<!-- Quiénes somos[\s\S]*?-->\s*<section class="inicio-bloque inicio-info"[\s\S]*?<\/section>/, "");
+    html = reemplazar(html, '<div id="pantallaInicio">', `${seccion}<div id="pantallaInicio" hidden>`);
+    html = html.replace(/href="#\/"/g, 'href="/"');
+    return rutasDesdeLaRaiz(html);
+}
+
 // ---------- llms.txt ----------
 
 // Resumen de la tienda para asistentes de IA (ChatGPT, Claude, Perplexity…), formato de llmstxt.org.
@@ -397,8 +464,12 @@ function llmsTxt(categorias) {
 - WhatsApp: +${TIENDA.whatsapp} (https://wa.me/${TIENDA.whatsapp}). Teléfonos: ${TIENDA.telefonos}. Correo: ${TIENDA.email}.
 - Pagos: efectivo, transferencia bancaria y tarjeta de crédito o débito.
 - Envíos: a todo Ecuador. El costo y el tiempo dependen del destino y se confirman por WhatsApp antes del pago. También se puede retirar en la tienda.
-- Precios: en dólares (USD), con IVA incluido. Precios y disponibilidad se actualizan varias veces al día desde el inventario de la tienda; confírmelos en la ficha del producto o por WhatsApp.
+- Precios: en dólares (USD), con IVA incluido. Precios y disponibilidad se actualizan desde el inventario de la tienda al menos una vez al día; confírmelos en la ficha del producto o por WhatsApp.
 - Cómo comprar: agregar productos al carrito de la web y enviar el pedido por WhatsApp, o escribir directamente. Lo que no está en el catálogo se puede pedir: muchos equipos se consiguen bajo pedido.
+
+## Ayuda
+
+${Object.entries(PAGINAS).map(([slug, pg]) => `- [${pg.h1}](${SITIO}/${slug}/): ${pg.descripcion}`).join("\n")}
 
 ## Categorías
 
@@ -417,6 +488,77 @@ ${lineasCategoria.join("\n")}
 `;
 }
 
+// ---------- archivos de productos para Google y Meta ----------
+
+// Productos que se pueden comprar ya (con stock, precio y foto), en el formato de Google Merchant
+// Center (RSS 2.0 con atributos g:). Meta (catálogo de Facebook, Instagram y WhatsApp) lee el mismo
+// formato. Diferencias del archivo de Meta: fotos en JPG (Meta no garantiza WebP), disponibilidad
+// "in stock" y marca "Genérico" cuando no se sabe (Meta la exige; Google no).
+// Agotados y "bajo pedido" no van: Google pide fecha de llegada para los productos por pedir.
+const xml = (t) =>
+    String(t ?? "")
+        .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "")
+        .replace(/[<>&'"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;" })[c]);
+const esFotoProducto = (u) => Boolean(u) && !/logo/i.test(u);
+const esJpgPng = (u) => /\.(jpe?g|png)(\?|$)/i.test(String(u || ""));
+
+// Foto JPG para Meta: la original si ya es JPG/PNG del propio dominio; si no, una copia JPG de la
+// foto WebP optimizada (se genera solo en el sitio publicado, no se guarda en el repositorio).
+async function fotoJpg(d) {
+    if (esJpgPng(d.imagen) && !esExterna(d.imagen)) return d.imagen;
+    const origen = d._img && [join(RAIZ, d._img), join(SALIDA, d._img)].find((f) => existsSync(f));
+    if (origen) {
+        const nombre = `img/meta/${d._img.split("/").pop().replace(/-g\.webp$/, "")}.jpg`;
+        const destino = join(SALIDA, nombre);
+        if (!existsSync(destino)) {
+            mkdirSync(dirname(destino), { recursive: true });
+            await sharp(origen).flatten({ background: "#ffffff" }).jpeg({ quality: 85 }).toFile(destino);
+        }
+        return `/${nombre}`;
+    }
+    return esJpgPng(d.imagen) ? d.imagen : "";
+}
+
+async function archivoProductos(entradas, destino) {
+    const absoluta = (u) => (u ? new URL(u, `${SITIO}/`).href : "");
+    const meta = destino === "meta";
+    const items = [];
+    for (const e of entradas) {
+        const d = e.data;
+        const precio = Number(d.precio) || 0;
+        if (d.agotado || precio <= 0 || !esFotoProducto(d.imagen)) continue;
+        const foto = meta ? await fotoJpg(d) : d._img || (/\.avif(\?|$)/i.test(d.imagen) ? "" : d.imagen);
+        if (!foto) continue;
+        const foto2 = d._img2 || d.imagen2;
+        const marca = d.marca || marcaDe(d.titulo);
+        const campos = [
+            ["g:id", idDe(e)],
+            ["g:title", textoPlano(d.titulo, 150)],
+            ["g:description", textoPlano(d.descripcion, 5000) || d.titulo],
+            ["g:link", SITIO + d._url],
+            ["g:image_link", absoluta(foto)],
+            !meta && foto2 && foto2 !== foto && esFotoProducto(d.imagen2) ? ["g:additional_image_link", absoluta(foto2)] : null,
+            ["g:availability", meta ? "in stock" : "in_stock"],
+            ["g:price", `${precio.toFixed(2)} USD`],
+            ["g:condition", "new"],
+            marca ? ["g:brand", marca] : meta ? ["g:brand", "Genérico"] : ["g:identifier_exists", "no"],
+            ["g:product_type", NOMBRES_CATEGORIA[d.categoria]],
+        ].filter((c) => c && c[1]);
+        items.push(`    <item>\n${campos.map(([k, v]) => `      <${k}>${xml(v)}</${k}>`).join("\n")}\n    </item>`);
+    }
+    const archivo = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">
+  <channel>
+    <title>${xml(TIENDA.nombre)}</title>
+    <link>${SITIO}/</link>
+    <description>Productos disponibles en ${xml(TIENDA.nombre)}, Cuenca, Ecuador. Precios en USD con IVA incluido.</description>
+${items.join("\n")}
+  </channel>
+</rss>
+`;
+    return { archivo, cantidad: items.length };
+}
+
 // ---------- sitemap ----------
 
 function sitemap(entradas, generado, categorias) {
@@ -424,6 +566,7 @@ function sitemap(entradas, generado, categorias) {
     const urls = [
         `  <url>\n    <loc>${SITIO}/</loc>\n    <lastmod>${generado.slice(0, 10)}</lastmod>\n  </url>`,
         ...categorias.map((slug) => `  <url>\n    <loc>${SITIO}/c/${slug}/</loc>\n    <lastmod>${generado.slice(0, 10)}</lastmod>\n  </url>`),
+        ...Object.keys(PAGINAS).map((slug) => `  <url>\n    <loc>${SITIO}/${slug}/</loc>\n    <lastmod>${generado.slice(0, 10)}</lastmod>\n  </url>`),
         ...entradas.map((e) => `  <url>\n    <loc>${escapeHtml(SITIO + e.data._url)}</loc>\n    <lastmod>${fecha(e.actualizado)}</lastmod>\n  </url>`),
     ];
     return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`;
@@ -652,7 +795,8 @@ if (!ENTRADA) {
 const firmaDe = (data) => JSON.stringify(data);
 const usadas = new Set();
 // Los descontinuados sin stock no se publican: ni ficha, ni catálogo, ni sitemap.
-const ocultos = docs.filter((e) => ocultoEnWeb(e.data)).length;
+const borradores = docs.filter((e) => esBorrador(e.data)).length;
+const ocultos = docs.filter((e) => ocultoEnWeb(e.data)).length - borradores;
 const entradas = docs.filter((e) => !ocultoEnWeb(e.data)).map((e) => {
     const data = Object.fromEntries(CAMPOS.filter((c) => e.data[c] !== undefined && e.data[c] !== null).map((c) => [c, e.data[c]]));
     // Nombres todo en MAYÚSCULAS → formato normal (scripts/titulos.mjs). La dirección /p/ sale
@@ -684,13 +828,27 @@ for (const slug of categorias) {
     writeFileSync(join(SALIDA, "c", slug, "index.html"), html);
 }
 
+for (const [slug, pagina] of Object.entries(PAGINAS)) {
+    mkdirSync(join(SALIDA, slug), { recursive: true });
+    writeFileSync(join(SALIDA, slug, "index.html"), paginaFija(plantillaInicio, slug, pagina));
+}
+
 writeFileSync(join(SALIDA, "sitemap.xml"), sitemap(entradas, generado, categorias));
 writeFileSync(join(SALIDA, "llms.txt"), llmsTxt(categorias));
+const feeds = {};
+for (const destino of ["google", "meta"]) {
+    const { archivo, cantidad } = await archivoProductos(entradas, destino);
+    writeFileSync(join(SALIDA, `productos-${destino}.xml`), archivo);
+    feeds[destino] = cantidad;
+}
 
-console.log(`Catálogo: ${entradas.length} productos (fuente: ${fuente})${ocultos ? `; ${ocultos} descontinuados sin publicar` : ""}`);
+console.log(
+    `Catálogo: ${entradas.length} productos (fuente: ${fuente})${ocultos ? `; ${ocultos} descontinuados sin publicar` : ""}${borradores ? `; ${borradores} borradores sin publicar` : ""}`
+);
 console.log(
     `Fotos: ImgBB ${fotos.imgbbListas} de ${fotos.imgbb} servidas desde el dominio (${fotos.descargadas} descargadas ahora); ` +
         `IMAGENES ${fotos.locales} (${fotos.localesNuevas} procesadas ahora)${fotos.errores ? `; ${fotos.errores} con error` : ""}`
 );
+console.log(`Archivos de productos: Google ${feeds.google}, Meta ${feeds.meta} (productos-google.xml, productos-meta.xml)`);
 console.log(`Categorías: ${categorias.length} páginas (${categorias.join(", ")})`);
 console.log(`Sitio: ${copiados} archivos copiados + ${entradas.length} fichas en ${relative(process.cwd(), SALIDA) || "."}`);

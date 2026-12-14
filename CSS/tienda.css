@@ -1272,6 +1272,34 @@ html.sin-scroll {
     color: var(--verde);
 }
 
+.footer-ayuda {
+    margin-top: 10px;
+}
+
+/* ---------- Páginas de texto (/preguntas-frecuentes/…, ver JS/paginas.js) ---------- */
+
+.pagina-fija .faq-categoria {
+    margin: 24px auto;
+}
+
+.pagina-cierre {
+    max-width: 1200px;
+    margin: 32px auto 48px;
+    padding: 0 15px;
+    box-sizing: border-box;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 18px;
+}
+
+.pagina-cierre p {
+    margin: 0;
+    font-weight: 600;
+    font-size: var(--t-l);
+    color: var(--texto);
+}
+
 /* ---------- Página de producto ---------- */
 
 .migas {

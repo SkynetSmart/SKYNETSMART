@@ -24,6 +24,8 @@ const GALERIAS = {
 };
 // Página de categoría generada (/c/<slug>/): sin ruta en el hash, muestra esa categoría.
 const CATEGORIA_PAGINA = document.documentElement.dataset.categoria || null;
+// Página de texto generada (/preguntas-frecuentes/…): id de su sección; sin ruta en el hash, se muestra esa.
+const PAGINA_FIJA = document.documentElement.dataset.pagina || null;
 const TITULO_INICIAL = document.title;
 
 const CATEGORIAS = Object.fromEntries(
@@ -326,6 +328,7 @@ function leerRuta() {
     if (tipo === "marca" && resto[0]) return { tipo: "marca", q: dec(resto[0]) };
     // En una página de categoría, sin ruta (o con #contenido) se muestra su categoría; "#/" es el inicio.
     if (CATEGORIA_PAGINA && location.hash !== "#/") return { tipo: "categoria", categoria: CATEGORIA_PAGINA, sub: "todo" };
+    if (PAGINA_FIJA && location.hash !== "#/") return { tipo: "fija" };
     return { tipo: "inicio" };
 }
 
@@ -369,8 +372,14 @@ function renderRuta() {
     const ruta = leerRuta();
     cerrarSugerencias();
 
+    if (ruta.tipo === "fija") {
+        mostrarSolo(document.getElementById(PAGINA_FIJA));
+        marcarMenu(null);
+        return;
+    }
+
     if (ruta.tipo === "inicio") {
-        if (CATEGORIA_PAGINA) {
+        if (CATEGORIA_PAGINA || PAGINA_FIJA) {
             location.assign("/");
             return;
         }
@@ -568,7 +577,7 @@ document.addEventListener("click", (e) => {
 
     // Enlaces a categorías: son direcciones reales (/c/<slug>/) para que Google las siga.
     // En el inicio se abren sin recargar la página, con el router; en otras páginas, normal.
-    const enlaceCategoria = !CATEGORIA_PAGINA && !e.defaultPrevented && e.button === 0 && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) && e.target.closest('a[href^="/c/"]');
+    const enlaceCategoria = !CATEGORIA_PAGINA && !PAGINA_FIJA && !e.defaultPrevented && e.button === 0 && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) && e.target.closest('a[href^="/c/"]');
     const slugEnlace = enlaceCategoria && enlaceCategoria.getAttribute("href").match(/^\/c\/([a-z]+)\/$/)?.[1];
     if (slugEnlace && CATEGORIAS[slugEnlace]) {
         e.preventDefault();

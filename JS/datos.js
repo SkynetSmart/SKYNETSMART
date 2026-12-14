@@ -39,9 +39,10 @@ export async function cargarProductos() {
     return snap.docs.map((d) => ({ docId: d.id, data: d.data() })).filter((e) => !ocultoEnWeb(e.data));
 }
 
-// "Descontinuado" (estado_web, se marca en admin): no se muestra mientras no haya stock.
-// Misma regla en scripts/generar-catalogo.mjs, que lo deja fuera del catálogo publicado.
-export const ocultoEnWeb = (data) => Boolean(data.agotado) && data.estado_web === "descontinuado";
+// No se muestran: "Descontinuado" sin stock (estado_web, se marca en admin) y los borradores
+// (esBorrador: creados desde el Excel de CAOS, sin foto ni descripción todavía).
+// Misma regla en scripts/generar-catalogo.mjs, que los deja fuera del catálogo publicado.
+export const ocultoEnWeb = (data) => data.esBorrador === true || (Boolean(data.agotado) && data.estado_web === "descontinuado");
 
 // Mismo criterio de identificador que normalizarProducto()
 export const idDe = (e) => String(e.data.codigo_caos || e.data.codigoInterno || e.docId);
@@ -54,17 +55,17 @@ export async function buscarEnFirestore(id) {
     if (!isNaN(id)) consultas.push(query(ref, where("codigoInterno", "==", Number(id)), limit(1)));
     for (const q of consultas) {
         const snap = await getDocs(q);
-        if (!snap.empty) return { docId: snap.docs[0].id, data: snap.docs[0].data() };
+        if (!snap.empty) return ocultoEnWeb(snap.docs[0].data()) ? null : { docId: snap.docs[0].id, data: snap.docs[0].data() };
     }
     const d = await getDoc(doc(db, "productos", id));
-    return d.exists() ? { docId: d.id, data: d.data() } : null;
+    return d.exists() && !ocultoEnWeb(d.data()) ? { docId: d.id, data: d.data() } : null;
 }
 
 // Relacionados sin catálogo (respaldo): hasta 20 de la misma categoría.
 export async function relacionadosEnFirestore(categoria) {
     const { collection, getDocs, query, where, limit, db } = await firestore();
     const snap = await getDocs(query(collection(db, "productos"), where("categoria", "==", categoria), limit(20)));
-    return snap.docs.map((d) => ({ docId: d.id, data: d.data() }));
+    return snap.docs.map((d) => ({ docId: d.id, data: d.data() })).filter((e) => !ocultoEnWeb(e.data));
 }
 
 // Una sola lectura: el documento actual, para corregir precio o stock si cambiaron

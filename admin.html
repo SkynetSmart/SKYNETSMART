@@ -2,222 +2,256 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
     <title>Panel de Administración - Skynet Smart</title>
     <style>
-        body { font-family: Arial; padding: 50px; background-color: #f4f4f4; }
-        .caja { background: white; padding: 20px; border-radius: 8px; max-width: 500px; margin: auto; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
-        input, textarea, select, button { width: 100%; margin-bottom: 15px; padding: 10px; box-sizing: border-box; font-family: Arial; }
-        textarea { height: 100px; resize: none; }
-        button { background: #007bff; color: white; border: none; cursor: pointer; font-weight: bold; transition: 0.3s; }
+        * { box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; margin: 0; padding: 12px; background: #f4f4f4; color: #222; }
+        @media (min-width: 700px) { body { padding: 24px 40px; } }
+        input, textarea, select, button { width: 100%; margin-bottom: 12px; padding: 10px; font: inherit; font-size: 15px; }
+        textarea { height: 110px; resize: vertical; }
+        button { background: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; transition: background 0.2s; }
         button:hover { background: #0056b3; }
-        hr { border: 0; border-top: 2px dashed #ccc; margin: 30px 0; }
-        .etiqueta-foto { font-size: 14px; font-weight: bold; color: #333; margin-bottom: 5px; display: block; }
-        
+        button:disabled { background: #6c757d; cursor: wait; }
+        label { display: block; font-size: 14px; font-weight: bold; margin-bottom: 5px; }
+        h2 { margin-top: 0; }
+        .nota { font-size: 13px; color: #555; margin: -6px 0 12px; line-height: 1.4; }
+        .panel { background: #fff; max-width: 960px; margin: 24px auto; padding: 20px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.08); }
+        .panel.angosto { max-width: 560px; }
+        .barra { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; background: #111; color: #fff; padding: 10px 16px; border-radius: 8px; max-width: 960px; margin: 0 auto; }
+        .barra a { color: #00cc66; font-weight: bold; }
+        .barra button { width: auto; margin: 0; padding: 8px 14px; background: #dc3545; }
+        .aviso { background: #e8f7ee; border: 1px solid #00cc66; border-radius: 6px; padding: 10px; margin: 10px 0; line-height: 1.5; }
+        .fila { display: flex; flex-wrap: wrap; gap: 10px; }
+        .fila > * { flex: 1 1 200px; }
+        .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+        .chips button { width: auto; margin: 0; padding: 6px 10px; background: #eef2f7; color: #222; border: 1px solid #ccd; font-weight: normal; }
+        .chips button.activo { background: #2f80ed; color: #fff; border-color: #2f80ed; }
+        .tabla-scroll { max-height: 600px; overflow-y: auto; border: 1px solid #ddd; }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th { position: sticky; top: 0; background: #f0f4fa; text-align: left; padding: 8px; }
+        td { padding: 6px; border-top: 1px solid #eee; vertical-align: middle; }
+        td button, td select { width: auto; margin: 0; padding: 6px 10px; }
+        .etiqueta { display: inline-block; font-size: 11px; font-weight: bold; padding: 1px 6px; border-radius: 10px; margin-left: 4px; }
+        .e-borrador { background: #fff3cd; color: #856404; }
+        .e-agotado { background: #f8d7da; color: #842029; }
+        .e-pedido { background: #dbe8fb; color: #1d5a9e; }
+        .e-destacado { background: #fff0c2; color: #7a5b00; }
+        .ok { color: #1e7e34; } .error { color: #dc3545; } .revisar { color: #dc3545; font-weight: bold; }
+        details { margin: 8px 0; } summary { cursor: pointer; font-weight: bold; }
+        dialog { width: min(720px, 96vw); max-height: 92vh; border: none; border-radius: 10px; padding: 20px; box-shadow: 0 10px 40px rgba(0,0,0,0.3); }
+        dialog::backdrop { background: rgba(0,0,0,0.45); }
+        .fotos { display: flex; gap: 16px; flex-wrap: wrap; }
+        .fotos > div { flex: 1 1 220px; }
+        .fotos img { width: 100%; height: 160px; object-fit: contain; background: #f6f6f6; border: 1px solid #ddd; border-radius: 6px; margin-bottom: 6px; }
+        .botones { display: flex; gap: 10px; flex-wrap: wrap; }
+        .botones button { flex: 1 1 160px; }
+        .btn-peligro { background: #dc3545; } .btn-peligro:hover { background: #a71d2a; }
+        .btn-gris { background: #6c757d; } .btn-gris:hover { background: #545b62; }
+        .btn-verde { background: #28a745; } .btn-verde:hover { background: #1e7e34; }
     </style>
-
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
 <body>
 
-    <div id="login-box" style="max-width: 400px; margin: 100px auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); text-align: center;">
+<form id="login-box" class="panel angosto" style="margin-top: 80px; text-align: center;" hidden>
     <h2>🔒 Acceso Restringido - Skynet Smart</h2>
-    <input type="email" id="login-email" placeholder="Correo de Usuario" style="width: 100%; padding: 10px; margin-bottom: 15px; box-sizing: border-box;">
-    <input type="password" id="login-pass" placeholder="Contraseña" style="width: 100%; padding: 10px; margin-bottom: 15px; box-sizing: border-box;">
-    <button id="btn-login" style="width: 100%; padding: 10px; background: #111; color: #00cc66; border: none; font-weight: bold; cursor: pointer; font-size: 16px;">Iniciar Sesión</button>
-    <p id="login-error" style="color: red; margin-top: 15px; display: none; font-weight: bold;">❌ Credenciales incorrectas.</p>
-</div>
+    <input type="email" id="login-email" placeholder="Correo de Usuario" autocomplete="username">
+    <input type="password" id="login-pass" placeholder="Contraseña" autocomplete="current-password">
+    <button id="btn-login" type="submit" style="background: #111; color: #00cc66;">Iniciar Sesión</button>
+    <p id="login-error" class="error" style="display: none; font-weight: bold;">❌ Credenciales incorrectas.</p>
+</form>
 
-<div id="admin-content" style="display: none;">
-    <div style="text-align: right; padding: 10px 50px;">
-        <button id="btn-logout" style="background: #dc3545; color: white; border: none; padding: 10px 15px; cursor: pointer; font-weight: bold; border-radius: 5px;">🚪 Cerrar Sesión</button>
+<div id="admin-content" hidden>
+    <div class="barra">
+        <span>⚙️ <b>Panel Skynet Smart</b> <small id="ultima-publicacion"></small></span>
+        <a href="https://github.com/SkynetSmart/SKYNETSMART/actions/workflows/publicar.yml" target="_blank" rel="noopener">🚀 Publicar ahora en la web</a>
+        <button id="btn-logout" type="button">🚪 Cerrar Sesión</button>
     </div>
 
-
-
-<div class="caja">
-    <h2 style="text-align: center;">🚀 Subir Nuevo Producto</h2>
-    
-    <input type="text" id="codigo_caos" placeholder="Código CAOS (Ej. 4357) - ¡Vital para sincronizar!">
-    <input type="text" id="idLimpio" placeholder="ID Web (Ej. teclado-genius-kb700) - Sin espacios">
-    
-    <input type="text" id="titulo" placeholder="Nombre del equipo (Ej. Lenovo IdeaPad)">
-    <input type="text" id="precio" placeholder="Precio (Ej. 550.00)">
-    <!-- Stock obligatorio: el producto nace con su disponibilidad real (no "agotado" por defecto).
-         Si el código está en CAOS, la próxima sincronización del Excel lo actualiza. -->
-    <label class="etiqueta-foto" for="stockNuevo">📦 Stock disponible (obligatorio):</label>
-    <input type="number" id="stockNuevo" min="0" step="1" inputmode="numeric" placeholder="Unidades en la tienda (0 si no hay)">
-    <select id="estadoSinStock" hidden>
-        <option value="" disabled selected>Sin stock: ¿qué mostrar en la web?</option>
-        <option value="agotado">Agotado (botón "Avísame cuando llegue")</option>
-        <option value="bajo_pedido">Bajo pedido (el cliente lo puede pedir)</option>
-    </select>
-    <textarea id="descripcion" placeholder="Descripción detallada separada por guiones (-)"></textarea>
-    
-    <select id="categoriaPrincipal">
-        <option value="" disabled selected>Selecciona Categoría Principal...</option>
-        <option value="computadoras">Computadoras</option>
-        <option value="celulares">Celulares & Tablets</option>
-        <option value="componentes">Componentes de PC</option>
-        <option value="accesorios">Accesorios</option>
-        <option value="perifericos">Periféricos</option>
-        <option value="impresoras">Impresoras</option>
-        <option value="suministros">Suministros de Impresión</option>
-        <option value="proteccion">Protección Eléctrica</option>
-        <option value="servicios">Servicios</option>
-        <option value="software">Software</option>
-        <option value="redes">Redes</option>
-        <option value="varios">Varios</option>
-    </select>
-
-    <!-- Subcategoría Dinámica -->
-<select id="subCategoria" disabled>
-    <option value="" disabled selected>Primero selecciona una Categoría Principal...</option>
-</select>
-    
-    <label class="etiqueta-foto">📸 Foto Principal (Máx 500KB):</label>
-    <input type="file" id="fotoProducto1" accept="image/*">
-    
-    <label class="etiqueta-foto">📸 Foto Secundaria (Efecto al pasar el mouse):</label>
-    <input type="file" id="fotoProducto2" accept="image/*">
-    
-    <button id="btnGuardar">Subir a la Base de Datos</button>
-
-    <hr>
-
-    <h3 style="text-align: center;">🔄 Sincronizar Stock (Excel CAOS)</h3>
-    <p style="font-size: 13px; color: #666; text-align: center;">Sube el Excel exportado de CAOS para actualizar stock y precios de forma automática.</p>
-    
-    <!-- NUEVO INTERRUPTOR DE REDONDEO -->
-    <div style="background: #fff3cd; padding: 10px; border-radius: 5px; border: 1px solid #ffeeba; margin-bottom: 15px; text-align: center;">
-        <label style="cursor: pointer; font-weight: bold; color: #856404;">
-            <input type="checkbox" id="checkRedondeo" checked> 
-            ⚙️ Forzar redondeo de precios hacia arriba (Eliminar centavos)
-        </label>
-        <p style="font-size: 11px; color: #856404; margin-top: 5px; margin-bottom: 0;">
-            Si desmarcas esta casilla, los precios se guardarán con sus centavos originales.
-        </p>
-    </div>
-    <!-- FIN NUEVO INTERRUPTOR -->
-
-    <input type="file" id="inputExcel" accept=".xlsx, .xls">
-    <button id="btnSincronizar" style="background: #28a745;">Actualizar Inventario</button>
-    <p id="estadoSincro" style="font-weight: bold; text-align: center; margin-top: 10px;"></p>
-    <!-- La web se vuelve a publicar sola cada 2 horas (8:17 a 18:17). Este enlace es para verlo ya. -->
-    <p id="publicarAhora" hidden style="text-align: center; margin-top: 8px; line-height: 1.5;">
-        La web mostrará estos cambios en la próxima publicación automática (cada 2 horas, de 8:17 a 18:17).<br>
-        ¿Los necesita ya? <a href="https://github.com/SkynetSmart/SKYNETSMART/actions/workflows/publicar.yml" target="_blank" rel="noopener" style="font-weight: bold;">Publicar ahora en la web</a>
+    <!-- Aparece después de cualquier cambio guardado. -->
+    <p id="publicarAhora" class="aviso" hidden style="max-width: 960px; margin: 10px auto;">
+        ✓ Cambios guardados. La web los muestra en la próxima publicación automática (una vez al día).
+        ¿Los necesita ya? <a href="https://github.com/SkynetSmart/SKYNETSMART/actions/workflows/publicar.yml" target="_blank" rel="noopener"><b>Publicar ahora en la web</b></a>
         y en GitHub pulse <b>Run workflow</b> (tarda unos 3 minutos).
     </p>
-</div>
 
-<!-- Qué muestra la web de cada producto sin stock. Guarda el campo estado_web:
-     "bajo_pedido" o "descontinuado" (sin campo = agotado normal). Solo cuenta mientras
-     el producto está agotado: si CAOS vuelve a traer stock, la web lo muestra disponible. -->
-<section id="estado-agotados" style="margin: 40px auto 0; max-width: 960px; padding: 20px; border: 2px solid #2f80ed; border-radius: 10px; background: #fff; color: #222;">
-    <h2 style="margin-top: 0;">📦 Productos sin stock: ¿qué mostrar en la web?</h2>
-    <ul style="line-height: 1.6; padding-left: 20px;">
-        <li><b>Agotado:</b> se ve gris, con el botón "Avísame cuando llegue".</li>
-        <li><b>Bajo pedido:</b> se ve normal, con "Bajo pedido" en azul. El cliente puede agregarlo al carrito o consultar por WhatsApp.</li>
-        <li><b>Descontinuado:</b> desaparece de la web mientras no haya stock.</li>
-        <li><b>Disponible:</b> solo para productos que no se actualizan con CAOS. Si el producto sí está en CAOS, corrija ahí el stock y vuelva a sincronizar.</li>
-    </ul>
-    <button id="btn-cargar-agotados" style="background: #2f80ed;">Cargar productos sin stock</button>
-    <div id="panel-agotados" hidden>
-        <div style="display: flex; gap: 10px;">
-            <input type="search" id="filtro-agotados" placeholder="Buscar por nombre, código o categoría…" style="flex: 2;">
-            <select id="filtro-estado" style="flex: 1;">
-                <option value="">Todos</option>
-                <option value="agotado">Solo "Agotado"</option>
-                <option value="bajo_pedido">Solo "Bajo pedido"</option>
-                <option value="descontinuado">Solo "Descontinuado"</option>
-            </select>
+    <!-- ============ 1. EXCEL DE CAOS ============ -->
+    <section class="panel" id="excel-caos">
+        <h2>📥 Excel de CAOS</h2>
+        <p class="nota">Suba el Excel exportado de CAOS una sola vez y use los dos botones.</p>
+        <input type="file" id="inputExcel" accept=".xlsx, .xls">
+        <div style="background: #fff3cd; padding: 10px; border-radius: 5px; border: 1px solid #ffeeba; margin-bottom: 12px;">
+            <label style="cursor: pointer; color: #856404; margin: 0;">
+                <input type="checkbox" id="checkRedondeo" checked style="width: auto; margin: 0 6px 0 0;">
+                ⚙️ Forzar redondeo de precios hacia arriba (Eliminar centavos)
+            </label>
+            <p style="font-size: 12px; color: #856404; margin: 5px 0 0;">Si desmarca esta casilla, los precios se guardan con sus centavos originales.</p>
         </div>
-        <p id="resumen-agotados" style="font-weight: bold; margin: 0 0 10px;"></p>
-        <div style="max-height: 600px; overflow-y: auto; border: 1px solid #ddd;">
-            <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
-                <thead style="position: sticky; top: 0; background: #f0f4fa;">
-                    <tr><th style="padding: 8px; width: 56px;"></th><th style="padding: 8px; text-align: left;">Producto</th><th style="padding: 8px; width: 190px; text-align: left;">En la web</th></tr>
-                </thead>
-                <tbody id="tabla-agotados"></tbody>
-            </table>
+        <div class="fila">
+            <button id="btnSincronizar" type="button" class="btn-verde">🔄 Actualizar stock y precios</button>
+            <button id="btn-auditar" type="button" style="background: #ff9900;">📊 Ver productos que faltan en la web</button>
         </div>
-        <p style="font-size: 13px; color: #555; margin-top: 10px;">Cada cambio se guarda al momento. La web lo muestra en la próxima publicación automática (cada 2 horas, de 8:17 a 18:17) o con
-            <a href="https://github.com/SkynetSmart/SKYNETSMART/actions/workflows/publicar.yml" target="_blank" rel="noopener">Publicar ahora en la web</a> → <b>Run workflow</b>.</p>
-    </div>
-</section>
+        <p id="estadoSincro" style="font-weight: bold;"></p>
+        <div id="reporte-sincro"></div>
 
-<section id="herramienta-caos" style="margin-top: 40px; padding: 20px; border: 2px solid #00cc66; border-radius: 10px; background-color: #111; color: white;">
-    <h2>🔄 Vinculador Inteligente CAOS</h2>
-    <p>Sube el archivo Excel exportado de CAOS para vincular los códigos con los productos de la web.</p>
-    
-    <input type="file" id="archivo-caos" accept=".xlsx, .xls" style="margin-bottom: 20px;">
-    <button id="btn-procesar-caos" style="background-color: #00cc66; color: black; font-weight: bold; padding: 10px 20px; border: none; cursor: pointer;">Analizar y Buscar Coincidencias</button>
-
-    <div id="resultados-cruce" style="margin-top: 20px; max-height: 400px; overflow-y: auto; display: none;">
-        <table style="width: 100%; text-align: left; border-collapse: collapse;">
-            <thead>
-                <tr style="border-bottom: 1px solid #00cc66;">
-                    <th>Producto en Firebase (Web)</th>
-                    <th>Sugerencia de CAOS (Excel)</th>
-                    <th>Código CAOS</th>
-                    <th>Vincular</th>
-                </tr>
-            </thead>
-            <tbody id="tabla-coincidencias">
-                </tbody>
-        </table>
-        <button id="btn-guardar-vinculos" style="margin-top: 20px; background-color: #ff3333; color: white; padding: 10px; border: none; cursor: pointer; width: 100%;">
-            ⚠️ Confirmar y Guardar Vínculos en Firebase
-        </button>
-    </div>
-</section>
-
-<section id="auditoria-inventario" style="margin-top: 40px; padding: 20px; border: 2px solid #ff9900; border-radius: 10px; background-color: #fff; color: #333;">
-    <h2>📊 Auditoría de Inventario (Faltantes en la Web)</h2>
-    <p>Sube tu Excel de CAOS. El sistema cruzará los datos y te dirá exactamente qué productos tienes en bodega pero que <strong>aún no has subido a la página web</strong>.</p>
-    
-    <input type="file" id="archivo-auditoria" accept=".xlsx, .xls" style="margin-bottom: 20px;">
-    <button id="btn-auditar" style="background-color: #ff9900; color: white; padding: 10px 20px; border: none; cursor: pointer; font-weight: bold; width: 100%;">Generar Reporte de Faltantes</button>
-    
-    <div id="resultados-auditoria" style="margin-top: 20px; display: none;">
-        <p id="resumen-auditoria" style="font-weight: bold; font-size: 16px; color: #d9534f;"></p>
-        
-        <div style="margin: 10px 0; display: flex; gap: 10px;">
-            <button id="btn-marcar-todos" style="padding: 5px 10px; cursor: pointer; background-color: #eee; color: #333; border: 1px solid #ccc;">☑️ Marcar Todos</button>
-            <button id="btn-desmarcar-todos" style="padding: 5px 10px; cursor: pointer; background-color: #eee; color: #333; border: 1px solid #ccc;">🔲 Desmarcar Todos</button>
+        <div id="resultados-auditoria" hidden>
+            <p id="resumen-auditoria" style="font-weight: bold;"></p>
+            <div class="chips">
+                <button id="btn-marcar-todos" type="button">☑️ Marcar todos</button>
+                <button id="btn-desmarcar-todos" type="button">🔲 Desmarcar todos</button>
+            </div>
+            <div class="tabla-scroll" style="max-height: 400px;">
+                <table>
+                    <thead><tr><th style="width: 50px;">Subir</th><th>Código CAOS</th><th>Descripción del producto</th><th>Stock</th></tr></thead>
+                    <tbody id="tabla-faltantes"></tbody>
+                </table>
+            </div>
+            <button id="btn-subida-masiva" type="button" style="margin-top: 12px; background: #00cc66; color: #000;">📝 Crear borradores seleccionados</button>
+            <p class="nota">Los borradores <b>no se muestran en la web</b>. Complételos (foto, descripción y categoría) en <b>Editar productos → 📝 Borradores</b> y márquelos "Publicar en la web".</p>
         </div>
+    </section>
 
-        <div style="max-height: 400px; overflow-y: auto; margin-top: 15px;">
-            <table style="width: 100%; text-align: left; border-collapse: collapse; border: 1px solid #ddd;">
-                <thead>
-                    <tr style="background-color: #f8f9fa; border-bottom: 2px solid #ccc;">
-                        <th style="padding: 10px; text-align: center;">Subir</th>
-                        <th style="padding: 10px;">Código CAOS</th>
-                        <th style="padding: 10px;">Descripción del Producto</th>
-                        <th style="padding: 10px;">Stock Físico</th>
-                    </tr>
-                </thead>
-                <tbody id="tabla-faltantes">
-                    </tbody>
-            </table>
+    <!-- ============ 2. SUBIR NUEVO PRODUCTO ============ -->
+    <section class="panel angosto" id="nuevo">
+        <h2 style="text-align: center;">🚀 Subir Nuevo Producto</h2>
+
+        <input type="text" id="codigo_caos" placeholder="Código CAOS (Ej. 4357) - ¡Vital para sincronizar!">
+        <input type="text" id="titulo" placeholder="Nombre del equipo (Ej. Laptop Lenovo IdeaPad Slim 3 Core i5)">
+        <input type="text" id="idLimpio" placeholder="ID Web (se llena solo con el nombre)">
+        <input type="text" id="marca" list="lista-marcas" placeholder="Marca (Ej. Lenovo). Se sugiere sola con el nombre">
+        <input type="text" id="precio" placeholder="Precio con IVA (Ej. 550.00)">
+        <!-- Stock obligatorio: el producto nace con su disponibilidad real (no "agotado" por defecto).
+             Si el código está en CAOS, la próxima sincronización del Excel lo actualiza. -->
+        <label for="stockNuevo">📦 Stock disponible (obligatorio):</label>
+        <input type="number" id="stockNuevo" min="0" step="1" inputmode="numeric" placeholder="Unidades en la tienda (0 si no hay)">
+        <select id="estadoSinStock" hidden>
+            <option value="" disabled selected>Sin stock: ¿qué mostrar en la web?</option>
+            <option value="agotado">Agotado (botón "Avísame cuando llegue")</option>
+            <option value="bajo_pedido">Bajo pedido (el cliente lo puede pedir)</option>
+        </select>
+        <textarea id="descripcion" placeholder="Descripción detallada separada por guiones (-)"></textarea>
+        <select id="categoriaPrincipal"></select>
+        <select id="subCategoria" disabled>
+            <option value="" disabled selected>Primero selecciona una Categoría Principal...</option>
+        </select>
+
+        <label for="fotoProducto1">📸 Foto Principal (Máx 500KB):</label>
+        <input type="file" id="fotoProducto1" accept="image/*">
+        <label for="fotoProducto2">📸 Foto Secundaria (Efecto al pasar el mouse):</label>
+        <input type="file" id="fotoProducto2" accept="image/*">
+
+        <button id="btnGuardar" type="button">Subir a la Base de Datos</button>
+    </section>
+
+    <!-- ============ 3. EDITAR PRODUCTOS ============ -->
+    <section class="panel" id="editar">
+        <h2>✏️ Editar productos</h2>
+        <p class="nota">Cambie nombre, marca, precio, stock, fotos, categoría o descripción; marque productos como ⭐ destacados del inicio; publique borradores o elimine productos.</p>
+        <button id="btn-cargar-editar" type="button" style="background: #2f80ed;">Cargar productos</button>
+        <div id="panel-editar" hidden>
+            <p id="salud-resumen" style="font-weight: bold; margin: 0 0 8px;"></p>
+            <div id="salud" class="chips"></div>
+            <input type="search" id="buscar-editar" placeholder="Buscar por nombre, código o marca…">
+            <p id="resumen-editar" class="nota" style="margin: 0 0 8px;"></p>
+            <div class="tabla-scroll">
+                <table>
+                    <thead><tr><th style="width: 56px;"></th><th>Producto</th><th style="width: 90px;"></th></tr></thead>
+                    <tbody id="tabla-editar"></tbody>
+                </table>
+            </div>
         </div>
-        
-        <button id="btn-subida-masiva" style="margin-top: 20px; background-color: #00cc66; color: black; font-weight: bold; padding: 15px; border: none; cursor: pointer; width: 100%; font-size: 16px;">
-            🚀 Crear Borradores Seleccionados en Firebase
-        </button>
-    </div>
-</section>
-</section>
+    </section>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <dialog id="dlg-editar">
+        <form id="form-editar">
+            <h2 id="ed-titulo-dlg" style="margin-bottom: 6px;">Editar producto</h2>
+            <p id="ed-info" class="nota" style="margin-top: 0;"></p>
+            <div id="ed-borrador" class="aviso" style="background: #fff3cd; border-color: #ffc107;" hidden>
+                📝 <b>Borrador:</b> no se muestra en la web. Póngale foto, descripción y categoría.
+                <label style="margin: 8px 0 0; cursor: pointer;"><input type="checkbox" id="ed-publicar" style="width: auto; margin: 0 6px 0 0;">Publicar en la web al guardar</label>
+            </div>
+            <div class="fila">
+                <div><label for="ed-codigo">Código CAOS</label><input type="text" id="ed-codigo"></div>
+                <div><label for="ed-marca">Marca</label><input type="text" id="ed-marca" list="lista-marcas"><p class="nota" id="ed-sugerida"></p></div>
+            </div>
+            <label for="ed-titulo">Nombre</label>
+            <input type="text" id="ed-titulo" required>
+            <p class="nota">Los nombres en MAYÚSCULAS se muestran en la web en formato normal.</p>
+            <div class="fila">
+                <div><label for="ed-precio">Precio con IVA (USD)</label><input type="number" id="ed-precio" min="0" step="0.01"><p class="nota">La sincronización con CAOS lo reemplaza.</p></div>
+                <div>
+                    <label for="ed-stock">Stock (unidades)</label><input type="number" id="ed-stock" min="0" step="1" inputmode="numeric">
+                    <select id="ed-sinstock" hidden>
+                        <option value="agotado">Sin stock: Agotado</option>
+                        <option value="bajo_pedido">Sin stock: Bajo pedido</option>
+                        <option value="descontinuado">Sin stock: Descontinuado (no se muestra)</option>
+                    </select>
+                    <p class="nota">Si el producto está en CAOS, la sincronización lo reemplaza.</p>
+                </div>
+            </div>
+            <div class="fila">
+                <div><label for="ed-cat">Categoría</label><select id="ed-cat"></select></div>
+                <div><label for="ed-sub">Subcategoría</label><select id="ed-sub"></select></div>
+            </div>
+            <label for="ed-desc">Descripción</label>
+            <textarea id="ed-desc"></textarea>
+            <div class="fotos">
+                <div><label for="ed-foto1">Foto principal</label><img id="ed-img1" alt=""><input type="file" id="ed-foto1" accept="image/*"></div>
+                <div><label for="ed-foto2">Segunda foto</label><img id="ed-img2" alt=""><input type="file" id="ed-foto2" accept="image/*"></div>
+            </div>
+            <label style="cursor: pointer;"><input type="checkbox" id="ed-destacado" style="width: auto; margin: 0 6px 0 0;">⭐ Destacado en el inicio (se muestran hasta 6, solo si tienen stock)</label>
+            <p id="ed-estado" style="font-weight: bold; min-height: 1.2em;"></p>
+            <div class="botones">
+                <button id="ed-guardar" type="submit" class="btn-verde">💾 Guardar cambios</button>
+                <button id="ed-cerrar" type="button" class="btn-gris">Cerrar</button>
+                <button id="ed-eliminar" type="button" class="btn-peligro">🗑️ Eliminar producto</button>
+            </div>
+        </form>
+    </dialog>
 
+    <!-- ============ 4. PRODUCTOS SIN STOCK ============ -->
+    <!-- Qué muestra la web de cada producto sin stock. Guarda el campo estado_web:
+         "bajo_pedido" o "descontinuado" (sin campo = agotado normal). Solo cuenta mientras
+         el producto está agotado: si CAOS vuelve a traer stock, la web lo muestra disponible. -->
+    <section class="panel" id="estado-agotados" style="border: 2px solid #2f80ed;">
+        <h2>📦 Productos sin stock: ¿qué mostrar en la web?</h2>
+        <ul style="line-height: 1.6; padding-left: 20px;">
+            <li><b>Agotado:</b> se ve gris, con el botón "Avísame cuando llegue".</li>
+            <li><b>Bajo pedido:</b> se ve normal, con "Bajo pedido" en azul. El cliente puede agregarlo al carrito o consultar por WhatsApp.</li>
+            <li><b>Descontinuado:</b> desaparece de la web mientras no haya stock.</li>
+            <li><b>Disponible:</b> solo para productos que no se actualizan con CAOS. Si el producto sí está en CAOS, corrija ahí el stock y vuelva a sincronizar.</li>
+        </ul>
+        <button id="btn-cargar-agotados" type="button" style="background: #2f80ed;">Cargar productos sin stock</button>
+        <div id="panel-agotados" hidden>
+            <div class="fila">
+                <input type="search" id="filtro-agotados" placeholder="Buscar por nombre, código o categoría…" style="flex: 2 1 260px;">
+                <select id="filtro-estado">
+                    <option value="">Todos</option>
+                    <option value="agotado">Solo "Agotado"</option>
+                    <option value="bajo_pedido">Solo "Bajo pedido"</option>
+                    <option value="descontinuado">Solo "Descontinuado"</option>
+                </select>
+            </div>
+            <p id="resumen-agotados" style="font-weight: bold; margin: 0 0 10px;"></p>
+            <div class="tabla-scroll">
+                <table>
+                    <thead><tr><th style="width: 56px;"></th><th>Producto</th><th style="width: 190px;">En la web</th></tr></thead>
+                    <tbody id="tabla-agotados"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <datalist id="lista-marcas"></datalist>
 </div>
 
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
-    import { getFirestore, writeBatch, doc, setDoc, collection, query, where, getDocs, updateDoc, deleteField } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
-    // IMPORTACIÓN NUEVA PARA EL LOGIN
+    import { getFirestore, writeBatch, doc, setDoc, collection, query, where, getDocs, getDoc, updateDoc, deleteField, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
     import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+    import { MARCAS, marcaDe } from "./JS/marcas.js";
 
     const firebaseConfig = {
         apiKey: "AIzaSyDawRJ_UEd60LCwxD3Lk-eZsmMffpjWXlg",
@@ -231,202 +265,518 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
-    const auth = getAuth(app); // INICIALIZAR SEGURIDAD
-
-    // LÓGICA DE CONTROL DE ACCESO
-    const loginBox = document.getElementById('login-box');
-    const adminContent = document.getElementById('admin-content');
-    const btnLogin = document.getElementById('btn-login');
-
-    // Revisa si hay alguien autorizado
-    onAuthStateChanged(auth, (user) => {
-        if (user) {
-            loginBox.style.display = 'none';
-            adminContent.style.display = 'block';
-        } else {
-            loginBox.style.display = 'block';
-            adminContent.style.display = 'none';
-        }
-    });
-
-    // Acción de Iniciar Sesión
-    btnLogin.addEventListener('click', async () => {
-        const email = document.getElementById('login-email').value.trim();
-        const pass = document.getElementById('login-pass').value.trim();
-        const errorMsg = document.getElementById('login-error');
-        
-        if (!email || !pass) return;
-
-        btnLogin.innerText = "⏳ Verificando...";
-        btnLogin.disabled = true;
-
-        try {
-            await signInWithEmailAndPassword(auth, email, pass);
-            errorMsg.style.display = 'none';
-        } catch (error) {
-            errorMsg.style.display = 'block';
-        } finally {
-            btnLogin.innerText = "Iniciar Sesión";
-            btnLogin.disabled = false;
-        }
-    });
-
-    // Acción de Cerrar Sesión
-    document.getElementById('btn-logout').addEventListener('click', () => {
-        signOut(auth);
-    });
+    const auth = getAuth(app);
+    const $ = (id) => document.getElementById(id);
 
     // =================================================================
-// MOTOR DE SUBCATEGORÍAS DINÁMICAS
-// =================================================================
+    // ACCESO
+    // =================================================================
+    onAuthStateChanged(auth, (user) => {
+        $("login-box").hidden = Boolean(user);
+        $("admin-content").hidden = !user;
+        if (user) mostrarUltimaPublicacion();
+    });
 
-// 1. Definimos las listas exactas según tu estándar
-const mapaSubcategorias = {
-    perifericos: [
-        { valor: "monitores", texto: "Monitores" },
-        { valor: "teclados", texto: "Teclados" },
-        { valor: "mouses", texto: "Mouses" },
-        { valor: "camaras", texto: "Cámaras" },
-        { valor: "audio-domotica", texto: "Audio" },
-        { valor: "almacenamiento-extra", texto: "Almacenamiento Extra (Flash/MicroSD)" },
-        { valor: "accesorios-varios", texto: "Accesorios Varios" }
-    ],
-    componentes: [
-        { valor: "mainboard", texto: "Mainboard" },
-        { valor: "almacenamiento", texto: "Almacenamiento (HDD/SSD/M.2)" },
-        { valor: "procesador", texto: "Procesador" },
-        { valor: "tarjetavideo", texto: "Tarjeta de Video" },
-        { valor: "ram", texto: "Memoria RAM" },
-        { valor: "case", texto: "Case / Gabinete" },
-        { valor: "fuente", texto: "Fuente de Poder" },
-        { valor: "refrigeracion", texto: "Refrigeración / Coolers" }
-    ],
-    suministros: [
-        { valor: "Tinta", texto: "Tinta" },
-        { valor: "Laser", texto: "Láser (Tóner)" },
-        { valor: "Termico", texto: "Térmico (Rollos/Etiquetas)" },
-        { valor: "Matricial", texto: "Matricial (Cintas/Ribbons)" }
-    ],
-    accesorios: [
-        { valor: "cargadores-cables", texto: "Cargadores y Cables de Carga" },
-        { valor: "cables-adaptadores", texto: "Cables y Adaptadores (Video/Datos)" },
-        { valor: "hubs-multipuertos", texto: "Hubs y Multipuertos" },
-        { valor: "fundas-mochilas", texto: "Fundas, Mochilas y Estuches" },
-        { valor: "almacenamiento-externo", texto: "Almacenamiento Externo" },
-        { valor: "repuestos-laptop", texto: "Repuestos para Laptop" },
-        { valor: "otros-accesorios", texto: "Otros Accesorios" }
-    ],
-    varios: [
-        { valor: "biometricos-seguridad", texto: "Biométricos y Seguridad" },
-        { valor: "punto-venta", texto: "Punto de Venta" },
-        { valor: "video-streaming", texto: "Video, Foto y Streaming" },
-        { valor: "telefonia", texto: "Telefonía IP" },
-        { valor: "soportes", texto: "Soportes y Ergonomía" },
-        { valor: "limpieza-repuestos", texto: "Limpieza y Repuestos" },
-        { valor: "wearables", texto: "Wearables" },
-        { valor: "otros-varios", texto: "Otros" }
-    ]
-};
+    // Es un <form>: también entra con Enter.
+    $("login-box").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const email = $("login-email").value.trim();
+        const pass = $("login-pass").value.trim();
+        const btn = $("btn-login");
+        if (!email || !pass) return;
+        btn.innerText = "⏳ Verificando...";
+        btn.disabled = true;
+        try {
+            await signInWithEmailAndPassword(auth, email, pass);
+            $("login-error").style.display = "none";
+        } catch (error) {
+            $("login-error").style.display = "block";
+        } finally {
+            btn.innerText = "Iniciar Sesión";
+            btn.disabled = false;
+        }
+    });
 
-// 2. Escuchamos cuando se cambia la categoría principal
-document.getElementById('categoriaPrincipal').addEventListener('change', function() {
-    const categoriaElegida = this.value;
-    const selectSub = document.getElementById('subCategoria');
-    
-    // Limpiamos el menú secundario
-    selectSub.innerHTML = '<option value="" disabled selected>Selecciona Subcategoría...</option>';
-    
-    // Si la categoría existe en nuestro mapa, llenamos la lista
-    if (mapaSubcategorias[categoriaElegida]) {
-        mapaSubcategorias[categoriaElegida].forEach(sub => {
-            const opcion = document.createElement('option');
-            opcion.value = sub.valor;   // El ID limpio para Firebase
-            opcion.textContent = sub.texto; // El texto bonito para leer
-            selectSub.appendChild(opcion);
-        });
-        selectSub.disabled = false; // Desbloqueamos el selector
-    } else {
-        // Para categorías que aún no tienen submenú (ej. Laptops, Celulares)
-        // Lo convertimos en un campo libre temporal, o le ponemos un valor general.
-        selectSub.innerHTML = '<option value="general" selected>General</option>';
-        selectSub.disabled = false;
+    $("btn-logout").addEventListener("click", () => signOut(auth));
+
+    // Fecha del catálogo publicado (lo escribe la publicación en catalogo.json).
+    async function mostrarUltimaPublicacion() {
+        try {
+            const r = await fetch("/catalogo.json", { cache: "no-store" });
+            const { generado } = await r.json();
+            const fecha = new Date(generado);
+            if (!isNaN(fecha)) $("ultima-publicacion").textContent = `· web publicada el ${fecha.toLocaleString("es-EC", { dateStyle: "medium", timeStyle: "short" })}`;
+        } catch {}
     }
-});
+
+    // =================================================================
+    // UTILIDADES COMPARTIDAS
+    // =================================================================
+    const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+    const sinTildes = (t) => String(t ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+    const slug = (t) => sinTildes(t).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    const codigoDe = (d) => String(d.codigo_caos ?? d.codigoInterno ?? "").trim();
+    const dinero = (n) => `$${(Number(n) || 0).toFixed(2)}`;
+    const sinFoto = (d) => !d.imagen || /logo/i.test(d.imagen);
+    const PLACEHOLDER_DESC = "detalles tecnicos proximamente";
+    const descripcionVacia = (t) => { const s = sinTildes(t).replace(/[^a-z0-9 ]/g, "").trim(); return s.length < 40 || s === PLACEHOLDER_DESC; };
+    const BORRAR = deleteField();
+
+    $("lista-marcas").innerHTML = MARCAS.map((m) => `<option value="${esc(m)}">`).join("");
+
+    function avisarPublicar() {
+        $("publicarAhora").hidden = false;
+    }
+
+    // Todos los productos, una lectura (unas 520) por visita al panel. "Volver a cargar" la repite.
+    // Cada entrada: { id: id del documento, d: datos }. Los cambios guardados se aplican aquí también.
+    let todos = null;
+    async function productos(recargar = false) {
+        if (!todos || recargar) {
+            const snap = await getDocs(collection(db, "productos"));
+            todos = snap.docs.map((s) => ({ id: s.id, d: s.data() }));
+        }
+        return todos;
+    }
+    function aplicar(p, cambios) {
+        for (const [k, v] of Object.entries(cambios)) {
+            if (v === BORRAR) delete p.d[k];
+            else p.d[k] = v;
+        }
+    }
 
     // API Key de ImgBB
-    const IMGBB_API_KEY = "738bb674c897aa72849a5d37301e8da3"; 
-
-    // --- FUNCIÓN PARA SUBIR FOTOS A IMGBB ---
+    const IMGBB_API_KEY = "738bb674c897aa72849a5d37301e8da3";
     async function subirAImgBB(archivo) {
         if (!archivo) return null;
         const formData = new FormData();
         formData.append("image", archivo);
-        const res = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, {
-            method: "POST",
-            body: formData
-        });
+        const res = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, { method: "POST", body: formData });
         const data = await res.json();
         return data.success ? data.data.url : null;
     }
 
-    // Con 0 unidades hay que elegir qué muestra la web (agotado o bajo pedido).
-    const inputStockNuevo = document.getElementById('stockNuevo');
-    const selectSinStock = document.getElementById('estadoSinStock');
-    inputStockNuevo.addEventListener('input', () => {
-        selectSinStock.hidden = !(inputStockNuevo.value !== '' && Number(inputStockNuevo.value) === 0);
+    // =================================================================
+    // CATEGORÍAS Y SUBCATEGORÍAS (iguales en Subir y Editar)
+    // =================================================================
+    const CATEGORIAS = [
+        ["computadoras", "Computadoras"], ["celulares", "Celulares & Tablets"], ["componentes", "Componentes de PC"],
+        ["accesorios", "Accesorios"], ["perifericos", "Periféricos"], ["impresoras", "Impresoras"],
+        ["suministros", "Suministros de Impresión"], ["proteccion", "Protección Eléctrica"], ["servicios", "Servicios"],
+        ["software", "Software"], ["redes", "Redes"], ["varios", "Varios"],
+    ];
+    // Los valores son los que ya usa la base (y la web para ordenar). No cambiarlos sin revisar JS/catalogo.js.
+    const mapaSubcategorias = {
+        computadoras: [
+            { valor: "laptops", texto: "Laptops" },
+            { valor: "escritorio", texto: "Computadoras de escritorio" },
+            { valor: "todo-en-uno", texto: "Todo en uno" },
+            { valor: "mini-pc", texto: "Mini PC" }
+        ],
+        celulares: [
+            { valor: "Celulares", texto: "Celulares" },
+            { valor: "Tablets", texto: "Tablets" }
+        ],
+        perifericos: [
+            { valor: "monitores", texto: "Monitores" },
+            { valor: "teclados", texto: "Teclados" },
+            { valor: "mouses", texto: "Mouses" },
+            { valor: "camaras", texto: "Cámaras" },
+            { valor: "audio-domotica", texto: "Audio" },
+            { valor: "almacenamiento-extra", texto: "Almacenamiento Extra (Flash/MicroSD)" },
+            { valor: "accesorios-varios", texto: "Accesorios Varios" }
+        ],
+        componentes: [
+            { valor: "mainboard", texto: "Mainboard" },
+            { valor: "almacenamiento", texto: "Almacenamiento (HDD/SSD/M.2)" },
+            { valor: "procesador", texto: "Procesador" },
+            { valor: "tarjetavideo", texto: "Tarjeta de Video" },
+            { valor: "ram", texto: "Memoria RAM" },
+            { valor: "case", texto: "Case / Gabinete" },
+            { valor: "fuente", texto: "Fuente de Poder" },
+            { valor: "refrigeracion", texto: "Refrigeración / Coolers" }
+        ],
+        impresoras: [
+            { valor: "Tinta", texto: "De tinta" },
+            { valor: "Laser", texto: "Láser" },
+            { valor: "Termica", texto: "Térmicas y de tickets" },
+            { valor: "Matricial", texto: "Matriciales" },
+            { valor: "Escaner", texto: "Escáneres" }
+        ],
+        suministros: [
+            { valor: "Tinta", texto: "Tinta" },
+            { valor: "Laser", texto: "Láser (Tóner)" },
+            { valor: "Termico", texto: "Térmico (Rollos/Etiquetas)" },
+            { valor: "Matricial", texto: "Matricial (Cintas/Ribbons)" }
+        ],
+        proteccion: [
+            { valor: "UPS", texto: "UPS" },
+            { valor: "Reguladores", texto: "Reguladores de voltaje" },
+            { valor: "Inversores", texto: "Inversores" },
+            { valor: "Baterías", texto: "Baterías" },
+            { valor: "Solar", texto: "Solar" },
+            { valor: "Generadores", texto: "Generadores" },
+            { valor: "Eléctrico", texto: "Material eléctrico" }
+        ],
+        redes: [
+            { valor: "Routers", texto: "Routers" },
+            { valor: "Switches", texto: "Switches" },
+            { valor: "Access Point", texto: "Access Point" },
+            { valor: "Repetidores", texto: "Repetidores" },
+            { valor: "Adaptadores", texto: "Adaptadores" },
+            { valor: "Cableado", texto: "Cableado y conectores" },
+            { valor: "Seguridad", texto: "Seguridad" },
+            { valor: "Telefonia IP", texto: "Telefonía IP" }
+        ],
+        accesorios: [
+            { valor: "cargadores-cables", texto: "Cargadores y Cables de Carga" },
+            { valor: "cables-adaptadores", texto: "Cables y Adaptadores (Video/Datos)" },
+            { valor: "hubs-multipuertos", texto: "Hubs y Multipuertos" },
+            { valor: "fundas-mochilas", texto: "Fundas, Mochilas y Estuches" },
+            { valor: "almacenamiento-externo", texto: "Almacenamiento Externo" },
+            { valor: "repuestos-laptop", texto: "Repuestos para Laptop" },
+            { valor: "otros-accesorios", texto: "Otros Accesorios" }
+        ],
+        varios: [
+            { valor: "biometricos-seguridad", texto: "Biométricos y Seguridad" },
+            { valor: "punto-venta", texto: "Punto de Venta" },
+            { valor: "video-streaming", texto: "Video, Foto y Streaming" },
+            { valor: "telefonia", texto: "Telefonía IP" },
+            { valor: "soportes", texto: "Soportes y Ergonomía" },
+            { valor: "limpieza-repuestos", texto: "Limpieza y Repuestos" },
+            { valor: "wearables", texto: "Wearables" },
+            { valor: "otros-varios", texto: "Otros" }
+        ]
+    };
+
+    function llenarCategorias(select, actual = "") {
+        select.innerHTML = `<option value="" disabled${actual ? "" : " selected"}>Selecciona Categoría Principal...</option>` +
+            CATEGORIAS.map(([v, t]) => `<option value="${v}"${v === actual ? " selected" : ""}>${t}</option>`).join("");
+    }
+    // Llena las subcategorías; si el producto tiene una que no está en la lista, se agrega para no perderla.
+    function llenarSubcategorias(select, categoria, actual = "") {
+        const lista = mapaSubcategorias[categoria] || [{ valor: "general", texto: "General" }];
+        const opciones = lista.slice();
+        if (actual && !opciones.some((o) => o.valor === actual)) opciones.unshift({ valor: actual, texto: `${actual} (actual)` });
+        select.innerHTML = `<option value="" disabled${actual ? "" : " selected"}>Selecciona Subcategoría...</option>` +
+            opciones.map((o) => `<option value="${esc(o.valor)}"${o.valor === actual ? " selected" : ""}>${esc(o.texto)}</option>`).join("");
+        if (!actual && lista.length === 1) select.value = lista[0].valor;
+        select.disabled = !categoria;
+    }
+
+    llenarCategorias($("categoriaPrincipal"));
+    $("categoriaPrincipal").addEventListener("change", (e) => llenarSubcategorias($("subCategoria"), e.target.value));
+
+    // =================================================================
+    // 1. EXCEL DE CAOS: SINCRONIZAR Y AUDITAR
+    // =================================================================
+    let excelLeido = null;
+    async function leerExcel() {
+        const file = $("inputExcel").files[0];
+        if (!file) {
+            alert("⚠️ Primero selecciona el archivo Excel exportado de CAOS.");
+            return null;
+        }
+        const clave = `${file.name}|${file.size}|${file.lastModified}`;
+        if (excelLeido?.clave !== clave) {
+            const workbook = XLSX.read(await file.arrayBuffer(), { type: "array" });
+            excelLeido = { clave, filas: XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]]) };
+        }
+        return excelLeido.filas;
+    }
+
+    // Analizamos el precio como TEXTO (4 decimales) para no depender
+    // de redondeos matemáticos que fallan con números como 999.0067.
+    // Los primeros 2 decimales = céntimos reales. Los últimos 2 = "código"
+    // que pone la compañera para indicar "sin céntimos" y SIEMPRE se ignoran.
+    function precioDesdeCAOS(pvp) {
+        const precioOriginal = parseFloat(pvp) || 0;
+        const partesPrecio = precioOriginal.toFixed(4).split(".");
+        const parteEntera = parseInt(partesPrecio[0], 10);
+        const centavosReales = parseInt(partesPrecio[1].substring(0, 2), 10);
+        if ($("checkRedondeo").checked && precioOriginal > 0) {
+            // Si no hay céntimos reales, se queda en el entero.
+            // Si hay céntimos reales (aunque sea 1), sube al dólar/entero siguiente.
+            return centavosReales === 0 ? parteEntera : parteEntera + 1;
+        }
+        // Si el jefe pide dejar los centavos, se mantienen los céntimos REALES
+        // (se descarta igual el "código" de los últimos 2 decimales)
+        return parseFloat(`${parteEntera}.${String(centavosReales).padStart(2, "0")}`);
+    }
+
+    // Excel → { código: { stock, precio, nombre } }. Los códigos se limpian de espacios y saltos de línea.
+    // Las columnas se buscan sin importar mayúsculas ni tildes ("Descripción", "DESCRIPCION"…).
+    function mapaDeCAOS(filas) {
+        const mapa = new Map();
+        const clave = (k) => sinTildes(k).replace(/[^a-z]/g, "");
+        const columna = (item, inicio) => item[Object.keys(item).find((k) => clave(k).startsWith(inicio))];
+        for (const item of filas) {
+            const cod = String(columna(item, "codigo") ?? "").trim();
+            if (!cod || cod === "undefined") continue;
+            mapa.set(cod, {
+                stock: parseFloat(columna(item, "disponibilidad")) || 0,
+                precio: precioDesdeCAOS(columna(item, "pvp")),
+                nombre: String(columna(item, "descrip") ?? "").trim(),
+            });
+        }
+        return mapa;
+    }
+
+    // Escribe en tandas de 400 (Firestore acepta hasta 500 operaciones por tanda).
+    async function guardarEnTandas(operaciones, escribir) {
+        for (let i = 0; i < operaciones.length; i += 400) {
+            const batch = writeBatch(db);
+            operaciones.slice(i, i + 400).forEach((op) => escribir(batch, op));
+            await batch.commit();
+        }
+    }
+
+    // --- SINCRONIZAR: solo guarda los productos que cambiaron y muestra qué cambió ---
+    $("btnSincronizar").addEventListener("click", async () => {
+        const btn = $("btnSincronizar");
+        const estadoText = $("estadoSincro");
+        btn.disabled = true;
+        btn.innerText = "⏳ Procesando Excel...";
+        estadoText.className = "";
+        estadoText.innerText = "⏳ Analizando Excel y preparando datos...";
+        $("reporte-sincro").innerHTML = "";
+        try {
+            const filas = await leerExcel();
+            if (!filas) return;
+            const mapaCAOS = mapaDeCAOS(filas);
+            const lista = await productos(true);
+            const cambios = [];
+            const rep = { encontrados: 0, precios: [], agotados: [], volvieron: [], noEnCaos: [] };
+
+            for (const p of lista) {
+                const cod = codigoDe(p.d);
+                if (!cod) continue;
+                const hoy = mapaCAOS.get(cod);
+                if (!hoy) {
+                    if (!p.d.esBorrador) rep.noEnCaos.push(p);
+                    continue;
+                }
+                rep.encontrados++;
+                const upd = {};
+                const nuevoPrecio = hoy.precio > 0 ? hoy.precio : Number(p.d.precio) || 0;
+                if (Number(p.d.precio) !== nuevoPrecio) {
+                    upd.precio = nuevoPrecio;
+                    rep.precios.push({ p, antes: Number(p.d.precio) || 0, despues: nuevoPrecio });
+                }
+                const estaAgotado = hoy.stock <= 0;
+                if (Boolean(p.d.agotado) !== estaAgotado) {
+                    upd.agotado = estaAgotado;
+                    (estaAgotado ? rep.agotados : rep.volvieron).push(p);
+                }
+                if (Number(p.d.stock_real) !== hoy.stock || p.d.stock_real === undefined) upd.stock_real = hoy.stock;
+                if (Object.keys(upd).length) cambios.push({ p, upd });
+            }
+
+            if (!rep.encontrados) {
+                estadoText.innerText = "⚠️ Ningún código del Excel coincide con productos de la web. ¿Es el Excel correcto?";
+                estadoText.className = "error";
+                return;
+            }
+            estadoText.innerText = `⏳ Guardando ${cambios.length} cambios...`;
+            await guardarEnTandas(cambios, (batch, { p, upd }) => batch.update(doc(db, "productos", p.id), upd));
+            cambios.forEach(({ p, upd }) => aplicar(p, upd));
+
+            estadoText.className = "ok";
+            estadoText.innerText = cambios.length
+                ? `✅ ${rep.encontrados} productos de la web están en el Excel. Se actualizaron ${cambios.length}.`
+                : `✅ ${rep.encontrados} productos de la web están en el Excel. No había nada que cambiar.`;
+            $("reporte-sincro").innerHTML = reporteSincro(rep);
+            if (cambios.length) avisarPublicar();
+            if (cacheEditarVisible()) pintarEditar();
+        } catch (error) {
+            console.error("Error en sincronización:", error);
+            estadoText.innerText = "❌ Error al procesar. Revisa la consola (F12).";
+            estadoText.className = "error";
+        } finally {
+            btn.disabled = false;
+            btn.innerText = "🔄 Actualizar stock y precios";
+        }
     });
 
-    // --- 1. GUARDAR PRODUCTO NUEVO ---
-    document.getElementById('btnGuardar').addEventListener('click', async () => {
-        const btn = document.getElementById('btnGuardar');
+    function reporteSincro(rep) {
+        const nombre = (p) => `${esc(p.d.titulo || p.id)} <small>(${esc(codigoDe(p.d))})</small>`;
+        const lista = (arr) => `<ul>${arr.map((p) => `<li>${nombre(p)}</li>`).join("")}</ul>`;
+        const bloque = (titulo, arr, html, abierto = false) =>
+            arr.length ? `<details${abierto ? " open" : ""}><summary>${titulo} (${arr.length})</summary>${html}</details>` : "";
+        // Un cambio de más del 30 % puede ser un error de digitación en CAOS.
+        const filasPrecio = rep.precios
+            .sort((a, b) => Math.abs(b.despues - b.antes) / (b.antes || 1) - Math.abs(a.despues - a.antes) / (a.antes || 1))
+            .map(({ p, antes, despues }) => {
+                const pct = antes ? ((despues - antes) / antes) * 100 : 100;
+                const alerta = Math.abs(pct) > 30 ? ' class="revisar"' : "";
+                return `<tr><td>${nombre(p)}</td><td>${dinero(antes)}</td><td>${dinero(despues)}</td><td${alerta}>${pct > 0 ? "+" : ""}${pct.toFixed(0)} %${alerta ? " ⚠️ revisar" : ""}</td></tr>`;
+            })
+            .join("");
+        return (
+            bloque("💲 Precios que cambiaron", rep.precios, `<div class="tabla-scroll" style="max-height: 300px;"><table><thead><tr><th>Producto</th><th>Antes</th><th>Ahora</th><th>Cambio</th></tr></thead><tbody>${filasPrecio}</tbody></table></div>`, true) +
+            bloque("⛔ Se agotaron", rep.agotados, lista(rep.agotados) + `<p class="nota">Decida qué muestra la web en <b>Productos sin stock</b> (agotado, bajo pedido o descontinuado).</p>`) +
+            bloque("✅ Volvieron a tener stock", rep.volvieron, lista(rep.volvieron)) +
+            bloque("❓ En la web pero no en el Excel", rep.noEnCaos, lista(rep.noEnCaos) + `<p class="nota">Estos no se actualizan. Revise que el código esté bien (en <b>Editar productos</b>) o, si ya no se venden, elimínelos.</p>`)
+        );
+    }
+
+    // --- AUDITORÍA: productos con stock en CAOS que no están en la web ---
+    // Desmarca por defecto lo que normalmente no se vende suelto en la web.
+    const palabrasBasura = ["CANALETA", "TORNILLO", "COLA", "AMARRE", "TUBO", "CINTA", "CINTILLO", "PERNO", "GRAMPA"];
+
+    $("btn-auditar").addEventListener("click", async () => {
+        const btn = $("btn-auditar");
+        btn.innerText = "⏳ Cruzando datos de inventario...";
+        btn.disabled = true;
+        try {
+            const filas = await leerExcel();
+            if (!filas) return;
+            const codigosEnWeb = new Set((await productos()).map((p) => codigoDe(p.d)).filter(Boolean));
+            const faltantes = [...mapaDeCAOS(filas).entries()].filter(([cod, x]) => x.stock > 0 && !codigosEnWeb.has(cod));
+            $("tabla-faltantes").innerHTML = faltantes
+                .map(([cod, x]) => {
+                    const esBasura = palabrasBasura.some((palabra) => x.nombre.toUpperCase().includes(palabra));
+                    return `<tr style="${esBasura ? "background: #ffe6e6;" : ""}">
+                        <td style="text-align: center;"><input type="checkbox" class="check-borrador" style="width: 20px; height: 20px; margin: 0;" data-cod="${esc(cod)}" ${esBasura ? "" : "checked"}></td>
+                        <td style="font-weight: bold; color: #ff9900;">${esc(cod)}</td>
+                        <td>${esc(x.nombre)}</td>
+                        <td class="ok" style="font-weight: bold;">${x.stock}</td>
+                    </tr>`;
+                })
+                .join("");
+            $("resumen-auditoria").innerHTML = `Hay <strong>${faltantes.length}</strong> productos con stock en CAOS que no están en la web. Quite el visto a los que NO quiera subir y presione el botón verde.`;
+            $("resultados-auditoria").hidden = false;
+        } catch (error) {
+            console.error(error);
+            alert("Error al cruzar los datos.");
+        } finally {
+            btn.innerText = "📊 Ver productos que faltan en la web";
+            btn.disabled = false;
+        }
+    });
+
+    $("btn-marcar-todos").addEventListener("click", () => document.querySelectorAll(".check-borrador").forEach((chk) => (chk.checked = true)));
+    $("btn-desmarcar-todos").addEventListener("click", () => document.querySelectorAll(".check-borrador").forEach((chk) => (chk.checked = false)));
+
+    // Los borradores usan el código de CAOS como ID y no se muestran en la web (esBorrador)
+    // hasta completarlos en "Editar productos".
+    $("btn-subida-masiva").addEventListener("click", async () => {
+        const btn = $("btn-subida-masiva");
+        const codigos = [...document.querySelectorAll(".check-borrador:checked")].map((chk) => chk.dataset.cod);
+        if (!codigos.length) return alert("⚠️ No has seleccionado ningún producto para subir.");
+        if (!confirm(`¿Crear ${codigos.length} borradores? No se verán en la web hasta que los complete y publique.`)) return;
+        btn.innerText = "⏳ Creando borradores...";
+        btn.disabled = true;
+        try {
+            const mapa = mapaDeCAOS(await leerExcel());
+            const nuevos = codigos.map((cod) => {
+                const x = mapa.get(cod);
+                return {
+                    id: cod,
+                    d: { codigo_caos: cod, titulo: x.nombre, precio: x.precio, descripcion: "", categoria: "varios", subcategoria: "pendientes", imagen: "", agotado: x.stock <= 0, stock_real: x.stock, esBorrador: true },
+                };
+            });
+            await guardarEnTandas(nuevos, (batch, p) => batch.set(doc(db, "productos", p.id), p.d));
+            if (todos) todos.push(...nuevos);
+            document.querySelectorAll(".check-borrador:checked").forEach((chk) => chk.closest("tr").remove());
+            alert(`✅ ${nuevos.length} borradores creados. Complételos en "Editar productos" → "📝 Borradores".`);
+            if (cacheEditarVisible()) pintarEditar();
+        } catch (error) {
+            console.error(error);
+            alert("❌ Error al crear los borradores: " + error.message);
+        } finally {
+            btn.innerText = "📝 Crear borradores seleccionados";
+            btn.disabled = false;
+        }
+    });
+
+    // =================================================================
+    // 2. SUBIR NUEVO PRODUCTO
+    // =================================================================
+    // El ID Web y la marca se llenan solos con el nombre, salvo que los escriba a mano.
+    let idManual = false;
+    let marcaManual = false;
+    $("idLimpio").addEventListener("input", () => (idManual = $("idLimpio").value.trim() !== ""));
+    $("marca").addEventListener("input", () => (marcaManual = $("marca").value.trim() !== ""));
+    $("titulo").addEventListener("input", () => {
+        const titulo = $("titulo").value;
+        if (!idManual) $("idLimpio").value = slug(titulo).slice(0, 80);
+        if (!marcaManual) $("marca").value = marcaDe(titulo);
+    });
+
+    // Con 0 unidades hay que elegir qué muestra la web (agotado o bajo pedido).
+    const inputStockNuevo = $("stockNuevo");
+    const selectSinStock = $("estadoSinStock");
+    inputStockNuevo.addEventListener("input", () => {
+        selectSinStock.hidden = !(inputStockNuevo.value !== "" && Number(inputStockNuevo.value) === 0);
+    });
+
+    $("btnGuardar").addEventListener("click", async () => {
+        const btn = $("btnGuardar");
         const textoStock = inputStockNuevo.value.trim();
         const stockNuevo = Number(textoStock);
         const estadoSinStock = selectSinStock.value;
-        const inputCodigo = document.getElementById('codigo_caos').value.trim();
-        const inputIdLimpio = document.getElementById('idLimpio').value.trim();
-        const inputTitulo = document.getElementById('titulo').value.trim();
-        const inputPrecio = document.getElementById('precio').value.trim();
-        const inputDescripcion = document.getElementById('descripcion').value.trim(); 
-        const inputCatPrincipal = document.getElementById('categoriaPrincipal').value;
-        const inputSubCategoria = document.getElementById('subCategoria').value.trim();
-        
-        const archivo1 = document.getElementById('fotoProducto1').files[0];
-        const archivo2 = document.getElementById('fotoProducto2').files[0];
+        const inputCodigo = $("codigo_caos").value.trim();
+        const inputIdLimpio = $("idLimpio").value.trim();
+        const inputTitulo = $("titulo").value.trim();
+        const inputMarca = $("marca").value.trim();
+        const inputPrecio = $("precio").value.trim();
+        const inputDescripcion = $("descripcion").value.trim();
+        const inputCatPrincipal = $("categoriaPrincipal").value;
+        const inputSubCategoria = $("subCategoria").value.trim();
+        const archivo1 = $("fotoProducto1").files[0];
+        const archivo2 = $("fotoProducto2").files[0];
+        const precio = parseFloat(inputPrecio.replace("$", "").replace(",", "."));
 
         // Validaciones
         if (!inputCodigo || !inputIdLimpio || !inputTitulo || !inputPrecio || !archivo1 || !inputCatPrincipal) {
             alert("⚠️ Por favor completa todos los campos de texto, elige una categoría y sube al menos la Foto Principal.");
             return;
         }
-        if (textoStock === '' || !Number.isInteger(stockNuevo) || stockNuevo < 0) {
+        if (/[\s/]/.test(inputIdLimpio)) {
+            alert("⚠️ El ID Web no puede tener espacios ni barras (/). Ejemplo: teclado-genius-kb700");
+            return;
+        }
+        if (!(precio > 0)) {
+            alert("⚠️ Escribe un precio válido, por ejemplo 550.00");
+            return;
+        }
+        if (textoStock === "" || !Number.isInteger(stockNuevo) || stockNuevo < 0) {
             alert("⚠️ Escribe el stock disponible: cuántas unidades hay en la tienda (0 si no hay).");
             inputStockNuevo.focus();
             return;
         }
         if (stockNuevo === 0 && !estadoSinStock) {
-            alert("⚠️ El stock es 0: elige si en la web se muestra como \"Agotado\" o \"Bajo pedido\".");
+            alert('⚠️ El stock es 0: elige si en la web se muestra como "Agotado" o "Bajo pedido".');
             selectSinStock.focus();
             return;
         }
 
-        btn.innerText = "⏳ Subiendo fotos...";
         btn.disabled = true;
-        btn.style.background = "#6c757d";
-
         try {
-            // Subimos las fotos a ImgBB
+            // No pisar un producto que ya existe (mismo ID o mismo código CAOS).
+            btn.innerText = "⏳ Revisando que no exista...";
+            const existente = await getDoc(doc(db, "productos", inputIdLimpio));
+            if (existente.exists()) {
+                alert(`⚠️ Ya existe un producto con el ID "${inputIdLimpio}": ${existente.data().titulo || ""}.\n\nCambie el ID Web, o búsquelo en "Editar productos" si quiere modificarlo.`);
+                return;
+            }
+            const mismoCodigo = await getDocs(query(collection(db, "productos"), where("codigo_caos", "==", inputCodigo)));
+            if (!mismoCodigo.empty) {
+                alert(`⚠️ El código CAOS ${inputCodigo} ya lo tiene: ${mismoCodigo.docs[0].data().titulo || mismoCodigo.docs[0].id}.\n\nBúsquelo en "Editar productos".`);
+                return;
+            }
+
+            btn.innerText = "⏳ Subiendo fotos...";
             const link1 = await subirAImgBB(archivo1);
             const link2 = await subirAImgBB(archivo2);
-
             if (!link1) throw new Error("No se pudo subir la foto principal.");
 
             btn.innerText = "⏳ Guardando en Base de Datos...";
-
-            // Guardamos en Firebase con setDoc para usar el ID Web (idLimpio)
             const producto = {
                 codigo_caos: inputCodigo,
                 titulo: inputTitulo,
-                precio: parseFloat(inputPrecio.replace('$', '')),
+                precio,
                 descripcion: inputDescripcion,
                 categoria: inputCatPrincipal,
                 subcategoria: inputSubCategoria,
@@ -435,192 +785,332 @@ document.getElementById('categoriaPrincipal').addEventListener('change', functio
                 agotado: stockNuevo === 0,
                 stock_real: stockNuevo // Lo escrito aquí; la sincronización con CAOS lo actualiza después
             };
-            if (stockNuevo === 0 && estadoSinStock === 'bajo_pedido') producto.estado_web = 'bajo_pedido';
+            if (inputMarca) producto.marca = inputMarca;
+            if (stockNuevo === 0 && estadoSinStock === "bajo_pedido") producto.estado_web = "bajo_pedido";
             await setDoc(doc(db, "productos", inputIdLimpio), producto);
+            if (todos) todos.push({ id: inputIdLimpio, d: producto });
 
             alert("✅ ¡Producto guardado con éxito!");
-
-            // Limpiar formulario completo
-            document.querySelectorAll('.caja input[type="text"], .caja input[type="number"], .caja textarea, .caja input[type="file"]').forEach(el => el.value = '');
-            selectSinStock.value = '';
+            avisarPublicar();
+            document.querySelectorAll('#nuevo input[type="text"], #nuevo input[type="number"], #nuevo textarea, #nuevo input[type="file"]').forEach((el) => (el.value = ""));
+            selectSinStock.value = "";
             selectSinStock.hidden = true;
-            document.getElementById('categoriaPrincipal').value = '';
-
+            idManual = marcaManual = false;
+            llenarCategorias($("categoriaPrincipal"));
+            llenarSubcategorias($("subCategoria"), "");
         } catch (error) {
             console.error("Error: ", error);
             alert("❌ Error: " + error.message);
         } finally {
             btn.innerText = "Subir a la Base de Datos";
             btn.disabled = false;
-            btn.style.background = "#007bff";
         }
     });
 
-    // --- 2. SINCRONIZAR INVENTARIO DESDE CAOS (EXCEL) ---
-    document.getElementById('btnSincronizar').addEventListener('click', async () => {
-        const file = document.getElementById('inputExcel').files[0];
-        if (!file) return alert("⚠️ Primero selecciona el archivo Excel exportado de CAOS.");
+    // =================================================================
+    // 3. EDITAR PRODUCTOS
+    // =================================================================
+    const FILTROS = {
+        todos: ["Todos", () => true],
+        borradores: ["📝 Borradores", (d) => d.esBorrador === true],
+        agotados: ["Sin stock", (d) => d.agotado === true && !d.esBorrador],
+        sinFoto: ["Sin foto", (d) => sinFoto(d)],
+        sinFoto2: ["Sin segunda foto", (d) => !sinFoto(d) && (!d.imagen2 || d.imagen2 === d.imagen)],
+        sinMarca: ["Sin marca", (d) => !d.marca && !marcaDe(d.titulo)],
+        descCorta: ["Descripción corta", (d) => descripcionVacia(d.descripcion)],
+        sinCodigo: ["Sin código CAOS", (d) => !codigoDe(d)],
+        // Dos productos con el mismo código reciben el mismo stock y precio de CAOS: uno sobra o tiene el código mal.
+        repetidos: ["Código repetido", (d) => codigosRepetidos.has(codigoDe(d))],
+        destacados: ["⭐ Destacados", (d) => d.destacado === true],
+    };
+    let codigosRepetidos = new Set();
+    function contarRepetidos() {
+        const vistos = new Map();
+        for (const p of todos || []) {
+            const c = codigoDe(p.d);
+            if (c) vistos.set(c, (vistos.get(c) || 0) + 1);
+        }
+        codigosRepetidos = new Set([...vistos].filter(([, n]) => n > 1).map(([c]) => c));
+    }
+    let filtroEditar = "todos";
+    const MAX_FILAS = 80;
+    const cacheEditarVisible = () => !$("panel-editar").hidden;
 
-        const btn = document.getElementById('btnSincronizar');
-        const estadoText = document.getElementById('estadoSincro');
-        
+    $("btn-cargar-editar").addEventListener("click", async () => {
+        const btn = $("btn-cargar-editar");
         btn.disabled = true;
-        btn.innerText = "⏳ Procesando Excel...";
-        estadoText.innerText = "⏳ Analizando Excel y preparando datos...";
-        estadoText.style.color = "#007bff";
-
+        btn.innerText = "⏳ Cargando...";
         try {
-            // 1. LEER EL EXCEL
-            const data = await file.arrayBuffer();
-            const workbook = XLSX.read(data, { type: 'array' });
-            const hoja = workbook.Sheets[workbook.SheetNames[0]];
-            const inventarioCAOS = XLSX.utils.sheet_to_json(hoja);
-            
-            // 2. CREAR DICCIONARIO RÁPIDO DE CAOS Y APLICAR REDONDEO
-            const mapaCAOS = {};
-            const aplicarRedondeo = document.getElementById('checkRedondeo').checked; // Captura la decisión del jefe
-
-            inventarioCAOS.forEach(item => {
-                const cod = String(item.Codigo);
-                if (cod && cod !== "undefined") {
-                    
-                    let precioOriginal = parseFloat(item.PVP) || 0;
-                    let precioFinal;
-
-                    // Analizamos el precio como TEXTO (4 decimales) para no depender
-                    // de redondeos matemáticos que fallan con números como 999.0067.
-                    // Los primeros 2 decimales = céntimos reales. Los últimos 2 = "código"
-                    // que pone la compañera para indicar "sin céntimos" y SIEMPRE se ignoran.
-                    const partesPrecio = precioOriginal.toFixed(4).split('.');
-                    const parteEntera = parseInt(partesPrecio[0], 10);
-                    const centavosReales = parseInt(partesPrecio[1].substring(0, 2), 10);
-
-                    // El filtro de precios
-                    if (aplicarRedondeo && precioOriginal > 0) {
-                        // Si no hay céntimos reales, se queda en el entero.
-                        // Si hay céntimos reales (aunque sea 1), sube al dólar/entero siguiente.
-                        precioFinal = centavosReales === 0 ? parteEntera : parteEntera + 1;
-                    } else {
-                        // Si el jefe pide dejar los centavos, se mantienen los céntimos REALES
-                        // (se descarta igual el "código" de los últimos 2 decimales)
-                        precioFinal = parseFloat(`${parteEntera}.${String(centavosReales).padStart(2, '0')}`);
-                    }
-                    mapaCAOS[cod] = {
-                        stock: parseFloat(item.Disponibilidad) || 0,
-                        precio: precioFinal
-                    };
-                }
-            });
-
-            // 3. DESCARGAR PRODUCTOS DE FIREBASE Y PREPARAR TRANSACCIÓN MASIVA
-            const productosRef = collection(db, "productos");
-            const snapshot = await getDocs(productosRef);
-            const batch = writeBatch(db);
-            let actualizados = 0;
-
-            estadoText.innerText = "⏳ Actualizando productos en la nube...";
-
-            // 4. COMPARAR Y ACTUALIZAR
-            snapshot.forEach(docSnap => {
-                const dataFB = docSnap.data();
-                
-                // MAGIA: Busca si el producto tiene "codigo_caos" (del vinculador) 
-                // o "codigoInterno" (si lo subiste a mano)
-                const codigoProducto = dataFB.codigo_caos || dataFB.codigoInterno;
-
-                // Si el producto web tiene un código y ese código viene en el Excel de hoy
-                if (codigoProducto && mapaCAOS[codigoProducto]) {
-                    const datosHoy = mapaCAOS[codigoProducto];
-                    
-                    // Actualizamos precio (solo si es válido en CAOS) y estado
-                    const nuevoPrecio = (datosHoy.precio > 0) ? datosHoy.precio : dataFB.precio;
-                    const estaAgotado = datosHoy.stock <= 0;
-
-                    batch.update(docSnap.ref, {
-                        precio: nuevoPrecio,
-                        agotado: estaAgotado,
-                        stock_real: datosHoy.stock // INYECCIÓN DEL STOCK EXACTO
-                    });
-                    
-                    actualizados++;
-                }
-            });
-
-            // 5. ENVIAR CAMBIOS DE GOLPE A FIREBASE
-            if (actualizados > 0) {
-                await batch.commit();
-                estadoText.innerText = `✅ ¡Éxito! ${actualizados} productos fueron actualizados con el stock y precio de CAOS.`;
-                estadoText.style.color = "#28a745";
-                document.getElementById("publicarAhora").hidden = false;
-            } else {
-                estadoText.innerText = "⚠️ No se encontraron productos coincidentes para actualizar.";
-                estadoText.style.color = "#ffc107"; // Amarillo de advertencia
-            }
-
+            await productos(true);
+            $("panel-editar").hidden = false;
+            pintarEditar();
+            btn.innerText = "Volver a cargar";
         } catch (error) {
-            console.error("Error en sincronización:", error);
-            estadoText.innerText = "❌ Error al procesar. Revisa la consola (F12).";
-            estadoText.style.color = "#dc3545";
+            console.error(error);
+            alert("❌ No se pudieron cargar los productos: " + error.message);
+            btn.innerText = "Cargar productos";
         } finally {
             btn.disabled = false;
-            btn.innerText = "Actualizar Inventario";
         }
     });
 
-    // --- 3. PRODUCTOS SIN STOCK: AGOTADO / BAJO PEDIDO / DESCONTINUADO ---
-    // Lee todos los productos una vez (unas 520 lecturas) y guarda cada cambio al momento.
-    const ETIQUETAS_ESTADO = { agotado: "Agotado", bajo_pedido: "Bajo pedido", descontinuado: "Descontinuado" };
-    let sinStock = [];
+    function pintarEditar() {
+        const lista = todos || [];
+        contarRepetidos();
+        const n = (f) => lista.filter((p) => f(p.d)).length;
+        const sinStock = lista.filter((p) => p.d.agotado === true && !p.d.esBorrador);
+        const bajoPedido = sinStock.filter((p) => p.d.estado_web === "bajo_pedido").length;
+        const borradores = n(FILTROS.borradores[1]);
+        $("salud-resumen").textContent =
+            `${lista.length} productos: ${lista.length - sinStock.length - borradores} con stock, ${sinStock.length} sin stock (${bajoPedido} bajo pedido)` +
+            (borradores ? `, ${borradores} borradores` : "") + ".";
+        $("salud").innerHTML = Object.entries(FILTROS)
+            .map(([clave, [texto, f]]) => `<button type="button" data-filtro="${clave}" class="${clave === filtroEditar ? "activo" : ""}">${texto} (${n(f)})</button>`)
+            .join("");
 
-    const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-    const sinTildes = (t) => String(t ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-    const estadoDe = (p) => (p.disponible ? "disponible" : ETIQUETAS_ESTADO[p.estado_web] ? p.estado_web : "agotado");
-
-    function pintarAgotados() {
-        const texto = sinTildes(document.getElementById("filtro-agotados").value.trim());
-        const filtro = document.getElementById("filtro-estado").value;
-        const visibles = sinStock.filter((p) => (!filtro || estadoDe(p) === filtro) && (!texto || p.busqueda.includes(texto)));
-        pintarAgotadosResumen(visibles.length);
-
-        document.getElementById("tabla-agotados").innerHTML = visibles
+        const texto = sinTildes($("buscar-editar").value.trim());
+        const palabras = texto.split(/\s+/).filter(Boolean);
+        const f = FILTROS[filtroEditar][1];
+        const visibles = lista.filter((p) => {
+            if (!f(p.d)) return false;
+            if (!palabras.length) return true;
+            const pajar = sinTildes(`${p.d.titulo} ${codigoDe(p.d)} ${p.id} ${p.d.marca || marcaDe(p.d.titulo)} ${p.d.categoria}`);
+            return palabras.every((w) => pajar.includes(w));
+        });
+        $("resumen-editar").textContent = visibles.length > MAX_FILAS ? `Mostrando ${MAX_FILAS} de ${visibles.length}. Escriba en el buscador para encontrar el resto.` : `${visibles.length} productos.`;
+        $("tabla-editar").innerHTML = visibles
+            .slice(0, MAX_FILAS)
             .map((p) => {
-                const estado = estadoDe(p);
-                const opciones = ["agotado", "bajo_pedido", "descontinuado", "disponible"]
-                    .map((v) => `<option value="${v}"${v === estado ? " selected" : ""}>${v === "disponible" ? "Disponible (hay stock)" : ETIQUETAS_ESTADO[v]}</option>`)
-                    .join("");
-                return `<tr data-id="${esc(p.id)}" style="border-top: 1px solid #eee;">
-                    <td style="padding: 6px;">${p.imagen ? `<img src="${esc(p.imagen)}" alt="" width="44" height="44" loading="lazy" style="object-fit: contain;">` : ""}</td>
-                    <td style="padding: 6px;"><b>${esc(p.titulo)}</b><br><small style="color: #666;">Código ${esc(p.codigo)} · ${esc(p.categoria)} · stock CAOS: ${esc(p.stock)}</small></td>
-                    <td style="padding: 6px;"><select data-estado style="margin: 0;">${opciones}</select><small data-guardado style="color: #28a745;"></small></td>
+                const d = p.d;
+                const etiquetas = [
+                    d.esBorrador ? '<span class="etiqueta e-borrador">Borrador</span>' : "",
+                    !d.esBorrador && d.agotado ? (d.estado_web === "bajo_pedido" ? '<span class="etiqueta e-pedido">Bajo pedido</span>' : d.estado_web === "descontinuado" ? '<span class="etiqueta e-agotado">Descontinuado</span>' : '<span class="etiqueta e-agotado">Agotado</span>') : "",
+                    d.destacado ? '<span class="etiqueta e-destacado">⭐ Destacado</span>' : "",
+                ].join("");
+                const marca = d.marca || marcaDe(d.titulo);
+                return `<tr>
+                    <td>${sinFoto(d) ? "📷" : `<img src="${esc(d.imagen)}" alt="" width="44" height="44" loading="lazy" style="object-fit: contain;">`}</td>
+                    <td><b>${esc(d.titulo || p.id)}</b>${etiquetas}<br><small style="color: #666;">Código ${esc(codigoDe(d) || "—")} · ${esc(d.categoria || "sin categoría")} · ${dinero(d.precio)} · stock ${esc(d.stock_real ?? "—")}${marca ? ` · ${esc(marca)}${d.marca ? "" : " (sugerida)"}` : ""}</small></td>
+                    <td><button type="button" data-editar="${esc(p.id)}">Editar</button></td>
                 </tr>`;
             })
             .join("");
     }
 
-    document.getElementById("btn-cargar-agotados").addEventListener("click", async () => {
-        const btn = document.getElementById("btn-cargar-agotados");
+    $("salud").addEventListener("click", (e) => {
+        const b = e.target.closest("[data-filtro]");
+        if (!b) return;
+        filtroEditar = b.dataset.filtro;
+        pintarEditar();
+    });
+    $("buscar-editar").addEventListener("input", pintarEditar);
+    $("tabla-editar").addEventListener("click", (e) => {
+        const b = e.target.closest("[data-editar]");
+        if (b) abrirEdicion(todos.find((p) => p.id === b.dataset.editar));
+    });
+
+    // --- Formulario de edición ---
+    let editando = null;
+    const dlg = $("dlg-editar");
+
+    function estadoSinStockDe(d) {
+        return d.estado_web === "bajo_pedido" || d.estado_web === "descontinuado" ? d.estado_web : "agotado";
+    }
+    function mostrarSinStock() {
+        $("ed-sinstock").hidden = !($("ed-stock").value !== "" && Number($("ed-stock").value) === 0);
+    }
+
+    function abrirEdicion(p) {
+        editando = p;
+        const d = p.d;
+        $("ed-titulo-dlg").textContent = d.esBorrador ? "Completar borrador" : "Editar producto";
+        $("ed-info").innerHTML = `ID ${esc(p.id)}` + (d.esBorrador ? "" : ` · <a href="/producto.html?id=${encodeURIComponent(codigoDe(d) || p.id)}" target="_blank" rel="noopener">Ver en la web</a>`);
+        $("ed-borrador").hidden = !d.esBorrador;
+        $("ed-publicar").checked = false;
+        $("ed-codigo").value = codigoDe(d);
+        $("ed-titulo").value = d.titulo || "";
+        $("ed-marca").value = d.marca || "";
+        const sugerida = marcaDe(d.titulo);
+        $("ed-sugerida").textContent = !d.marca && sugerida ? `La web usa "${sugerida}" (detectada del nombre). Escríbala para fijarla.` : "";
+        $("ed-precio").value = Number(d.precio) || 0;
+        // Disponible sin dato de stock: el campo queda vacío y no se toca al guardar.
+        $("ed-stock").value = d.agotado ? 0 : Number(d.stock_real) > 0 ? Number(d.stock_real) : "";
+        $("ed-stock").dataset.original = $("ed-stock").value;
+        $("ed-stock").placeholder = d.agotado ? "" : "Sin dato (disponible)";
+        $("ed-sinstock").value = estadoSinStockDe(d);
+        mostrarSinStock();
+        llenarCategorias($("ed-cat"), d.categoria || "");
+        llenarSubcategorias($("ed-sub"), d.categoria || "", d.subcategoria || "");
+        $("ed-desc").value = sinTildes(d.descripcion).replace(/[^a-z0-9 ]/g, "").trim() === PLACEHOLDER_DESC ? "" : d.descripcion || "";
+        const verFoto = (img, url) => (url ? (img.src = url) : img.removeAttribute("src"));
+        verFoto($("ed-img1"), sinFoto(d) ? "" : d.imagen);
+        verFoto($("ed-img2"), d.imagen2 && !/logo/i.test(d.imagen2) ? d.imagen2 : "");
+        $("ed-foto1").value = $("ed-foto2").value = "";
+        $("ed-destacado").checked = d.destacado === true;
+        $("ed-estado").textContent = "";
+        $("ed-estado").className = "";
+        dlg.showModal();
+    }
+
+    $("ed-stock").addEventListener("input", mostrarSinStock);
+    $("ed-cat").addEventListener("change", (e) => llenarSubcategorias($("ed-sub"), e.target.value));
+    $("ed-cerrar").addEventListener("click", () => dlg.close());
+    $("ed-foto1").addEventListener("change", (e) => e.target.files[0] && ($("ed-img1").src = URL.createObjectURL(e.target.files[0])));
+    $("ed-foto2").addEventListener("change", (e) => e.target.files[0] && ($("ed-img2").src = URL.createObjectURL(e.target.files[0])));
+
+    $("form-editar").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const p = editando;
+        const d = p.d;
+        const estado = $("ed-estado");
+        const mensaje = (texto, clase = "") => { estado.textContent = texto; estado.className = clase; };
+
+        const titulo = $("ed-titulo").value.trim();
+        const codigo = $("ed-codigo").value.trim();
+        const marca = $("ed-marca").value.trim();
+        const precio = Number($("ed-precio").value);
+        const textoStock = $("ed-stock").value.trim();
+        const stockTocado = textoStock !== $("ed-stock").dataset.original;
+        const stock = Number(textoStock);
+        const descripcion = $("ed-desc").value.trim();
+        const categoria = $("ed-cat").value;
+        const subcategoria = $("ed-sub").value;
+        const publicar = d.esBorrador && $("ed-publicar").checked;
+
+        if (!titulo) return mensaje("⚠️ El nombre no puede quedar vacío.", "error");
+        if (!(precio >= 0)) return mensaje("⚠️ Precio no válido.", "error");
+        if (stockTocado && (textoStock === "" || !Number.isInteger(stock) || stock < 0)) return mensaje("⚠️ El stock debe ser un número entero (0 o más).", "error");
+        if (codigo && todos.some((x) => x !== p && codigoDe(x.d) === codigo)) {
+            const otro = todos.find((x) => x !== p && codigoDe(x.d) === codigo);
+            return mensaje(`⚠️ El código ${codigo} ya lo tiene "${otro.d.titulo}".`, "error");
+        }
+
+        const cambios = {};
+        const poner = (campo, valor, vacio = !valor) => {
+            if (vacio) { if (d[campo] !== undefined && d[campo] !== "") cambios[campo] = BORRAR; }
+            else if (d[campo] !== valor) cambios[campo] = valor;
+        };
+        poner("titulo", titulo);
+        // Si el producto usaba codigoInterno, se guarda el código en codigo_caos (lo que lee la sincronización).
+        if (codigo !== codigoDe(d)) { cambios.codigo_caos = codigo; if (d.codigoInterno !== undefined) cambios.codigoInterno = BORRAR; }
+        poner("marca", marca);
+        if (Number(d.precio) !== precio) cambios.precio = precio;
+        poner("descripcion", descripcion, false);
+        if (categoria && categoria !== d.categoria) cambios.categoria = categoria;
+        if (subcategoria && subcategoria !== d.subcategoria) cambios.subcategoria = subcategoria;
+        if ($("ed-destacado").checked !== (d.destacado === true)) cambios.destacado = $("ed-destacado").checked ? true : BORRAR;
+
+        // Stock: solo si se cambió el número. Con 0 unidades el producto queda sin stock con el
+        // estado elegido (también se puede cambiar solo el estado de un producto sin stock).
+        const nuevoEstado = $("ed-sinstock").value;
+        if (stockTocado) {
+            cambios.stock_real = stock;
+            if (Boolean(d.agotado) !== (stock === 0)) cambios.agotado = stock === 0;
+        }
+        if (textoStock === "0" && nuevoEstado !== estadoSinStockDe(d)) cambios.estado_web = nuevoEstado === "agotado" ? BORRAR : nuevoEstado;
+
+        const archivo1 = $("ed-foto1").files[0];
+        const archivo2 = $("ed-foto2").files[0];
+
+        if (publicar) {
+            const faltan = [];
+            if (sinFoto(d) && !archivo1) faltan.push("foto principal");
+            if (descripcionVacia(descripcion)) faltan.push("descripción (al menos 40 letras)");
+            if ((categoria || d.categoria) === "varios" && (subcategoria || d.subcategoria) === "pendientes") faltan.push("categoría");
+            if (faltan.length) return mensaje(`⚠️ Para publicar falta: ${faltan.join(", ")}.`, "error");
+            cambios.esBorrador = BORRAR;
+        }
+
+        if (!Object.keys(cambios).length && !archivo1 && !archivo2) return mensaje("No hay cambios que guardar.");
+
+        const btn = $("ed-guardar");
+        btn.disabled = true;
+        try {
+            if (archivo1 || archivo2) {
+                mensaje("⏳ Subiendo fotos...");
+                if (archivo1) {
+                    const link = await subirAImgBB(archivo1);
+                    if (!link) throw new Error("No se pudo subir la foto principal.");
+                    cambios.imagen = link;
+                    if (!d.imagen2 || d.imagen2 === d.imagen) { if (!archivo2) cambios.imagen2 = link; }
+                }
+                if (archivo2) {
+                    const link = await subirAImgBB(archivo2);
+                    if (!link) throw new Error("No se pudo subir la segunda foto.");
+                    cambios.imagen2 = link;
+                }
+            }
+            mensaje("⏳ Guardando...");
+            await updateDoc(doc(db, "productos", p.id), cambios);
+            aplicar(p, cambios);
+            mensaje(publicar ? "✓ Guardado y publicado. Se verá en la web en la próxima publicación." : "✓ Guardado.", "ok");
+            avisarPublicar();
+            pintarEditar();
+            if (publicar) { $("ed-borrador").hidden = true; $("ed-titulo-dlg").textContent = "Editar producto"; }
+        } catch (error) {
+            console.error("Error guardando:", error);
+            mensaje("❌ No se guardó: " + error.message, "error");
+        } finally {
+            btn.disabled = false;
+        }
+    });
+
+    $("ed-eliminar").addEventListener("click", async () => {
+        const p = editando;
+        const respuesta = prompt(`Va a ELIMINAR "${p.d.titulo}" de la base de datos. No se puede deshacer.\n\nPara confirmar escriba: ELIMINAR`);
+        if (respuesta === null) return;
+        if (respuesta.trim().toUpperCase() !== "ELIMINAR") return alert("No se eliminó: no escribió ELIMINAR.");
+        try {
+            await deleteDoc(doc(db, "productos", p.id));
+            todos = todos.filter((x) => x !== p);
+            sinStock = sinStock.filter((x) => x !== p);
+            dlg.close();
+            pintarEditar();
+            avisarPublicar();
+            alert("🗑️ Producto eliminado.");
+        } catch (error) {
+            console.error(error);
+            alert("❌ No se pudo eliminar: " + error.message);
+        }
+    });
+
+    // =================================================================
+    // 4. PRODUCTOS SIN STOCK: AGOTADO / BAJO PEDIDO / DESCONTINUADO
+    // =================================================================
+    // Cada cambio se guarda al momento.
+    const ETIQUETAS_ESTADO = { agotado: "Agotado", bajo_pedido: "Bajo pedido", descontinuado: "Descontinuado" };
+    let sinStock = [];
+    const estadoDe = (p) => (!p.d.agotado ? "disponible" : ETIQUETAS_ESTADO[p.d.estado_web] ? p.d.estado_web : "agotado");
+
+    function pintarAgotados() {
+        const texto = sinTildes($("filtro-agotados").value.trim());
+        const filtro = $("filtro-estado").value;
+        const visibles = sinStock.filter((p) => (!filtro || estadoDe(p) === filtro) && (!texto || sinTildes(`${p.d.titulo} ${codigoDe(p.d)} ${p.d.categoria} ${p.d.marca || ""}`).includes(texto)));
+        pintarAgotadosResumen(visibles.length);
+        $("tabla-agotados").innerHTML = visibles
+            .map((p) => {
+                const estado = estadoDe(p);
+                const opciones = ["agotado", "bajo_pedido", "descontinuado", "disponible"]
+                    .map((v) => `<option value="${v}"${v === estado ? " selected" : ""}>${v === "disponible" ? "Disponible (hay stock)" : ETIQUETAS_ESTADO[v]}</option>`)
+                    .join("");
+                return `<tr data-id="${esc(p.id)}">
+                    <td>${sinFoto(p.d) ? "📷" : `<img src="${esc(p.d.imagen)}" alt="" width="44" height="44" loading="lazy" style="object-fit: contain;">`}</td>
+                    <td><b>${esc(p.d.titulo || p.id)}</b><br><small style="color: #666;">Código ${esc(codigoDe(p.d) || p.id)} · ${esc(p.d.categoria)} · stock CAOS: ${esc(p.d.stock_real ?? "—")}</small></td>
+                    <td><select data-estado>${opciones}</select><small data-guardado class="ok"></small></td>
+                </tr>`;
+            })
+            .join("");
+    }
+
+    $("btn-cargar-agotados").addEventListener("click", async () => {
+        const btn = $("btn-cargar-agotados");
         btn.disabled = true;
         btn.innerText = "⏳ Cargando...";
         try {
-            const snapshot = await getDocs(collection(db, "productos"));
-            sinStock = snapshot.docs
-                .filter((d) => d.data().agotado === true)
-                .map((d) => {
-                    const x = d.data();
-                    const codigo = x.codigo_caos || x.codigoInterno || d.id;
-                    return {
-                        id: d.id,
-                        titulo: x.titulo || d.id,
-                        codigo,
-                        categoria: x.categoria || "",
-                        stock: x.stock_real ?? "—",
-                        imagen: x.imagen || "",
-                        estado_web: x.estado_web || "",
-                        busqueda: sinTildes(`${x.titulo} ${codigo} ${x.categoria} ${x.marca || ""}`),
-                    };
-                })
-                .sort((a, b) => a.categoria.localeCompare(b.categoria) || a.titulo.localeCompare(b.titulo));
-            document.getElementById("panel-agotados").hidden = false;
+            sinStock = (await productos(true))
+                .filter((p) => p.d.agotado === true && !p.d.esBorrador)
+                .sort((a, b) => String(a.d.categoria).localeCompare(String(b.d.categoria)) || String(a.d.titulo).localeCompare(String(b.d.titulo)));
+            $("panel-agotados").hidden = false;
             pintarAgotados();
             btn.innerText = "Volver a cargar";
         } catch (error) {
@@ -632,10 +1122,10 @@ document.getElementById('categoriaPrincipal').addEventListener('change', functio
         }
     });
 
-    document.getElementById("filtro-agotados").addEventListener("input", pintarAgotados);
-    document.getElementById("filtro-estado").addEventListener("change", pintarAgotados);
+    $("filtro-agotados").addEventListener("input", pintarAgotados);
+    $("filtro-estado").addEventListener("change", pintarAgotados);
 
-    document.getElementById("tabla-agotados").addEventListener("change", async (e) => {
+    $("tabla-agotados").addEventListener("change", async (e) => {
         const select = e.target.closest("[data-estado]");
         if (!select) return;
         const fila = select.closest("tr");
@@ -644,7 +1134,7 @@ document.getElementById('categoriaPrincipal').addEventListener('change', functio
         const nuevo = select.value;
         const anterior = estadoDe(p);
 
-        if (nuevo === "disponible" && !confirm(`¿Seguro que "${p.titulo}" tiene stock?\n\nSi este producto está en CAOS con stock 0, la próxima sincronización lo volverá a poner agotado. En ese caso corrija el stock en CAOS.`)) {
+        if (nuevo === "disponible" && !confirm(`¿Seguro que "${p.d.titulo}" tiene stock?\n\nSi este producto está en CAOS con stock 0, la próxima sincronización lo volverá a poner agotado. En ese caso corrija el stock en CAOS.`)) {
             select.value = anterior;
             return;
         }
@@ -654,19 +1144,18 @@ document.getElementById('categoriaPrincipal').addEventListener('change', functio
         try {
             const cambios =
                 nuevo === "disponible"
-                    ? { agotado: false, estado_web: deleteField() }
-                    : { agotado: true, estado_web: nuevo === "agotado" ? deleteField() : nuevo };
+                    ? { agotado: false, estado_web: BORRAR }
+                    : { agotado: true, estado_web: nuevo === "agotado" ? BORRAR : nuevo };
             await updateDoc(doc(db, "productos", p.id), cambios);
-            p.disponible = nuevo === "disponible";
-            p.estado_web = nuevo === "agotado" || nuevo === "disponible" ? "" : nuevo;
-            aviso.style.color = "#28a745";
+            aplicar(p, cambios);
+            aviso.className = "ok";
             aviso.textContent = " ✓ Guardado";
             pintarAgotadosResumen();
-            document.getElementById("publicarAhora").hidden = false;
+            avisarPublicar();
         } catch (error) {
             console.error("Error guardando estado:", error);
             select.value = anterior;
-            aviso.style.color = "#dc3545";
+            aviso.className = "error";
             aviso.textContent = " ❌ No se guardó";
         } finally {
             select.disabled = false;
@@ -678,347 +1167,12 @@ document.getElementById('categoriaPrincipal').addEventListener('change', functio
     function pintarAgotadosResumen(mostrando = null) {
         const cuenta = { agotado: 0, bajo_pedido: 0, descontinuado: 0, disponible: 0 };
         sinStock.forEach((p) => cuenta[estadoDe(p)]++);
-        document.getElementById("resumen-agotados").textContent =
+        $("resumen-agotados").textContent =
             `${sinStock.length} sin stock: ${cuenta.agotado} agotado, ${cuenta.bajo_pedido} bajo pedido, ${cuenta.descontinuado} descontinuado` +
             (cuenta.disponible ? `, ${cuenta.disponible} pasados a disponible` : "") +
             (mostrando !== null && mostrando !== sinStock.length ? ` · mostrando ${mostrando}` : "");
     }
-
-
-
-document.addEventListener('DOMContentLoaded', () => {
-    const inputFile = document.getElementById('archivo-caos');
-    const btnProcesar = document.getElementById('btn-procesar-caos');
-    const btnGuardar = document.getElementById('btn-guardar-vinculos');
-    
-    let coincidenciasAprobadas = []; // Aquí guardaremos lo que vas a subir
-
-    // ⚠️ CONFIGURACIÓN CRÍTICA: Escribe aquí el nombre EXACTO de las columnas de tu Excel de CAOS
-    const COLUMNA_Descripción_CAOS = "Descripción"; // Ej: "Descripción", "Nombre", "Detalle"
-    const COLUMNA_CODIGO_CAOS = "Codigo";         // Ej: "Código", "Cod", "SKU"
-
-    btnProcesar.addEventListener('click', async () => {
-        const file = inputFile.files[0];
-        if (!file) return alert("Por favor, selecciona el archivo de CAOS primero.");
-
-        btnProcesar.innerText = "Leyendo Excel y Firebase...";
-        
-        try {
-            // 1. LEER EL EXCEL CON SHEETJS
-            const data = await file.arrayBuffer();
-            const workbook = XLSX.read(data);
-            const primeraHoja = workbook.Sheets[workbook.SheetNames[0]];
-            const inventarioCAOS = XLSX.utils.sheet_to_json(primeraHoja);
-
-            // 2. OBTENER PRODUCTOS DE FIREBASE (Solo los que NO tienen ningún tipo de código)
-            const productosRef = collection(db, "productos");
-            const snapshot = await getDocs(productosRef);
-            let productosFirebase = [];
-            
-            snapshot.forEach(doc => {
-                const data = doc.data();
-                
-                // La corrección: Si no tiene 'codigo_caos' Y TAMPOCO tiene 'codigoInterno', entonces lo agregamos a la lista
-                if (!data.codigo_caos && !data.codigoInterno) { 
-                    productosFirebase.push({ id: doc.id, titulo: data.titulo });
-                }
-            });
-
-            // 3. EL ALGORITMO DE EMPAREJAMIENTO (Smart Matcher)
-            const tabla = document.getElementById('tabla-coincidencias');
-            tabla.innerHTML = "";
-            coincidenciasAprobadas = [];
-
-            productosFirebase.forEach(prodFB => {
-                let mejorCoincidencia = null;
-                let mayorPuntaje = 0;
-
-                // Comparamos contra todo el Excel
-                inventarioCAOS.forEach(itemCAOS => {
-                    const nombreCAOS = itemCAOS[COLUMNA_Descripción_CAOS] || "";
-                    const puntaje = calcularSimilitud(prodFB.titulo, String(nombreCAOS));
-
-                    // Si se parecen más del 40% y es el puntaje más alto hasta ahora
-                    if (puntaje > 0.4 && puntaje > mayorPuntaje) {
-                        mayorPuntaje = puntaje;
-                        mejorCoincidencia = {
-                            nombre: nombreCAOS,
-                            codigo: itemCAOS[COLUMNA_CODIGO_CAOS]
-                        };
-                    }
-                });
-
-                // 4. DIBUJAR EN LA TABLA
-                if (mejorCoincidencia) {
-                    const fila = document.createElement('tr');
-                    fila.style.borderBottom = "1px solid #333";
-                    fila.innerHTML = `
-                        <td style="padding: 10px;">${prodFB.titulo}</td>
-                        <td style="color: #00cc66;">${mejorCoincidencia.nombre}</td>
-                        <td><strong>${mejorCoincidencia.codigo}</strong></td>
-                        <td><input type="checkbox" checked class="check-vincular" 
-                            data-fbid="${prodFB.id}" data-caoscod="${mejorCoincidencia.codigo}"></td>
-                    `;
-                    tabla.appendChild(fila);
-                }
-            });
-
-            document.getElementById('resultados-cruce').style.display = 'block';
-            btnProcesar.innerText = "Análisis Completado";
-
-        } catch (error) {
-            console.error(error);
-            alert("Error al procesar. Revisa la consola.");
-            btnProcesar.innerText = "Analizar y Buscar Coincidencias";
-        }
-    });
-
-    // 5. EJECUTAR EL GUARDADO MASIVO (BATCH)
-    btnGuardar.addEventListener('click', async () => {
-        const checkboxes = document.querySelectorAll('.check-vincular:checked');
-        if (checkboxes.length === 0) return alert("No hay nada seleccionado.");
-
-        if (!confirm(`Vas a vincular ${checkboxes.length} productos. ¿Estás seguro?`)) return;
-
-        btnGuardar.innerText = "Guardando en Firebase...";
-        
-        try {
-            const batch = writeBatch(db); // Inicia la transacción masiva
-
-            checkboxes.forEach(chk => {
-                const docRef = doc(db, "productos", chk.dataset.fbid);
-                // INYECTAMOS EL NUEVO CAMPO SIN BORRAR LO DEMÁS
-                batch.update(docRef, { codigo_caos: chk.dataset.caoscod }); 
-            });
-
-            await batch.commit(); // Dispara todo a la nube en 1 segundo
-            
-            alert("¡Éxito! Todos los productos han sido vinculados a CAOS.");
-            document.getElementById('resultados-cruce').style.display = 'none';
-            btnGuardar.innerText = "⚠️ Confirmar y Guardar Vínculos";
-            
-        } catch (error) {
-            console.error("Error al guardar:", error);
-            alert("Hubo un error al guardar en Firebase.");
-        }
-    });
-
-    // ALGORITMO V4: HÍBRIDO (Mantiene seguridad en tintas, permite genéricos)
-    function calcularSimilitud(str1, str2) {
-        const s1 = str1.toLowerCase();
-        const s2 = str2.toLowerCase();
-
-        // ==========================================
-        // REGLA 1: EL KILL SWITCH DE COLORES (Intocable)
-        // ==========================================
-        function detectarColor(texto) {
-            if (texto.match(/\b(amarillo|yellow|y)\b/)) return "Y";
-            if (texto.match(/\b(cyan|cian|c)\b/)) return "C";
-            if (texto.match(/\b(magenta|m)\b/)) return "M";
-            if (texto.match(/\b(negro|black|bk)\b/)) return "K";
-            return null;
-        }
-        
-        const color1 = detectarColor(s1);
-        const color2 = detectarColor(s2);
-        
-        if (color1 && color2 && color1 !== color2) {
-            return 0; // Si los colores chocan, se aborta inmediatamente.
-        }
-
-        // ==========================================
-        // REGLA 2: PREPARACIÓN DE PALABRAS Y NÚMEROS
-        // ==========================================
-        const words1 = s1.replace(/[^a-z0-9\s-]/g, '').split(/\s+/).filter(w => w.length > 1);
-        const words2 = s2.replace(/[^a-z0-9\s-]/g, '').split(/\s+/).filter(w => w.length > 1);
-
-        if(words1.length === 0 || words2.length === 0) return 0;
-
-        const modelos1 = words1.filter(w => /[0-9]/.test(w));
-        const modelos2 = words2.filter(w => /[0-9]/.test(w));
-
-        let multiplicador = 1.0;
-
-        // ==========================================
-        // REGLA 3: EVALUACIÓN FLEXIBLE DE MODELOS
-        // ==========================================
-        // Si AMBOS tienen números (ej. "Cable 1m" vs "Cable 2m", o "Core i5" vs "Core i7")
-        if (modelos1.length > 0 && modelos2.length > 0) {
-            const compartenModelo = modelos1.some(m1 => modelos2.some(m2 => m1 === m2 || m1.includes(m2) || m2.includes(m1)));
-            
-            if (!compartenModelo) {
-                // No lo matamos a 0%, pero lo penalizamos bajando su nota a la mitad 
-                // para evitar que se mezclen cables de diferentes medidas o discos de distinta capacidad.
-                multiplicador = 0.4; 
-            } else {
-                // Si comparten un número o modelo exacto, le damos un bono de confianza del 30%
-                multiplicador = 1.3;
-            }
-        }
-
-        // ==========================================
-        // REGLA 4: CONTEO DE PALABRAS ESTÁNDAR (Para accesorios y genéricos)
-        // ==========================================
-        let matches = 0;
-        words1.forEach(w1 => {
-            const matchFound = words2.some(w2 => w1 === w2 || (w1.length > 3 && w2.includes(w1)) || (w2.length > 3 && w1.includes(w2)));
-            if (matchFound) matches++;
-        });
-
-        // Calculamos nota base y multiplicamos por los bonos/penalizaciones de la Regla 3
-        let puntajeFinal = (matches / Math.min(words1.length, words2.length)) * multiplicador;
-        
-        // Evitamos que el bono pase del 100% (1.0)
-        return Math.min(puntajeFinal, 1.0);
-    }
-
-    // =================================================================
-    // 🔍 AUDITORÍA DE INVENTARIO CON SUPERVISIÓN MANUAL (HÍBRIDO)
-    // =================================================================
-    const btnAuditar = document.getElementById('btn-auditar');
-    
-    // Lista negra de palabras para desmarcar automáticamente
-    const palabrasBasura = ["CANALETA", "TORNILLO", "CABLE", "COLA", "AMARRE", "TUBO", "CINTA", "CINTILLO", "PERNO", "BASE", "GRAMPA"];
-
-    if(btnAuditar) {
-        btnAuditar.addEventListener('click', async () => {
-            const file = document.getElementById('archivo-auditoria').files[0];
-            if (!file) return alert("⚠️ Por favor, selecciona el archivo Excel de CAOS primero.");
-
-            btnAuditar.innerText = "⏳ Cruzando datos de inventario...";
-            btnAuditar.disabled = true;
-
-            try {
-                // 1. LEER EXCEL Y FIREBASE
-                const data = await file.arrayBuffer();
-                const workbook = XLSX.read(data);
-                const hoja = workbook.Sheets[workbook.SheetNames[0]];
-                const inventarioCAOS = XLSX.utils.sheet_to_json(hoja);
-
-                const productosRef = collection(db, "productos");
-                const snapshot = await getDocs(productosRef);
-                
-                const codigosEnWeb = new Set();
-                snapshot.forEach(docSnap => {
-                    const dataFB = docSnap.data();
-                    const codigoGuardado = dataFB.codigo_caos || dataFB.codigoInterno;
-                    if (codigoGuardado) codigosEnWeb.add(String(codigoGuardado));
-                });
-
-                // 2. GENERAR TABLA INTERACTIVA
-                const tabla = document.getElementById('tabla-faltantes');
-                tabla.innerHTML = ""; 
-                let faltantesCount = 0;
-
-                inventarioCAOS.forEach(itemCAOS => {
-                    const codCAOS = String(itemCAOS.Codigo);
-                    const stock = parseFloat(itemCAOS.Disponibilidad) || 0;
-                    const tituloCAOS = itemCAOS.Descripción || '';
-                    const precioCAOS = parseFloat(itemCAOS.PVP) || 0;
-                    
-                    if (codCAOS && codCAOS !== "undefined" && !codigosEnWeb.has(codCAOS) && stock > 0) {
-                        faltantesCount++;
-                        
-                        // EL ASISTENTE: Detecta si es basura
-                        const esBasura = palabrasBasura.some(palabra => tituloCAOS.toUpperCase().includes(palabra));
-                        const checkState = esBasura ? "" : "checked"; // Lo desmarca si es basura
-                        const bgColor = esBasura ? "background-color: #ffe6e6;" : ""; // Fondo rojizo
-
-                        const fila = document.createElement('tr');
-                        fila.style.borderBottom = "1px solid #eee";
-                        fila.style.cssText += bgColor;
-                        fila.innerHTML = `
-                            <td style="text-align: center; padding: 10px;">
-                                <input type="checkbox" class="check-borrador" style="width: 20px; height: 20px;" 
-                                    data-cod="${codCAOS}" 
-                                    data-titulo="${tituloCAOS}" 
-                                    data-precio="${precioCAOS}" 
-                                    ${checkState}>
-                            </td>
-                            <td style="padding: 10px; font-weight: bold; color: #ff9900;">${codCAOS}</td>
-                            <td style="padding: 10px;">${tituloCAOS}</td>
-                            <td style="padding: 10px; color: green; font-weight: bold;">${stock}</td>
-                        `;
-                        tabla.appendChild(fila);
-                    }
-                });
-
-                document.getElementById('resumen-auditoria').innerHTML = `Tienes <strong>${faltantesCount}</strong> productos pendientes. Revisa la lista, quita el visto a los que NO quieras subir, y presiona el botón verde.`;
-                document.getElementById('resultados-auditoria').style.display = 'block';
-
-            } catch (error) {
-                console.error(error);
-                alert("Error al cruzar los datos.");
-            } finally {
-                btnAuditar.innerText = "Generar Reporte de Faltantes";
-                btnAuditar.disabled = false;
-            }
-        });
-
-        // BOTONES DE CONTROL RÁPIDO
-        document.getElementById('btn-marcar-todos')?.addEventListener('click', () => {
-            document.querySelectorAll('.check-borrador').forEach(chk => chk.checked = true);
-        });
-        document.getElementById('btn-desmarcar-todos')?.addEventListener('click', () => {
-            document.querySelectorAll('.check-borrador').forEach(chk => chk.checked = false);
-        });
-
-        // 3. LA INYECCIÓN MASIVA (EL GATILLO)
-        const btnSubidaMasiva = document.getElementById('btn-subida-masiva');
-        if(btnSubidaMasiva) {
-            btnSubidaMasiva.addEventListener('click', async () => {
-                const seleccionados = document.querySelectorAll('.check-borrador:checked');
-                if (seleccionados.length === 0) return alert("⚠️ No has seleccionado ningún producto para subir.");
-
-                if (!confirm(`¿Estás seguro de inyectar ${seleccionados.length} productos como borradores en la web?`)) return;
-
-                btnSubidaMasiva.innerText = "⏳ Inyectando borradores en Firebase...";
-                btnSubidaMasiva.disabled = true;
-
-                try {
-                    const batch = writeBatch(db);
-
-                    seleccionados.forEach(chk => {
-                        const idDoc = String(chk.dataset.cod);
-                        const docRef = doc(db, "productos", idDoc); // Usamos el código de CAOS como ID de Firebase
-                        
-                        batch.set(docRef, {
-                            codigo_caos: idDoc,
-                            titulo: chk.dataset.titulo,
-                            precio: parseFloat(chk.dataset.precio) || 0,
-                            descripcion: "Detalles técnicos próximamente.",
-                            categoria: "varios", // Lo mandamos a Varios temporalmente
-                            subcategoria: "pendientes",
-                            imagen: "IMAGENES/imagenes logos/logo skynet cerebro.png", // Cerebro por defecto
-                            agotado: true, // 🔒 SEGURO: Entra como agotado para evitar ventas ciegas
-                            esBorrador: true
-                        });
-                    });
-
-                    await batch.commit();
-                    alert(`✅ ¡Operación Exitosa! ${seleccionados.length} borradores creados.`);
-                    location.reload();
-
-                } catch (error) {
-                    console.error(error);
-                    alert("❌ Error crítico al subir a Firebase.");
-                    btnSubidaMasiva.innerText = "🚀 Crear Borradores Seleccionados en Firebase";
-                    btnSubidaMasiva.disabled = false;
-                }
-            });
-        }
-    }
-
-});
-
-
-
-
-
-
 </script>
-
-
 
 </body>
 </html>

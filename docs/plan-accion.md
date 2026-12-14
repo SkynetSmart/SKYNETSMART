@@ -1,7 +1,7 @@
 # Plan de acción: que nos encuentren y nos compren
 
 Skynet Smart · Manuel Vega 7-32, Cuenca · skynetsmart.com.ec
-Actualizado el 11 de diciembre de 2026. Cubre de diciembre de 2026 a mayo de 2027 (6 meses).
+Actualizado el 14 de diciembre de 2026. Cubre de diciembre de 2026 a mayo de 2027 (6 meses).
 
 El porqué de cada idea está en [plan-crecimiento.md](plan-crecimiento.md). Este documento dice qué hacer, quién lo hace, cómo y cuántas horas toma.
 
@@ -13,6 +13,12 @@ El porqué de cada idea está en [plan-crecimiento.md](plan-crecimiento.md). Est
 - **11 de diciembre:** los 190 nombres en MAYÚSCULAS se publican en formato normal ("Memoria RAM para Laptop Kingston 8GB"). Firestore no cambia y las direcciones de las fichas tampoco. Falta que la tienda revise la lista `Documentos\Skynet - Nombres de productos (revisar).txt`.
 - **11 de diciembre:** el inicio tiene un bloque nuevo de unas 290 palabras: qué vendemos (con enlaces a las categorías), servicio técnico, cómo comprar y pagos, envíos y horario. Además, `skynetsmart.com.ec/llms.txt` resume la tienda para ChatGPT, Claude y otros asistentes; se genera solo en cada publicación.
 - **11 de diciembre:** en admin, "Subir nuevo producto" pide el stock en unidades y no deja guardar sin él. Con 0 unidades hay que elegir Agotado o Bajo pedido, así ningún producto nuevo nace agotado por error.
+- **14 de diciembre (tienda):** casi todos los agotados están revisados y se borraron los que sobraban. Los productos del perfil de Google están casi subidos, los servicios ya están puestos y las 20 fotos están en curso.
+- **14 de diciembre:** admin renovado (detalle en la sección 9). El Excel de CAOS se sube una sola vez y muestra qué precios cambiaron, qué se agotó y qué volvió. La nueva sección **Editar productos** filtra borradores, productos sin foto, sin marca, con descripción corta o con código repetido. Los borradores ya no salen en la web hasta publicarlos.
+- **14 de diciembre:** página `/preguntas-frecuentes/` publicada, con 11 preguntas sobre compras, pagos, envíos y servicio técnico, y enlazada desde el pie de página. Factura, garantía y devoluciones se agregan cuando el jefe las apruebe.
+- **14 de diciembre:** archivos de productos listos para Google (`/productos-google.xml`, 276 productos) y Meta (`/productos-meta.xml`, 261 productos). Se generan solos en cada publicación, solo con productos disponibles, con precio y con foto. La marca se detecta del nombre en 192 de 276 productos.
+- **14 de diciembre:** hoja "¿Cómo nos encontró?" creada en Claude, con una pestaña **Registro** para anotar cada chat y una pestaña **Resumen** que cuenta consultas, compras y ventas por origen.
+- **14 de diciembre:** la publicación automática no corre 6 veces al día como estaba programada. GitHub la ejecuta más o menos una vez al día, a cualquier hora. Para ver un cambio enseguida, usar "Publicar ahora" en admin. Hay dos arreglos posibles (sección 8).
 
 ---
 
@@ -185,9 +191,41 @@ El último lunes de cada mes, comparar con las metas de la sección 2 y ajustar 
 ## 8. Lo que necesito para avanzar
 
 1. Revisión de los textos de categoría (`JS/categorias.js`) y de la lista de nombres de productos.
-2. Revisión de los productos agotados (etapa 0).
+2. Terminar la revisión de agotados y corregir los 8 códigos CAOS repetidos (admin → **Editar productos** → filtro **Código repetido**).
 3. Capturas de Search Console (**Páginas** y **Rendimiento**) a fin de diciembre.
 4. Fotos reales del local y del equipo.
 5. Precios de los servicios técnicos y del plan de mantenimiento para empresas.
 6. La misión y la visión que elija el jefe, y el eslogan.
 7. La decisión del jefe sobre publicar razón social y RUC.
+8. Confirmar en Firebase → Firestore → Reglas que solo un usuario con sesión iniciada puede escribir en `productos`.
+9. Elegir cómo arreglar la publicación automática: un servicio gratuito (cron-job.org) que la pida cada 2 horas, o un botón "Publicar" dentro de admin.
+10. Lo que pide Merchant Center sobre envíos. Si exige un costo, el jefe decide qué publicar.
+11. Para la etapa 2: qué textos de garantía, factura y devoluciones aprueba el jefe; qué servicios y precios van en "Para empresas" y en la propuesta de mantenimiento.
+
+---
+
+## 9. Mejoras del admin (14 de diciembre)
+
+### Hecho
+| # | Mejora | Para qué sirve |
+|---|---|---|
+| 1 | Los borradores no salen en la web | Un producto a medio cargar ya no aparece en la tienda ni en Google |
+| 2 | Excel de CAOS una sola vez, con reporte | Un archivo para todo. El reporte muestra precios que cambiaron (marca los cambios de más del 30 %), productos que se agotaron, los que volvieron y los que están en la web pero no en el Excel |
+| 3 | Sección **Editar productos** | Buscar y corregir nombre, precio, stock, categoría, descripción, fotos y destacado sin entrar a Firebase. Publicar un borrador exige foto, descripción y categoría |
+| 4 | Filtros de calidad | Borradores, agotados, sin foto, sin segunda foto, sin marca, descripción corta, sin código, código repetido, destacados |
+| 5 | Campo **Marca** con detección automática | Google la pide en la ficha y en el archivo de productos |
+| 6 | Avisos de duplicados | No deja guardar un ID web o un código CAOS que ya existe |
+| 7 | Subcategorías nuevas | Laptops, escritorio, todo en uno, mini PC, tablets, escáneres, inversores, solar, access point, cámaras y otras |
+| 8 | ID web automático | Se arma solo desde el nombre del producto |
+| 9 | Eliminar producto | Pide escribir ELIMINAR para confirmar |
+| 10 | Se quitó el Vinculador | Ya no hace falta: los códigos se corrigen en Editar productos |
+| 11 | Funciona en el celular y el inicio de sesión acepta Enter | Cargar productos desde la tienda |
+
+### Pendiente
+| # | Tarea | Quién |
+|---|---|---|
+| 1 | Confirmar las reglas de Firestore (sección 8, punto 8) | Tienda |
+| 2 | Arreglar la publicación automática (sección 8, punto 9) | Tienda elige; Claude lo arma |
+| 3 | Corregir los 8 códigos repetidos | Tienda |
+| 4 | Pasar productos a las subcategorías nuevas; después, Claude agrega los botones en la web | Tienda, luego Claude |
+| 5 | Comprimir las fotos antes de subirlas a ImgBB (opcional) | Claude |
