@@ -38,7 +38,7 @@ export const CATEGORIAS_SEO = {
         titulo: "Laptops y computadoras en Cuenca | Skynet Smart",
         descripcion: "Laptops Lenovo, ASUS y más en Cuenca, con precio final con IVA. Le ayudamos a elegir según su uso. Retiro en tienda o envío a todo Ecuador.",
         h1: "Laptops y computadoras en Cuenca",
-        intro: "Laptops y computadoras para estudio, oficina y trabajo exigente, con el precio final a la vista. Si no sabe cuál le conviene, cuéntenos para qué la va a usar y le recomendamos por WhatsApp. Si el modelo que busca no está en la lista, lo conseguimos bajo pedido.",
+        intro: "Laptops y computadoras para estudio, oficina y trabajo exigente. Si no sabe cuál le conviene, cuéntenos para qué la va a usar y le recomendamos por WhatsApp. Si el modelo que busca no está en la lista, lo conseguimos bajo pedido.",
         galeria: "galeriacomputadoras",
         preguntas: [
             {
@@ -55,7 +55,7 @@ export const CATEGORIAS_SEO = {
         titulo: "Celulares y tablets en Cuenca | Skynet Smart",
         descripcion: "Celulares Xiaomi, Infinix y tablets en Cuenca, con precio final con IVA. Retiro en tienda o envío a todo Ecuador. Pagos con tarjeta.",
         h1: "Celulares y tablets en Cuenca",
-        intro: "Celulares y tablets para el día a día, con el precio final a la vista. Si busca un modelo que no aparece aquí, pregúntenos por WhatsApp: lo podemos conseguir bajo pedido.",
+        intro: "Celulares y tablets para el día a día. Si busca un modelo que no aparece aquí, pregúntenos por WhatsApp: lo podemos conseguir bajo pedido.",
         galeria: "galeriaCelulares",
         preguntas: [],
     },
@@ -146,10 +146,10 @@ export const CATEGORIAS_SEO = {
         ],
     },
     proteccion: {
-        titulo: "UPS, reguladores e inversores en Cuenca | Skynet Smart",
-        descripcion: "UPS, reguladores de voltaje, inversores, generadores, baterías y enchufes industriales en Cuenca. Le ayudamos a elegir la capacidad. Envíos a todo Ecuador.",
-        h1: "UPS, reguladores e inversores en Cuenca",
-        intro: "UPS para computadoras y servidores, reguladores de voltaje, inversores, generadores, baterías de reemplazo y enchufes industriales. Si no sabe qué capacidad necesita, envíenos la lista de equipos que quiere proteger y le recomendamos el modelo.",
+        titulo: "UPS, reguladores, inversores y energía solar en Cuenca | Skynet Smart",
+        descripcion: "UPS, reguladores de voltaje, baterías, inversores, paneles solares, generadores y material eléctrico en Cuenca. Le ayudamos a elegir la capacidad. Envíos a todo Ecuador.",
+        h1: "Energía y UPS en Cuenca",
+        intro: "UPS para computadoras y servidores, reguladores de voltaje y multitomas, baterías de reemplazo, inversores, paneles solares, generadores y material eléctrico industrial. Si no sabe qué capacidad necesita, envíenos la lista de equipos que quiere proteger y le recomendamos el modelo.",
         galeria: "galeriaProteccion",
         // "enlace" (opcional): enlace bajo el texto de la categoría, p. ej.
         // enlace: { href: "/calculadora-ups/", texto: "Calcule qué UPS necesita" },

@@ -76,11 +76,23 @@ const PILDORAS = {
     btnVarLimpieza: ["varios", "limpieza-repuestos"],
     btnVarWearables: ["varios", "wearables"],
     btnVarOtros: ["varios", "otros-varios"],
+
+    // Energía y UPS: valores de JS/subcategorias.js
+    btnEneTodo: ["proteccion", "todo"],
+    btnEneUps: ["proteccion", "UPS"],
+    btnEneReguladores: ["proteccion", "Reguladores"],
+    btnEneBaterias: ["proteccion", "Baterías"],
+    btnEneInversores: ["proteccion", "Inversores"],
+    btnEneSolar: ["proteccion", "Solar"],
+    btnEneGeneradores: ["proteccion", "Generadores"],
+    btnEneElectrico: ["proteccion", "Eléctrico"],
 };
 
 const ORDEN_SUBCATEGORIA = {
     componentes: { mainboard: 1, almacenamiento: 2, procesador: 3, tarjetavideo: 4, ram: 5, case: 6, fuente: 7, refrigeracion: 8 },
     perifericos: { monitores: 1, teclados: 2, mouses: 3, camaras: 4, "audio-domotica": 5, "almacenamiento-extra": 6, "accesorios-varios": 7 },
+    // Mismo orden que JS/subcategorias.js: UPS primero
+    proteccion: { UPS: 1, Reguladores: 2, "Baterías": 3, Inversores: 4, Solar: 5, Generadores: 6, "Eléctrico": 7 },
 };
 
 function prioridadFamiliaSuministro(t) {

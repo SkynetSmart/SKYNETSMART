@@ -33,6 +33,7 @@
         th { position: sticky; top: 0; background: #f0f4fa; text-align: left; padding: 8px; }
         td { padding: 6px; border-top: 1px solid #eee; vertical-align: middle; }
         td button, td select { width: auto; margin: 0; padding: 6px 10px; }
+        td input[type="checkbox"] { width: 20px; height: 20px; margin: 0; }
         .etiqueta { display: inline-block; font-size: 11px; font-weight: bold; padding: 1px 6px; border-radius: 10px; margin-left: 4px; }
         .e-borrador { background: #fff3cd; color: #856404; }
         .e-agotado { background: #f8d7da; color: #842029; }
@@ -217,6 +218,27 @@
     <!-- Qué muestra la web de cada producto sin stock. Guarda el campo estado_web:
          "bajo_pedido" o "descontinuado" (sin campo = agotado normal). Solo cuenta mientras
          el producto está agotado: si CAOS vuelve a traer stock, la web lo muestra disponible. -->
+    <section class="panel" id="ordenar-sub">
+        <h2>🗂️ Ordenar subcategorías</h2>
+        <p class="nota">Propone la subcategoría de cada producto según su nombre. Revise la lista, cambie la que no corresponda, desmarque lo que no quiera tocar y guarde. Después, publique para que los botones de filtro de la web muestren los productos.</p>
+        <div class="fila">
+            <select id="ord-categoria" aria-label="Categoría"></select>
+            <button id="btn-ord-ver" type="button" style="background: #2f80ed;">Ver propuesta</button>
+        </div>
+        <div id="panel-ordenar" hidden>
+            <p id="ord-resumen" style="font-weight: bold; margin: 0 0 8px;"></p>
+            <label style="font-weight: normal;"><input type="checkbox" id="ord-todos" style="width: auto; margin: 0 6px 0 0;">Mostrar también los que ya están bien</label>
+            <div class="tabla-scroll">
+                <table>
+                    <thead><tr><th style="width: 36px;"></th><th>Producto</th><th style="width: 220px;">Subcategoría</th></tr></thead>
+                    <tbody id="tabla-ordenar"></tbody>
+                </table>
+            </div>
+            <button id="btn-ord-guardar" type="button" style="margin-top: 12px; background: #28a745;">Guardar subcategorías marcadas</button>
+            <p id="ord-estado" class="nota" style="margin: 0;"></p>
+        </div>
+    </section>
+
     <section class="panel" id="estado-agotados" style="border: 2px solid #2f80ed;">
         <h2>📦 Productos sin stock: ¿qué mostrar en la web?</h2>
         <ul style="line-height: 1.6; padding-left: 20px;">
@@ -255,6 +277,7 @@
     import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
     import { MARCAS, marcaDe } from "./JS/marcas.js";
     import { esCodigoGenerico, CODIGOS_GENERICOS } from "./JS/config.js";
+    import { SUBCATEGORIAS, nombreSubcategoria, esSubcategoriaValida, sugerirSubcategoria, CATEGORIAS_CON_SUGERENCIAS } from "./JS/subcategorias.js";
 
     const firebaseConfig = {
         apiKey: "AIzaSyDawRJ_UEd60LCwxD3Lk-eZsmMffpjWXlg",
@@ -365,92 +388,11 @@
     const CATEGORIAS = [
         ["computadoras", "Computadoras"], ["celulares", "Celulares & Tablets"], ["componentes", "Componentes de PC"],
         ["accesorios", "Accesorios"], ["perifericos", "Periféricos"], ["impresoras", "Impresoras"],
-        ["suministros", "Suministros de Impresión"], ["proteccion", "Protección Eléctrica"], ["servicios", "Servicios"],
+        ["suministros", "Suministros de Impresión"], ["proteccion", "Energía y UPS"], ["servicios", "Servicios"],
         ["software", "Software"], ["redes", "Redes"], ["varios", "Varios"],
     ];
-    // Los valores son los que ya usa la base (y la web para ordenar). No cambiarlos sin revisar JS/catalogo.js.
-    const mapaSubcategorias = {
-        computadoras: [
-            { valor: "laptops", texto: "Laptops" },
-            { valor: "escritorio", texto: "Computadoras de escritorio" },
-            { valor: "todo-en-uno", texto: "Todo en uno" },
-            { valor: "mini-pc", texto: "Mini PC" }
-        ],
-        celulares: [
-            { valor: "Celulares", texto: "Celulares" },
-            { valor: "Tablets", texto: "Tablets" }
-        ],
-        perifericos: [
-            { valor: "monitores", texto: "Monitores" },
-            { valor: "teclados", texto: "Teclados" },
-            { valor: "mouses", texto: "Mouses" },
-            { valor: "camaras", texto: "Cámaras" },
-            { valor: "audio-domotica", texto: "Audio" },
-            { valor: "almacenamiento-extra", texto: "Almacenamiento Extra (Flash/MicroSD)" },
-            { valor: "accesorios-varios", texto: "Accesorios Varios" }
-        ],
-        componentes: [
-            { valor: "mainboard", texto: "Mainboard" },
-            { valor: "almacenamiento", texto: "Almacenamiento (HDD/SSD/M.2)" },
-            { valor: "procesador", texto: "Procesador" },
-            { valor: "tarjetavideo", texto: "Tarjeta de Video" },
-            { valor: "ram", texto: "Memoria RAM" },
-            { valor: "case", texto: "Case / Gabinete" },
-            { valor: "fuente", texto: "Fuente de Poder" },
-            { valor: "refrigeracion", texto: "Refrigeración / Coolers" }
-        ],
-        impresoras: [
-            { valor: "Tinta", texto: "De tinta" },
-            { valor: "Laser", texto: "Láser" },
-            { valor: "Termica", texto: "Térmicas y de tickets" },
-            { valor: "Matricial", texto: "Matriciales" },
-            { valor: "Escaner", texto: "Escáneres" }
-        ],
-        suministros: [
-            { valor: "Tinta", texto: "Tinta" },
-            { valor: "Laser", texto: "Láser (Tóner)" },
-            { valor: "Termico", texto: "Térmico (Rollos/Etiquetas)" },
-            { valor: "Matricial", texto: "Matricial (Cintas/Ribbons)" }
-        ],
-        proteccion: [
-            { valor: "UPS", texto: "UPS" },
-            { valor: "Reguladores", texto: "Reguladores de voltaje" },
-            { valor: "Inversores", texto: "Inversores" },
-            { valor: "Baterías", texto: "Baterías" },
-            { valor: "Solar", texto: "Solar" },
-            { valor: "Generadores", texto: "Generadores" },
-            { valor: "Eléctrico", texto: "Material eléctrico" }
-        ],
-        redes: [
-            { valor: "Routers", texto: "Routers" },
-            { valor: "Switches", texto: "Switches" },
-            { valor: "Access Point", texto: "Access Point" },
-            { valor: "Repetidores", texto: "Repetidores" },
-            { valor: "Adaptadores", texto: "Adaptadores" },
-            { valor: "Cableado", texto: "Cableado y conectores" },
-            { valor: "Seguridad", texto: "Seguridad" },
-            { valor: "Telefonia IP", texto: "Telefonía IP" }
-        ],
-        accesorios: [
-            { valor: "cargadores-cables", texto: "Cargadores y Cables de Carga" },
-            { valor: "cables-adaptadores", texto: "Cables y Adaptadores (Video/Datos)" },
-            { valor: "hubs-multipuertos", texto: "Hubs y Multipuertos" },
-            { valor: "fundas-mochilas", texto: "Fundas, Mochilas y Estuches" },
-            { valor: "almacenamiento-externo", texto: "Almacenamiento Externo" },
-            { valor: "repuestos-laptop", texto: "Repuestos para Laptop" },
-            { valor: "otros-accesorios", texto: "Otros Accesorios" }
-        ],
-        varios: [
-            { valor: "biometricos-seguridad", texto: "Biométricos y Seguridad" },
-            { valor: "punto-venta", texto: "Punto de Venta" },
-            { valor: "video-streaming", texto: "Video, Foto y Streaming" },
-            { valor: "telefonia", texto: "Telefonía IP" },
-            { valor: "soportes", texto: "Soportes y Ergonomía" },
-            { valor: "limpieza-repuestos", texto: "Limpieza y Repuestos" },
-            { valor: "wearables", texto: "Wearables" },
-            { valor: "otros-varios", texto: "Otros" }
-        ]
-    };
+    // Subcategorías: JS/subcategorias.js (la misma lista la usan la web y los archivos para Google y Meta).
+    const mapaSubcategorias = SUBCATEGORIAS;
 
     function llenarCategorias(select, actual = "") {
         select.innerHTML = `<option value="" disabled${actual ? "" : " selected"}>Selecciona Categoría Principal...</option>` +
@@ -902,7 +844,7 @@
                 const marca = d.marca || marcaDe(d.titulo);
                 return `<tr>
                     <td>${sinFoto(d) ? "📷" : `<img src="${esc(d.imagen)}" alt="" width="44" height="44" loading="lazy" style="object-fit: contain;">`}</td>
-                    <td><b>${esc(d.titulo || p.id)}</b>${etiquetas}<br><small style="color: #666;">Código ${esc(codigoDe(d) || "—")} · ${esc(d.categoria || "sin categoría")} · ${dinero(d.precio)} · stock ${esc(d.stock_real ?? "—")}${marca ? ` · ${esc(marca)}${d.marca ? "" : " (sugerida)"}` : ""}</small></td>
+                    <td><b>${esc(d.titulo || p.id)}</b>${etiquetas}<br><small style="color: #666;">Código ${esc(codigoDe(d) || "—")} · ${esc(d.categoria || "sin categoría")}${d.subcategoria ? ` › ${esc(nombreSubcategoria(d.categoria, d.subcategoria) || d.subcategoria)}` : ""} · ${dinero(d.precio)} · stock ${esc(d.stock_real ?? "—")}${marca ? ` · ${esc(marca)}${d.marca ? "" : " (sugerida)"}` : ""}</small></td>
                     <td><button type="button" data-editar="${esc(p.id)}">Editar</button></td>
                 </tr>`;
             })
@@ -919,6 +861,108 @@
     $("tabla-editar").addEventListener("click", (e) => {
         const b = e.target.closest("[data-editar]");
         if (b) abrirEdicion(todos.find((p) => p.id === b.dataset.editar));
+    });
+
+    // =================================================================
+    // 4. ORDENAR SUBCATEGORÍAS
+    // =================================================================
+    // Sugerencia por el nombre del producto (reglas en JS/subcategorias.js). Salen los productos de
+    // la categoría cuya subcategoría falta, no está en la lista o no coincide con la sugerida.
+    // Vienen marcados los que no tienen una subcategoría válida y sí tienen sugerencia.
+    const nombreCategoria = (c) => Object.fromEntries(CATEGORIAS)[c] || c;
+    $("ord-categoria").innerHTML = CATEGORIAS_CON_SUGERENCIAS.map((c) => `<option value="${esc(c)}">${esc(nombreCategoria(c))}</option>`).join("");
+    let propuesta = [];
+
+    $("btn-ord-ver").addEventListener("click", async () => {
+        const btn = $("btn-ord-ver");
+        btn.disabled = true;
+        btn.innerText = "⏳ Cargando...";
+        try {
+            await productos(true);
+            $("panel-ordenar").hidden = false;
+            $("ord-estado").textContent = "";
+            armarPropuesta();
+        } catch (error) {
+            console.error(error);
+            alert("❌ No se pudieron cargar los productos: " + error.message);
+        } finally {
+            btn.disabled = false;
+            btn.innerText = "Ver propuesta";
+        }
+    });
+    $("ord-categoria").addEventListener("change", () => { if (todos) armarPropuesta(); });
+    $("ord-todos").addEventListener("change", pintarOrdenar);
+
+    function armarPropuesta() {
+        const cat = $("ord-categoria").value;
+        propuesta = (todos || [])
+            .filter((p) => p.d.categoria === cat)
+            .map((p) => {
+                const actual = p.d.subcategoria || "";
+                const sugerida = sugerirSubcategoria(cat, p.d.titulo);
+                const valida = esSubcategoriaValida(cat, actual);
+                return { p, actual, sugerida, valida, bien: valida && (!sugerida || sugerida === actual), marcado: !valida && Boolean(sugerida) };
+            })
+            .sort((a, b) => a.bien - b.bien || (a.sugerida || "~").localeCompare(b.sugerida || "~") || String(a.p.d.titulo).localeCompare(String(b.p.d.titulo)));
+        pintarOrdenar();
+    }
+
+    function pintarOrdenar() {
+        const cat = $("ord-categoria").value;
+        const opciones = SUBCATEGORIAS[cat] || [];
+        const pendientes = propuesta.filter((x) => !x.bien);
+        $("ord-resumen").textContent = `${nombreCategoria(cat)}: ${propuesta.length} productos. ${pendientes.length} para revisar, ${propuesta.length - pendientes.length} ya están bien.`;
+        const visibles = $("ord-todos").checked ? propuesta : pendientes;
+        $("tabla-ordenar").innerHTML = visibles.length
+            ? visibles
+                  .map((x) => {
+                      const elegida = x.sugerida || (x.valida ? x.actual : "");
+                      const ahora = x.actual ? nombreSubcategoria(cat, x.actual) || `${x.actual} (no está en la lista)` : "sin subcategoría";
+                      return `<tr data-ord="${esc(x.p.id)}">
+                    <td><input type="checkbox" data-ord-check aria-label="Cambiar ${esc(x.p.d.titulo)}"${x.marcado ? " checked" : ""}></td>
+                    <td><b>${esc(x.p.d.titulo || x.p.id)}</b><br><small style="color: #666;">Ahora: ${esc(ahora)}${x.sugerida && x.sugerida !== x.actual ? ` · sugerida: ${esc(nombreSubcategoria(cat, x.sugerida))}` : ""}</small></td>
+                    <td><select data-ord-sub aria-label="Subcategoría">${elegida ? "" : '<option value="" selected>Elegir…</option>'}${opciones
+                        .map((o) => `<option value="${esc(o.valor)}"${o.valor === elegida ? " selected" : ""}>${esc(o.texto)}</option>`)
+                        .join("")}</select></td>
+                </tr>`;
+                  })
+                  .join("")
+            : `<tr><td colspan="3">Todos los productos de esta categoría ya tienen su subcategoría.</td></tr>`;
+        $("btn-ord-guardar").hidden = !visibles.length;
+    }
+
+    // Cambiar la subcategoría de una fila la marca para guardar
+    $("tabla-ordenar").addEventListener("change", (e) => {
+        if (e.target.matches("[data-ord-sub]")) e.target.closest("tr").querySelector("[data-ord-check]").checked = Boolean(e.target.value);
+    });
+
+    $("btn-ord-guardar").addEventListener("click", async () => {
+        const cambios = [...$("tabla-ordenar").querySelectorAll("tr[data-ord]")]
+            .filter((tr) => tr.querySelector("[data-ord-check]").checked)
+            .map((tr) => ({ p: todos.find((p) => p.id === tr.dataset.ord), sub: tr.querySelector("[data-ord-sub]").value }))
+            .filter((c) => c.p && c.sub && c.sub !== (c.p.d.subcategoria || ""));
+        if (!cambios.length) {
+            $("ord-estado").textContent = "No hay cambios marcados.";
+            return;
+        }
+        if (!confirm(`¿Guardar la subcategoría de ${cambios.length} productos?`)) return;
+        const btn = $("btn-ord-guardar");
+        btn.disabled = true;
+        btn.innerText = "⏳ Guardando...";
+        try {
+            await guardarEnTandas(cambios, (batch, c) => batch.update(doc(db, "productos", c.p.id), { subcategoria: c.sub }));
+            cambios.forEach((c) => aplicar(c.p, { subcategoria: c.sub }));
+            $("ord-estado").textContent = `✅ ${cambios.length} productos guardados. Publique para verlos en la web.`;
+            avisarPublicar();
+            armarPropuesta();
+            if (cacheEditarVisible()) pintarEditar();
+        } catch (error) {
+            console.error(error);
+            $("ord-estado").textContent = "❌ No se pudo guardar: " + error.message;
+        } finally {
+            btn.disabled = false;
+            btn.innerText = "Guardar subcategorías marcadas";
+        }
     });
 
     // --- Formulario de edición ---

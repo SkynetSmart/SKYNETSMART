@@ -30,6 +30,7 @@ const { TIENDA, NOMBRES_CATEGORIA, escapeHtml, formatoPrecio, idPublico, limpiar
 
 const { CATEGORIAS_SEO, PREGUNTAS_COMUNES } = await import(pathToFileURL(join(RAIZ, "JS/categorias.js")).href);
 const { marcaDe } = await import(pathToFileURL(join(RAIZ, "JS/marcas.js")).href);
+const { nombreSubcategoria } = await import(pathToFileURL(join(RAIZ, "JS/subcategorias.js")).href);
 const { PAGINAS_PUBLICADAS: PAGINAS } = await import(pathToFileURL(join(RAIZ, "JS/paginas.js")).href);
 
 const SITIO = TIENDA.url.replace(/\/$/, "");
@@ -549,7 +550,8 @@ async function archivoProductos(entradas, destino) {
             ["g:price", `${precio.toFixed(2)} USD`],
             ["g:condition", "new"],
             marca ? ["g:brand", marca] : meta ? ["g:brand", "Genérico"] : ["g:identifier_exists", "no"],
-            ["g:product_type", NOMBRES_CATEGORIA[d.categoria]],
+            // "Energía y UPS > UPS": categoría y subcategoría de la tienda
+            ["g:product_type", [NOMBRES_CATEGORIA[d.categoria], nombreSubcategoria(d.categoria, d.subcategoria)].filter(Boolean).join(" > ")],
         ].filter((c) => c && c[1]);
         items.push(`    <item>\n${campos.map(([k, v]) => `      <${k}>${xml(v)}</${k}>`).join("\n")}\n    </item>`);
     }

@@ -19,7 +19,7 @@ export const NOMBRES_CATEGORIA = {
     suministros: "Suministros de Impresión",
     redes: "Redes",
     servicios: "Servicios",
-    proteccion: "Protección eléctrica",
+    proteccion: "Energía y UPS",
     software: "Software",
     varios: "Varios",
 };
