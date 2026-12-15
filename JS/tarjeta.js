@@ -1,4 +1,4 @@
-import { escapeHtml, formatoPrecio, urlWhatsApp, idPublico } from "./config.js";
+import { escapeHtml, formatoPrecio, urlWhatsApp, idPublico, limpiarDescripcion } from "./config.js";
 import { agregar } from "./carrito.js";
 import { itemGA, eventoEcommerce, evento } from "./analitica.js";
 
@@ -15,7 +15,7 @@ export function normalizarProducto(docId, data) {
         id: idPublico(docId, data),
         docId,
         titulo: data.titulo || "Producto",
-        descripcion: data.descripcion || "",
+        descripcion: limpiarDescripcion(data.descripcion),
         precio: Number(data.precio) || 0,
         // _img/_img2/_min: copias de la foto en el propio dominio, en WebP (las genera
         // scripts/generar-catalogo.mjs). _img hasta 1000 px para la ficha; _min hasta 480 px para

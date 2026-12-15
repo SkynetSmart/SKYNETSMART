@@ -26,7 +26,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { tituloNormal } from "./titulos.mjs";
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const { TIENDA, NOMBRES_CATEGORIA, escapeHtml, formatoPrecio, idPublico } = await import(pathToFileURL(join(RAIZ, "JS/config.js")).href);
+const { TIENDA, NOMBRES_CATEGORIA, escapeHtml, formatoPrecio, idPublico, limpiarDescripcion } = await import(pathToFileURL(join(RAIZ, "JS/config.js")).href);
 
 const { CATEGORIAS_SEO, PREGUNTAS_COMUNES } = await import(pathToFileURL(join(RAIZ, "JS/categorias.js")).href);
 const { marcaDe } = await import(pathToFileURL(join(RAIZ, "JS/marcas.js")).href);
@@ -809,6 +809,7 @@ const entradas = docs.filter((e) => !ocultoEnWeb(e.data)).map((e) => {
     // Nombres todo en MAYÚSCULAS → formato normal (scripts/titulos.mjs). La dirección /p/ sale
     // del nombre original, para que no cambie.
     if (data.titulo) data.titulo = tituloNormal(data.titulo);
+    if (data.descripcion) data.descripcion = limpiarDescripcion(data.descripcion);
     const previo = anteriores.get(e.docId);
     const actualizado = e.actualizado || (previo && previo.firma === firmaDe(data) ? previo.actualizado : generado);
     // Con el código tal cual (también el genérico 2000), para no cambiar direcciones ya publicadas.

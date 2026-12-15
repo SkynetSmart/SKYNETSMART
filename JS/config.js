@@ -45,6 +45,12 @@ export function idPublico(docId, data) {
 
 const ENTIDADES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 
+// Quita rótulos pegados al inicio de la descripción ("Descripción Comercial:", "Descripción:",
+// "Comercial:"), que vienen de copiar fichas de proveedor. Se usa al publicar y en la web.
+export function limpiarDescripcion(texto) {
+    return String(texto ?? "").replace(/^\s*(?:descripci[oó]n\s+comercial|descripci[oó]n|comercial)\s*:\s*/i, "");
+}
+
 export function escapeHtml(valor) {
     return String(valor ?? "").replace(/[&<>"']/g, (c) => ENTIDADES[c]);
 }
