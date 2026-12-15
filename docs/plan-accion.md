@@ -21,6 +21,11 @@ El porqué de cada idea está en [plan-crecimiento.md](plan-crecimiento.md). Est
 - **14 de diciembre:** productos genéricos (código CAOS 2000). Pueden repetir el código, la web los identifica por su ID web y el Excel de CAOS ya no cambia su precio ni su stock: se manejan a mano en **Editar productos** → **Genéricos**. Antes, los dos genéricos recibían el precio y el stock de la fila genérica de CAOS ($16 y 655 unidades).
 - **14 de diciembre:** fotos completas. Las 302 fotos principales y las 290 segundas fotos de ImgBB ya se sirven desde el propio dominio.
 - **14 de diciembre:** la publicación automática no corre 6 veces al día como estaba programada. GitHub la ejecuta más o menos una vez al día, a cualquier hora. Para ver un cambio enseguida, usar "Publicar ahora" en admin. Hay dos arreglos posibles (sección 8).
+- **14 de diciembre:** publicación automática con cron-job.org a las 8, 10, 12, 14, 16 y 18 h, y reglas de Firestore confirmadas: solo las 2 cuentas encargadas escriben en `productos` y el registro de cuentas está desactivado.
+- **14 de diciembre:** Google Merchant Center configurado con el archivo `/productos-google.xml`. Los productos salen en **Fichas gratuitas** para Ecuador. Envíos y devoluciones quedan sin llenar: el costo de envío depende del destino. Falta revisar el diagnóstico.
+- **15 de diciembre:** se quitan los rótulos "Descripción Comercial:" del inicio de las descripciones al publicar.
+- **15 de diciembre (tienda):** códigos CAOS repetidos corregidos. Queda un solo genérico (código 2000), con precio y stock corregidos a mano.
+- **15 de diciembre:** la calculadora "¿Qué UPS necesito?" estuvo publicada un día y se ocultó hasta que el jefe la apruebe. El código queda listo (`JS/calculadora-ups.js`; se activa en `JS/paginas.js`).
 
 ---
 
@@ -110,7 +115,7 @@ No hacemos campaña de Navidad ni de fin de año. Estas semanas se usan para dej
 | Archivo de productos para Google y Meta (feed) | Claude | Se genera solo en cada publicación, con los productos disponibles | Claude 3 |
 | Google Merchant Center | Tienda, con guía de Claude | Que los productos salgan gratis en la pestaña Shopping de Google. Primero confirmamos que Ecuador ya tiene las fichas gratuitas | Tienda 2 · Claude 1 |
 | Catálogo de Meta y de WhatsApp Business | Tienda, con guía | Que los clientes vean productos y precios dentro de WhatsApp, Instagram y Facebook | Tienda 2 |
-| Calculadora "¿Qué UPS necesito?" | Claude; tienda graba un video | El cliente elige sus equipos y la página le dice cuántos VA necesita y qué UPS de la tienda le sirve | Claude 6 · Tienda 1 |
+| Calculadora "¿Qué UPS necesito?" (hecha y oculta; espera aprobación del jefe) | Claude | El cliente elige sus equipos y la página le dice cuántos VA necesita y qué UPS de la tienda le sirve | Claude 6 · Tienda 1 |
 | Guía "Qué laptop comprar: estudio, oficina o diseño" | Claude; tienda revisa precios | Con los modelos de la tienda y sus precios | Claude 4 · Tienda 1 |
 | Página "Para empresas" | Claude; el jefe define los servicios | Asesoría IT, redes, cámaras, UPS y planes de mantenimiento, con botón de cotización por WhatsApp | Claude 3 · Tienda 1 |
 | Propuesta de mantenimiento para empresas | Claude; el jefe pone precios | Un documento de 1 página para llevar en las visitas | Claude 2 · Tienda 1 |
@@ -193,7 +198,7 @@ El último lunes de cada mes, comparar con las metas de la sección 2 y ajustar 
 ## 8. Lo que necesito para avanzar
 
 1. Revisión de los textos de categoría (`JS/categorias.js`) y de la lista de nombres de productos.
-2. Terminar la revisión de agotados y corregir los 7 códigos CAOS repetidos (admin → **Editar productos** → filtro **Código repetido**). Corregir a mano el precio y el stock de los 2 genéricos (filtro **Genéricos**).
+2. ~~Códigos CAOS repetidos y genéricos~~ Hecho el 15 de diciembre.
 3. Capturas de Search Console (**Páginas** y **Rendimiento**) a fin de diciembre.
 4. Fotos reales del local y del equipo.
 5. Precios de los servicios técnicos y del plan de mantenimiento para empresas.
@@ -201,7 +206,7 @@ El último lunes de cada mes, comparar con las metas de la sección 2 y ajustar 
 7. La decisión del jefe sobre publicar razón social y RUC.
 8. ~~Reglas de Firestore y registro de cuentas~~ Hecho el 14 de diciembre: solo las 2 cuentas encargadas escriben en `productos` y el registro está desactivado.
 9. ~~Publicación automática~~ Hecho el 14 de diciembre: cron-job.org publica a las 8, 10, 12, 14, 16 y 18 h. Renovar el token de GitHub antes de que caduque.
-10. Lo que pide Merchant Center sobre envíos. Si exige un costo, el jefe decide qué publicar.
+10. Merchant Center: envíos sin llenar por ahora (costo según destino). Revisar el diagnóstico; si rechaza productos por falta de envío, el jefe decide qué costo publicar.
 11. Para la etapa 2: qué textos de garantía, factura y devoluciones aprueba el jefe; qué servicios y precios van en "Para empresas" y en la propuesta de mantenimiento.
 
 ---
@@ -229,6 +234,6 @@ El último lunes de cada mes, comparar con las metas de la sección 2 y ajustar 
 |---|---|---|
 | 1 | ~~Confirmar las reglas de Firestore~~ Hecho | Tienda |
 | 2 | ~~Publicación cada 2 horas con cron-job.org~~ Hecho | Tienda |
-| 3 | Corregir los 7 códigos repetidos y el precio y stock de los 2 genéricos | Tienda |
+| 3 | ~~Corregir los 7 códigos repetidos y el precio y stock de los 2 genéricos~~ Hecho | Tienda |
 | 4 | Pasar productos a las subcategorías nuevas; después, Claude agrega los botones en la web | Tienda, luego Claude |
 | 5 | Comprimir las fotos antes de subirlas a ImgBB (opcional) | Claude |

@@ -7,6 +7,7 @@
 
 import { TIENDA } from "./config.js";
 
+// Páginas con "oculta: true" no se publican (ver PAGINAS_PUBLICADAS).
 export const PAGINAS = {
     "preguntas-frecuentes": {
         titulo: "Preguntas frecuentes | Skynet Smart, tecnología en Cuenca",
@@ -86,7 +87,11 @@ export const PAGINAS = {
     // Calculadora: la arma JS/calculadora-ups.js dentro de <div data-herramienta>. Los UPS que
     // recomienda salen del catálogo (título con "UPS" y la capacidad en VA; los watts del título o,
     // si no están, la mitad de los VA).
+    // Oculta hasta que el jefe la apruebe (15 de diciembre). Para publicarla: quitar "oculta" y
+    // volver a poner el enlace en el pie de index.html y producto.html y "enlace" en
+    // JS/categorias.js (proteccion).
     "calculadora-ups": {
+        oculta: true,
         titulo: "¿Qué UPS necesito? Calculadora de UPS | Skynet Smart, Cuenca",
         descripcion: "Elija los equipos que quiere proteger y le decimos cuántos watts y VA necesita su UPS, con los modelos que tenemos en Cuenca. Envíos a todo Ecuador.",
         h1: "¿Qué UPS necesito?",
@@ -123,3 +128,6 @@ export const PAGINAS = {
         mensajeWhatsApp: "Hola Skynet Smart, necesito ayuda para elegir un UPS",
     },
 };
+
+// Las que se publican (scripts/generar-catalogo.mjs: páginas, sitemap y llms.txt)
+export const PAGINAS_PUBLICADAS = Object.fromEntries(Object.entries(PAGINAS).filter(([, p]) => !p.oculta));

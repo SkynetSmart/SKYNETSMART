@@ -30,7 +30,7 @@ const { TIENDA, NOMBRES_CATEGORIA, escapeHtml, formatoPrecio, idPublico, limpiar
 
 const { CATEGORIAS_SEO, PREGUNTAS_COMUNES } = await import(pathToFileURL(join(RAIZ, "JS/categorias.js")).href);
 const { marcaDe } = await import(pathToFileURL(join(RAIZ, "JS/marcas.js")).href);
-const { PAGINAS } = await import(pathToFileURL(join(RAIZ, "JS/paginas.js")).href);
+const { PAGINAS_PUBLICADAS: PAGINAS } = await import(pathToFileURL(join(RAIZ, "JS/paginas.js")).href);
 
 const SITIO = TIENDA.url.replace(/\/$/, "");
 
