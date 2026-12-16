@@ -132,7 +132,7 @@ export const CATEGORIAS_SEO = {
         titulo: "Routers, switches y WiFi en Cuenca | Skynet Smart",
         descripcion: "Routers, switches, adaptadores WiFi, cables y conectores de red en Cuenca. Instalamos redes y WiFi para hogares y empresas. Envíos a todo Ecuador.",
         h1: "Equipos de redes y WiFi en Cuenca",
-        intro: "Routers, switches, adaptadores WiFi, cables, conectores y telefonía IP para hogares, oficinas y negocios. Además de vender los equipos, instalamos redes y WiFi: escríbanos y coordinamos una visita.",
+        intro: "Routers, switches, access points, adaptadores WiFi, cables, conectores, cámaras de seguridad y telefonía IP para hogares, oficinas y negocios. Además de vender los equipos, instalamos redes y WiFi: escríbanos y coordinamos una visita.",
         galeria: "galeriaRedes",
         preguntas: [
             {

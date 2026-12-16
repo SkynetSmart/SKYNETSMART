@@ -27,6 +27,7 @@ El porqué de cada idea está en [plan-crecimiento.md](plan-crecimiento.md). Est
 - **15 de diciembre (tienda):** códigos CAOS repetidos corregidos. Queda un solo genérico (código 2000), con precio y stock corregidos a mano.
 - **15 de diciembre:** la calculadora "¿Qué UPS necesito?" estuvo publicada un día y se ocultó hasta que el jefe la apruebe. El código queda listo (`JS/calculadora-ups.js`; se activa en `JS/paginas.js`).
 - **15 de diciembre:** "Protección eléctrica" pasa a llamarse **Energía y UPS** (la dirección `/c/proteccion/` no cambia), con botones de filtro: UPS, reguladores y multitomas, baterías, inversores, energía solar, generadores y material eléctrico. En admin, la herramienta **Ordenar subcategorías** propone la subcategoría de cada producto por su nombre. Los archivos para Google y Meta llevan la subcategoría. Textos de Laptops y Celulares corregidos.
+- **16 de diciembre:** catálogo de Meta listo (282 productos, sin problemas, se actualiza cada día a las 19:00) y conectado a WhatsApp Business. Redes con botones de filtro: routers y WiFi mesh, switches, access point y repetidores, adaptadores de red, cableado y conectores, cámaras de seguridad y telefonía. "Ordenar subcategorías" ya propone las de Redes.
 
 ---
 
@@ -229,7 +230,7 @@ El último lunes de cada mes, comparar con las metas de la sección 2 y ajustar 
 | 10 | Se quitó el Vinculador | Ya no hace falta: los códigos se corrigen en Editar productos |
 | 11 | Funciona en el celular y el inicio de sesión acepta Enter | Cargar productos desde la tienda |
 | 12 | Productos genéricos (código 2000) | Se pueden subir varios con el mismo código, el Excel no los toca y tienen su filtro **Genéricos**. La lista de códigos genéricos está en `JS/config.js` |
-| 13 | Ordenar subcategorías | Propone la subcategoría de cada producto según su nombre; se revisa y se guarda todo junto. Hoy tiene reglas para Energía y UPS; se agregan otras categorías en `JS/subcategorias.js` |
+| 13 | Ordenar subcategorías | Propone la subcategoría de cada producto según su nombre; se revisa y se guarda todo junto. Hoy tiene reglas para Energía y UPS y Redes; se agregan otras categorías en `JS/subcategorias.js` |
 
 ### Pendiente
 | # | Tarea | Quién |
@@ -237,5 +238,5 @@ El último lunes de cada mes, comparar con las metas de la sección 2 y ajustar 
 | 1 | ~~Confirmar las reglas de Firestore~~ Hecho | Tienda |
 | 2 | ~~Publicación cada 2 horas con cron-job.org~~ Hecho | Tienda |
 | 3 | ~~Corregir los 7 códigos repetidos y el precio y stock de los 2 genéricos~~ Hecho | Tienda |
-| 4 | Pasar productos a las subcategorías nuevas; después, Claude agrega los botones en la web. Energía y UPS: falta guardar la propuesta en **Ordenar subcategorías**. Las demás categorías, más adelante | Tienda, luego Claude |
+| 4 | Pasar productos a las subcategorías nuevas; después, Claude agrega los botones en la web. Energía y UPS: hecho. Redes: falta guardar la propuesta en **Ordenar subcategorías**. Las demás categorías, más adelante | Tienda, luego Claude |
 | 5 | Comprimir las fotos antes de subirlas a ImgBB (opcional) | Claude |

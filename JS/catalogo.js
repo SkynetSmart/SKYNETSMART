@@ -86,6 +86,16 @@ const PILDORAS = {
     btnEneSolar: ["proteccion", "Solar"],
     btnEneGeneradores: ["proteccion", "Generadores"],
     btnEneElectrico: ["proteccion", "Eléctrico"],
+
+    // Redes: valores de JS/subcategorias.js
+    btnRedTodo: ["redes", "todo"],
+    btnRedRouters: ["redes", "Routers"],
+    btnRedSwitches: ["redes", "Switches"],
+    btnRedAccessPoint: ["redes", "Access Point"],
+    btnRedAdaptadores: ["redes", "Adaptadores"],
+    btnRedCableado: ["redes", "Cableado"],
+    btnRedCamaras: ["redes", "Seguridad"],
+    btnRedTelefonia: ["redes", "Telefonia IP"],
 };
 
 const ORDEN_SUBCATEGORIA = {
@@ -93,6 +103,7 @@ const ORDEN_SUBCATEGORIA = {
     perifericos: { monitores: 1, teclados: 2, mouses: 3, camaras: 4, "audio-domotica": 5, "almacenamiento-extra": 6, "accesorios-varios": 7 },
     // Mismo orden que JS/subcategorias.js: UPS primero
     proteccion: { UPS: 1, Reguladores: 2, "Baterías": 3, Inversores: 4, Solar: 5, Generadores: 6, "Eléctrico": 7 },
+    redes: { Routers: 1, Switches: 2, "Access Point": 3, Adaptadores: 4, Cableado: 5, Seguridad: 6, "Telefonia IP": 7 },
 };
 
 function prioridadFamiliaSuministro(t) {

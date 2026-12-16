@@ -59,15 +59,15 @@ export const SUBCATEGORIAS = {
         { valor: "Generadores", texto: "Generadores" },
         { valor: "Eléctrico", texto: "Material eléctrico" },
     ],
+    // Redes: en este orden se muestran en la web. "Repetidores" se unió a "Access Point".
     redes: [
-        { valor: "Routers", texto: "Routers" },
+        { valor: "Routers", texto: "Routers y WiFi mesh" },
         { valor: "Switches", texto: "Switches" },
-        { valor: "Access Point", texto: "Access Point" },
-        { valor: "Repetidores", texto: "Repetidores" },
-        { valor: "Adaptadores", texto: "Adaptadores" },
+        { valor: "Access Point", texto: "Access point y repetidores" },
+        { valor: "Adaptadores", texto: "Adaptadores de red" },
         { valor: "Cableado", texto: "Cableado y conectores" },
-        { valor: "Seguridad", texto: "Seguridad" },
-        { valor: "Telefonia IP", texto: "Telefonía IP" },
+        { valor: "Seguridad", texto: "Cámaras de seguridad" },
+        { valor: "Telefonia IP", texto: "Telefonía" },
     ],
     accesorios: [
         { valor: "cargadores-cables", texto: "Cargadores y Cables de Carga" },
@@ -109,6 +109,15 @@ const REGLAS = {
         [/inversor/, "Inversores"],
         [/generador/, "Generadores"],
         [/enchufe|toma|receptaculo|breaker|disyuntor|interruptor|switch|selector|caja de paso|nema|conector|cable electrico|tablero/, "Eléctrico"],
+    ],
+    redes: [
+        [/telefono|telefonia/, "Telefonia IP"],
+        [/camara|\bnvr\b|\bdvr\b|balun|micro ?sd|videovigilancia/, "Seguridad"],
+        [/\bswitch/, "Switches"],
+        [/access point|repetidor|extensor|\beap\d/, "Access Point"],
+        [/adaptador|tarjeta (de red|pci)|bluetooth|antena wifi/, "Adaptadores"],
+        [/router|mesh|\bdeco\b/, "Routers"],
+        [/cable|patch|conector|jack|rj45|bota|keystone|ponchadora|canaleta|face ?plate/, "Cableado"],
     ],
 };
 
