@@ -1212,44 +1212,140 @@ html.sin-scroll {
     transform: scale(1.08);
 }
 
-.btn-flotante-chat {
-    bottom: 104px;
+/* Asistente: botón con la cara de la mascota. El panel está en CSS/asistente.css (se descarga al abrirlo). */
+.asis-boton {
+    position: fixed;
     right: 32px;
+    bottom: 104px;
+    z-index: 1000;
     width: 56px;
     height: 56px;
+    padding: 0;
+    border: 2px solid var(--verde);
+    border-radius: 50%;
+    background: var(--negro);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+    cursor: pointer;
+    transition: transform 0.2s;
 }
 
-.chatbot-container {
-    bottom: 104px;
-}
-
-.chat-textarea {
+.asis-boton img {
+    display: block;
     width: 100%;
-    height: 60px;
-    padding: 10px;
-    border: 1px solid #ccc;
-    border-radius: 5px;
-    resize: none;
-    font-family: inherit;
-    margin-bottom: 10px;
-    box-sizing: border-box;
+    height: 100%;
+    border-radius: 50%;
 }
 
-.btn-chat-principal {
-    background-color: var(--verde);
-    color: #fff;
-    text-align: center;
-    font-weight: bold;
+.asis-boton:hover {
+    transform: translateY(-2px);
 }
 
-.btn-chat-principal:hover {
-    background-color: var(--verde-osc);
+.asis-boton:focus-visible {
+    outline: none;
+    box-shadow: var(--foco), 0 6px 18px rgba(0, 0, 0, 0.28);
 }
 
-.btn-chat-volver {
-    text-align: center;
-    border-color: #ccc;
-    color: #666;
+.asis-boton[aria-expanded="true"] {
+    display: none;
+}
+
+.asis-boton[aria-busy="true"] {
+    cursor: progress;
+}
+
+/* Ficha de producto: no hay botón de WhatsApp flotante, el asistente baja a su lugar */
+.pagina-producto .asis-boton {
+    right: 30px;
+    bottom: 30px;
+}
+
+/* Aviso en el celular (en vez del globo de saludo) */
+.asis-punto {
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    width: 14px;
+    height: 14px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: var(--verde);
+}
+
+.asis-saludo {
+    position: fixed;
+    right: 100px;
+    bottom: 110px;
+    z-index: 1000;
+    display: flex;
+    align-items: flex-start;
+    max-width: 250px;
+    border: 1px solid var(--borde);
+    border-radius: 14px 14px 4px 14px;
+    background: #fff;
+    box-shadow: var(--sombra-2);
+    animation: asis-saludo-entra 0.25s ease-out both;
+}
+
+.pagina-producto .asis-saludo {
+    right: 98px;
+    bottom: 36px;
+}
+
+.asis-saludo-texto {
+    flex: 1;
+    padding: 12px 4px 12px 14px;
+    border: 0;
+    border-radius: 14px 0 0 4px;
+    background: none;
+    color: var(--texto);
+    font: 600 var(--t-s)/1.35 var(--fuente-texto);
+    text-align: left;
+    cursor: pointer;
+}
+
+.asis-saludo-cerrar {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    margin: 4px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--texto-2);
+    cursor: pointer;
+}
+
+.asis-saludo-cerrar:hover {
+    background: var(--superficie);
+}
+
+.asis-saludo-texto:focus-visible,
+.asis-saludo-cerrar:focus-visible {
+    outline: none;
+    box-shadow: var(--foco);
+}
+
+@keyframes asis-saludo-entra {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .asis-boton {
+        transition: none;
+    }
+
+    .asis-boton:hover {
+        transform: none;
+    }
+
+    .asis-saludo {
+        animation: none;
+    }
 }
 
 .barra-inferior {
@@ -1791,20 +1887,6 @@ html.sin-scroll {
     border-bottom: 7px solid transparent;
     border-left: 11px solid currentColor;
     border-right: 0;
-}
-
-/* Botón del asistente: anillo verde fijo, sin latido */
-.btn-flotante-chat {
-    box-shadow: 0 0 14px rgba(0, 204, 102, 0.35);
-}
-
-.chatbot-container {
-    border-radius: var(--radio-panel);
-    font-family: var(--fuente-texto);
-}
-
-.chatbot-header {
-    background: var(--negro);
 }
 
 /* Servicios */
@@ -3159,18 +3241,16 @@ body:has(#pantallaInicio:not([hidden])) .franja-confianza {
         display: none;
     }
 
-    .btn-flotante-chat {
+    .asis-boton {
         right: 14px;
         bottom: calc(72px + env(safe-area-inset-bottom));
-        width: 50px;
-        height: 50px;
+        width: 52px;
+        height: 52px;
     }
 
-    .chatbot-container {
-        left: 10px;
-        right: 10px;
-        bottom: calc(72px + env(safe-area-inset-bottom));
-        width: auto;
+    .pagina-producto .asis-boton {
+        right: 14px;
+        bottom: calc(84px + env(safe-area-inset-bottom));
     }
 
     .aviso {

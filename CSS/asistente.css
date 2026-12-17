@@ -1,0 +1,562 @@
+/* Asistente de compras (JS/asistente.js). Se descarga al abrirlo por primera vez.
+   El botón con la cara de la mascota está en tienda.css, porque se ve desde que carga la página.
+   Placa negra con la mascota que sobresale y un LED de estado; el resto, sobrio. */
+
+.asis {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 1050;
+    display: flex;
+    flex-direction: column;
+    width: 384px;
+    height: min(640px, calc(100vh - 100px));
+    height: min(640px, calc(100dvh - 100px));
+    border-radius: var(--radio-panel);
+    background: var(--superficie);
+    box-shadow: var(--sombra-panel);
+    color: var(--texto);
+    font-family: var(--fuente-texto);
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.asis[hidden] {
+    display: none;
+}
+
+.asis.asis-visible {
+    opacity: 1;
+    transform: none;
+}
+
+.asis:focus {
+    outline: none;
+}
+
+/* ---------- Cabecera: placa negra, traza verde y la mascota asomando ---------- */
+
+.asis-cabecera {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: 4px 6px;
+    min-height: 78px;
+    padding: 12px 10px 12px 128px;
+    border-bottom: 2px solid var(--verde);
+    border-radius: var(--radio-panel) var(--radio-panel) 0 0;
+    background: var(--negro);
+    color: #fff;
+}
+
+.asis-mascota {
+    position: absolute;
+    left: 8px;
+    bottom: -2px;
+    width: 118px;
+    height: 132px;
+    object-fit: contain;
+    object-position: 50% 100%;
+    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35));
+    transform-origin: 50% 100%;
+    pointer-events: none;
+}
+
+.asis-visible .asis-mascota {
+    animation: asis-asoma 0.34s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+@keyframes asis-asoma {
+    from {
+        opacity: 0;
+        transform: translateY(20px) scale(0.92);
+    }
+}
+
+.asis-identidad {
+    display: contents;
+}
+
+.asis-nombre {
+    grid-column: 1;
+    grid-row: 1;
+    margin: 0;
+    color: #fff;
+    font: 600 24px/1 var(--fuente-titulo);
+}
+
+.asis-estado {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0;
+    color: var(--estano);
+    font-size: var(--t-xs);
+    line-height: 1.3;
+}
+
+.asis-led {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--verde);
+    box-shadow: 0 0 0 3px rgba(0, 204, 102, 0.2), 0 0 8px var(--verde);
+}
+
+.asis-cerrada .asis-led {
+    background: var(--alerta);
+    box-shadow: 0 0 0 3px rgba(245, 166, 35, 0.2);
+}
+
+.asis-wa {
+    grid-column: 2;
+    grid-row: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 0 12px;
+    border-radius: 999px;
+    background: var(--wa);
+    color: #06210f;
+    font: 600 13px var(--fuente-texto);
+    text-decoration: none;
+}
+
+.asis-wa:hover {
+    background: #3be07c;
+    color: #06210f;
+}
+
+.asis-cerrar {
+    grid-column: 3;
+    grid-row: 1;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
+}
+
+.asis-cerrar:hover {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.asis-wa:focus-visible,
+.asis-cerrar:focus-visible {
+    outline: none;
+    box-shadow: var(--foco);
+}
+
+/* ---------- Conversación ---------- */
+
+.asis-mensajes {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 18px 14px 14px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+}
+
+.asis-msj {
+    max-width: 88%;
+    padding: 10px 13px;
+    font-size: var(--t-s);
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+.asis-msj p {
+    margin: 0;
+}
+
+.asis-msj p + p,
+.asis-msj p + .asis-resumen,
+.asis-resumen + p {
+    margin-top: 8px;
+}
+
+.asis-bot {
+    align-self: flex-start;
+    border: 1px solid var(--borde);
+    border-radius: 4px 14px 14px 14px;
+    background: #fff;
+}
+
+.asis-cliente {
+    align-self: flex-end;
+    border-radius: 14px 4px 14px 14px;
+    background: var(--negro-2);
+    color: #fff;
+}
+
+.asis-escribiendo {
+    padding: 13px 14px;
+}
+
+/* Tres LED que se encienden en fila mientras "escribe" */
+.asis-pensando {
+    display: flex;
+    gap: 5px;
+}
+
+.asis-pensando i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--verde);
+    opacity: 0.25;
+    animation: asis-led 1s infinite;
+}
+
+.asis-pensando i:nth-child(2) {
+    animation-delay: 0.15s;
+}
+
+.asis-pensando i:nth-child(3) {
+    animation-delay: 0.3s;
+}
+
+@keyframes asis-led {
+    40% {
+        opacity: 1;
+        box-shadow: 0 0 6px var(--verde);
+    }
+}
+
+.asis-resumen {
+    display: grid;
+    gap: 3px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.asis-resumen span {
+    color: var(--texto-2);
+}
+
+/* ---------- Respuestas sugeridas ---------- */
+
+.asis-opciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.asis-opcion {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 8px 14px;
+    border: 1.5px solid var(--verde-texto);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--verde-texto);
+    font: 600 14px/1.2 var(--fuente-texto);
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.asis-opcion:hover {
+    background: var(--verde-suave);
+    color: var(--verde-texto);
+}
+
+.asis-opcion-principal {
+    border-color: var(--wa);
+    background: var(--wa);
+    color: #06210f;
+}
+
+.asis-opcion-principal:hover {
+    background: #3be07c;
+    color: #06210f;
+}
+
+.asis-opcion:focus-visible {
+    outline: none;
+    box-shadow: var(--foco);
+}
+
+/* ---------- Productos ---------- */
+
+.asis-bloque {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.asis-productos {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.asis-prod {
+    display: grid;
+    grid-template-columns: 64px 1fr;
+    gap: 10px;
+    padding: 10px;
+    border: 1px solid var(--borde);
+    border-radius: 12px;
+    background: #fff;
+}
+
+.asis-prod-foto {
+    display: block;
+    width: 64px;
+    height: 64px;
+    overflow: hidden;
+    border-radius: 8px;
+}
+
+.asis-prod-foto img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.asis-prod-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.asis-prod-titulo {
+    display: -webkit-box;
+    overflow: hidden;
+    color: var(--texto);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.3;
+    text-decoration: none;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.asis-prod-titulo:hover {
+    color: var(--verde-texto);
+    text-decoration: underline;
+}
+
+.asis-prod-linea {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    margin: 0;
+}
+
+.asis-prod-linea .estado {
+    margin: 0;
+}
+
+.asis-prod-precio {
+    color: var(--precio);
+    font: 600 16px var(--fuente-titulo);
+}
+
+.asis-prod-acciones {
+    display: flex;
+    gap: 6px;
+    margin-top: 2px;
+}
+
+.asis-accion {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 0 10px;
+    border: 1.5px solid var(--borde);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--texto);
+    font: 600 13px var(--fuente-texto);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.asis-accion:hover {
+    border-color: var(--texto);
+    color: var(--texto);
+}
+
+.asis-accion-principal {
+    border-color: var(--verde);
+    background: var(--verde);
+    color: #04170d;
+}
+
+.asis-accion-principal:hover {
+    border-color: var(--verde-osc);
+    background: var(--verde-osc);
+    color: #04170d;
+}
+
+.asis-accion-hecha {
+    border-color: var(--verde-texto);
+    color: var(--verde-texto);
+}
+
+.asis-accion:focus-visible,
+.asis-prod-titulo:focus-visible,
+.asis-ver-todos:focus-visible {
+    outline: none;
+    box-shadow: var(--foco);
+}
+
+.asis-ver-todos {
+    align-self: flex-start;
+    padding: 2px 0;
+    border-radius: 4px;
+    color: var(--verde-texto);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* ---------- Escribir ---------- */
+
+.asis-form {
+    display: flex;
+    gap: 8px;
+    padding: 10px 12px 8px;
+    border-top: 1px solid var(--borde);
+    background: #fff;
+}
+
+.asis-texto {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1.5px solid var(--borde);
+    border-radius: 999px;
+    background: var(--superficie);
+    color: var(--texto);
+    font: 16px var(--fuente-texto);
+}
+
+.asis-texto:focus {
+    border-color: var(--verde-texto);
+    outline: none;
+    background: #fff;
+    box-shadow: var(--foco);
+}
+
+.asis-enviar {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--negro);
+    color: var(--verde);
+    cursor: pointer;
+}
+
+.asis-enviar:hover {
+    background: var(--negro-2);
+}
+
+.asis-enviar:focus-visible {
+    outline: none;
+    box-shadow: var(--foco);
+}
+
+.asis-nota {
+    margin: 0;
+    padding: 0 14px 10px;
+    border-radius: 0 0 var(--radio-panel) var(--radio-panel);
+    background: #fff;
+    color: var(--texto-2);
+    font-size: var(--t-xs);
+    text-align: center;
+}
+
+/* ---------- Celular: pantalla completa, la mascota dentro de la cabecera ---------- */
+
+@media (max-width: 768px) {
+    .asis {
+        top: var(--asis-arriba, 0);
+        right: 0;
+        bottom: auto;
+        left: 0;
+        width: 100%;
+        height: var(--asis-alto, 100dvh);
+        border-radius: 0;
+        transform: none;
+    }
+
+    .asis-cabecera {
+        min-height: 68px;
+        padding: calc(8px + env(safe-area-inset-top)) 8px 8px 84px;
+        border-radius: 0;
+    }
+
+    .asis-mascota {
+        left: 6px;
+        width: 64px;
+        height: 72px;
+    }
+
+    .asis-nombre {
+        font-size: 21px;
+    }
+
+    .asis-msj {
+        max-width: 92%;
+    }
+
+    .asis-nota {
+        padding-bottom: calc(10px + env(safe-area-inset-bottom));
+        border-radius: 0;
+    }
+
+    html.asis-abierto,
+    html.asis-abierto body {
+        overflow: hidden;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .asis {
+        transform: none;
+        transition: none;
+    }
+
+    .asis-visible .asis-mascota,
+    .asis-pensando i {
+        animation: none;
+    }
+
+    .asis-pensando i {
+        opacity: 0.6;
+    }
+}

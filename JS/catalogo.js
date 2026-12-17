@@ -6,6 +6,7 @@ import { evento, eventoEcommerce, itemGA } from "./analitica.js";
 import { pintarInicio } from "./inicio.js";
 import { CATEGORIAS_SEO, PREGUNTAS_COMUNES } from "./categorias.js";
 import { prepararSalto, silenciarTransicion } from "./cabecera.js";
+import { prepararParaBuscar, buscarProductos } from "./busqueda.js";
 
 // Clave = slug de la URL y valor de `categoria` en Firestore. El id de cada sección en index.html es su nombre visible.
 const GALERIAS = {
@@ -213,12 +214,7 @@ async function cargarCatalogo() {
     try {
         // Catálogo estático (sin lecturas de Firestore); Firestore solo como respaldo
         const lista = await cargarProductos();
-        productos = lista.map((e) => {
-            const p = normalizarProducto(e.docId, e.data);
-            p._titulo = normalizar(p.titulo);
-            p._busqueda = normalizar([p.titulo, p.marca, p.categoria, p.subcategoria, p.id].join(" "));
-            return p;
-        });
+        productos = lista.map((e) => prepararParaBuscar(normalizarProducto(e.docId, e.data)));
     } catch (err) {
         console.error("Error al cargar productos:", err);
         errorCarga = true;
@@ -230,21 +226,10 @@ async function cargarCatalogo() {
 
 // ---------- Búsqueda ----------
 
+// Misma búsqueda que el asistente (JS/busqueda.js): plurales, sinónimos y precio ("hasta $600")
 function buscar(q) {
-    const tokens = normalizar(q).split(/\s+/).filter(Boolean);
-    if (!tokens.length || !productos) return [];
-    const frase = tokens.join(" ");
-    return productos
-        .filter((p) => CATEGORIAS[p.categoria]?.galeria && tokens.every((t) => p._busqueda.includes(t)))
-        .map((p) => ({
-            p,
-            puntaje:
-                (p._titulo.startsWith(frase) ? 3 : 0) +
-                (p._titulo.includes(frase) ? 2 : 0) +
-                tokens.filter((t) => p._titulo.includes(t)).length,
-        }))
-        .sort((a, b) => b.puntaje - a.puntaje)
-        .map((x) => x.p);
+    if (!productos) return [];
+    return buscarProductos(productos.filter((p) => CATEGORIAS[p.categoria]?.galeria), q);
 }
 
 // ---------- Ordenar / filtrar ----------
@@ -677,7 +662,7 @@ document.addEventListener("keydown", (e) => {
     }
 });
 
-// Funciones globales usadas por el chatbot y los logos de marcas
+// Funciones globales para enlaces antiguos con onclick (el chat viejo usaba mostrarSeccion)
 window.mostrarSeccion = (idSeccion) => {
     const slug = Object.keys(CATEGORIAS).find((k) => CATEGORIAS[k].seccion === idSeccion);
     location.hash = slug ? `#/c/${slug}` : "#/";

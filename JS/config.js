@@ -7,6 +7,9 @@ export const TIENDA = {
     url: "https://skynetsmart.com.ec/",
     // También escrito en index.html (datos para Google y texto del inicio) y en JS/categorias.js
     horario: "lunes a viernes de 9:00 a 18:00 y sábados de 9:00 a 13:00",
+    // El mismo horario, para que el asistente sepa si la tienda está abierta (hora de Ecuador).
+    // Día 0 = domingo; [hora de apertura, hora de cierre]. Si cambia el horario, cambie también el texto de arriba.
+    horarioSemanal: { 1: [9, 18], 2: [9, 18], 3: [9, 18], 4: [9, 18], 5: [9, 18], 6: [9, 13] },
 };
 
 export const NOMBRES_CATEGORIA = {
