@@ -527,14 +527,28 @@ async function fotoJpg(d) {
     return esJpgPng(d.imagen) ? d.imagen : "";
 }
 
+// Lista elegida por ventas para el catálogo de Meta (scripts/catalogo-whatsapp.txt).
+// Vacía: entran todos los productos con stock.
+function listaWhatsApp() {
+    const archivo = join(RAIZ, "scripts/catalogo-whatsapp.txt");
+    if (!existsSync(archivo)) return null;
+    const codigos = readFileSync(archivo, "utf8")
+        .split(/\r?\n/)
+        .map((l) => l.replace(/#.*/, "").trim())
+        .filter(Boolean);
+    return codigos.length ? new Set(codigos) : null;
+}
+
 async function archivoProductos(entradas, destino) {
     const absoluta = (u) => (u ? new URL(u, `${SITIO}/`).href : "");
     const meta = destino === "meta";
+    const elegidos = meta ? listaWhatsApp() : null;
     const items = [];
     for (const e of entradas) {
         const d = e.data;
         const precio = Number(d.precio) || 0;
         if (d.agotado || precio <= 0 || !esFotoProducto(d.imagen)) continue;
+        if (elegidos && !elegidos.has(idDe(e))) continue;
         const foto = meta ? await fotoJpg(d) : d._img || (/\.avif(\?|$)/i.test(d.imagen) ? "" : d.imagen);
         if (!foto) continue;
         const foto2 = d._img2 || d.imagen2;
@@ -552,6 +566,9 @@ async function archivoProductos(entradas, destino) {
             marca ? ["g:brand", marca] : meta ? ["g:brand", "Genérico"] : ["g:identifier_exists", "no"],
             // "Energía y UPS > UPS": categoría y subcategoría de la tienda
             ["g:product_type", [NOMBRES_CATEGORIA[d.categoria], nombreSubcategoria(d.categoria, d.subcategoria)].filter(Boolean).join(" > ")],
+            // Meta: etiquetas para armar las colecciones de WhatsApp (una por categoría)
+            meta ? ["g:custom_label_0", NOMBRES_CATEGORIA[d.categoria]] : null,
+            meta ? ["g:custom_label_1", nombreSubcategoria(d.categoria, d.subcategoria)] : null,
         ].filter((c) => c && c[1]);
         items.push(`    <item>\n${campos.map(([k, v]) => `      <${k}>${xml(v)}</${k}>`).join("\n")}\n    </item>`);
     }

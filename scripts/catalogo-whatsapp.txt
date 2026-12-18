@@ -1,0 +1,6 @@
+# Productos que entran al catálogo de Meta (WhatsApp, Facebook e Instagram).
+# Un código por línea: el "Código" que muestra la ficha del producto en la web.
+# Puede agregar un comentario después del código con #, por ejemplo:
+#   2437  # Router TP-Link Archer C50
+# Si la lista está vacía, entran todos los productos con stock (como antes).
+# Los productos agotados no entran aunque estén en la lista; vuelven solos cuando hay stock.
