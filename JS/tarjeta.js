@@ -1,4 +1,4 @@
-import { escapeHtml, formatoPrecio, urlWhatsApp, idPublico, limpiarDescripcion } from "./config.js";
+import { escapeHtml, formatoPrecio, urlWhatsApp, idPublico, limpiarDescripcion, ofertaVigente, fechaLarga } from "./config.js";
 import { agregar } from "./carrito.js";
 import { itemGA, eventoEcommerce, evento } from "./analitica.js";
 
@@ -11,12 +11,16 @@ export function normalizarProducto(docId, data) {
     // Solo cuenta mientras está agotado; si vuelve a haber stock, se muestra normal.
     const sinStock = Boolean(data.agotado);
     const bajoPedido = sinStock && data.estado_web === "bajo_pedido";
+    // Oferta vigente hoy: el precio de venta pasa a ser el de oferta en todo el sitio
+    const oferta = ofertaVigente(data);
     return {
         id: idPublico(docId, data),
         docId,
         titulo: data.titulo || "Producto",
         descripcion: limpiarDescripcion(data.descripcion),
-        precio: Number(data.precio) || 0,
+        precio: oferta ? oferta.precio : Number(data.precio) || 0,
+        // Con oferta: precio normal (se muestra tachado), % de descuento y fechas
+        oferta,
         // _img/_img2/_min: copias de la foto en el propio dominio, en WebP (las genera
         // scripts/generar-catalogo.mjs). _img hasta 1000 px para la ficha; _min hasta 480 px para
         // tarjetas, carrito y buscador. Sin copia, se usa el enlace original.
@@ -76,6 +80,27 @@ function htmlEstado(p) {
     return `<p class="${e.clase}">${e.texto}</p>`;
 }
 
+// Productos con oferta vigente hoy y en stock, del mayor descuento al menor.
+// "Hasta agotar stock": los agotados y los de bajo pedido no se muestran como oferta.
+export function productosEnOferta(productos) {
+    return productos
+        .filter((p) => p.oferta && !p.agotado && !p.bajoPedido && p.precio > 0)
+        .sort((a, b) => b.oferta.descuento - a.oferta.descuento || a.precio - b.precio);
+}
+
+// Precio de la tarjeta. Con oferta: precio anterior tachado, nuevo precio, % y hasta cuándo.
+function htmlPrecioTarjeta(p, conPrecio) {
+    if (!p.oferta) {
+        return `<div class="tp-precio"><strong>${formatoPrecio(p.precio)}</strong>${conPrecio ? `<small>IVA incl.</small>` : ""}</div>`;
+    }
+    const o = p.oferta;
+    return `<div class="tp-precio tp-precio-oferta">
+            <span class="tp-antes"><span class="sr-only">Precio anterior: </span><s>${formatoPrecio(o.anterior)}</s><span class="tp-descuento">-${o.descuento}%</span></span>
+            <strong><span class="sr-only">Precio de oferta: </span>${formatoPrecio(p.precio)}</strong><small>IVA incl.</small>
+            <span class="tp-vigencia">Hasta el ${fechaLarga(o.hasta)}</span>
+        </div>`;
+}
+
 export function renderTarjeta(p, indice, lista = "") {
     registro.set(p.id, p);
     const url = urlProducto(p);
@@ -89,9 +114,7 @@ export function renderTarjeta(p, indice, lista = "") {
             ${htmlEstado(p)}
             <h3 class="tp-titulo">${escapeHtml(p.titulo)}</h3>
         </a>
-        <div class="tp-precio">
-            <strong>${formatoPrecio(p.precio)}</strong>${conPrecio ? `<small>IVA incl.</small>` : ""}
-        </div>
+        ${htmlPrecioTarjeta(p, conPrecio)}
         <div class="tp-acciones">
             ${
                 p.agotado

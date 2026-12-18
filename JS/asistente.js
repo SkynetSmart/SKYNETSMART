@@ -5,9 +5,9 @@
 // No da costos ni tiempos de envío, recargos por pagar con tarjeta, garantía, devoluciones ni factura:
 // en esos casos pasa la conversación a un asesor por WhatsApp.
 
-import { TIENDA, NOMBRES_CATEGORIA, escapeHtml, formatoPrecio, normalizar, urlWhatsApp } from "./config.js";
+import { TIENDA, NOMBRES_CATEGORIA, NOMBRE_OFERTAS, escapeHtml, formatoPrecio, normalizar, urlWhatsApp } from "./config.js";
 import { cargarProductos } from "./datos.js";
-import { normalizarProducto, estadoStock, avisarCuandoLlegue, urlProducto } from "./tarjeta.js";
+import { normalizarProducto, estadoStock, avisarCuandoLlegue, urlProducto, productosEnOferta } from "./tarjeta.js";
 import { agregar, cantidadTotal, abrir as abrirCarrito } from "./carrito.js";
 import { evento } from "./analitica.js";
 import { PAGINAS } from "./paginas.js";
@@ -81,13 +81,16 @@ function estadoTienda() {
 // ---------- Catálogo ----------
 
 let catalogo = null;
+let ofertas = []; // ofertas vigentes del catálogo cargado (para el botón "Ver ofertas" del menú)
 function productos() {
     catalogo ??= cargarProductos()
-        .then((lista) =>
-            lista
+        .then((lista) => {
+            const listos = lista
                 .map((e) => prepararParaBuscar(normalizarProducto(e.docId, e.data)))
-                .filter((p) => NOMBRES_CATEGORIA[p.categoria] && p.categoria !== "servicios")
-        )
+                .filter((p) => NOMBRES_CATEGORIA[p.categoria] && p.categoria !== "servicios");
+            ofertas = productosEnOferta(listos);
+            return listos;
+        })
         .catch(() => {
             catalogo = null;
             return [];
@@ -376,7 +379,7 @@ function htmlProducto(p) {
         <a class="asis-prod-foto" href="${url}" tabindex="-1" aria-hidden="true">${foto ? `<img src="${escapeHtml(foto)}" alt="" width="64" height="64" loading="lazy" decoding="async">` : ""}</a>
         <div class="asis-prod-info">
             <a class="asis-prod-titulo" href="${url}">${escapeHtml(p.titulo)}</a>
-            <p class="asis-prod-linea"><span class="asis-prod-precio">${escapeHtml(formatoPrecio(p.precio))}</span><span class="${estado.clase}">${escapeHtml(estado.texto)}</span></p>
+            <p class="asis-prod-linea">${p.oferta ? `<s class="asis-prod-antes"><span class="sr-only">Precio anterior: </span>${escapeHtml(formatoPrecio(p.oferta.anterior))}</s>` : ""}<span class="asis-prod-precio">${escapeHtml(formatoPrecio(p.precio))}</span><span class="${estado.clase}">${escapeHtml(estado.texto)}</span></p>
             <div class="asis-prod-acciones">
                 ${
                     p.agotado
@@ -390,7 +393,7 @@ function htmlProducto(p) {
 }
 
 function mensajeProducto(p, pregunta = "Quiero consultar por este producto:") {
-    return `${SALUDO_WA} ${pregunta}\n\n*${p.titulo}*\nCódigo: ${p.id}\nPrecio: ${formatoPrecio(p.precio)}\n${new URL(urlProducto(p), TIENDA.url).href}`;
+    return `${SALUDO_WA} ${pregunta}\n\n*${p.titulo}*\nCódigo: ${p.id}\n${p.oferta ? `Precio de oferta: ${formatoPrecio(p.precio)} (antes ${formatoPrecio(p.oferta.anterior)})` : `Precio: ${formatoPrecio(p.precio)}`}\n${new URL(urlProducto(p), TIENDA.url).href}`;
 }
 
 function alHacerClic(e) {
@@ -479,6 +482,8 @@ async function saludar() {
         if (p) return saludoProducto(p);
     }
     if (ctx.tipo === "categoria") return saludoCategoria(ctx.categoria);
+    // Se espera el catálogo un momento para ofrecer las ofertas en el primer menú
+    await Promise.race([productos(), new Promise((r) => setTimeout(r, 1500))]);
     menu(`¡A la orden! Soy ${NOMBRE}, el asistente de ${TIENDA.nombre}. ¿En qué le ayudo?`);
 }
 
@@ -491,11 +496,28 @@ function menu(texto = "¿En qué más le ayudo?") {
         { texto: "Envíos y pagos", accion: enviosYPagos },
         { texto: "Ubicación y horario", accion: ubicacion },
     ];
+    if (ofertas.length) opciones.splice(1, 0, { texto: `Ver ofertas (${ofertas.length})`, accion: verOfertas });
     const enCarrito = cantidadTotal();
     if (enCarrito) opciones.unshift({ texto: `Ver mi carrito (${enCarrito})`, accion: verCarrito });
     opciones.push(opAsesor());
     pose("saludo");
     decir(escapeHtml(texto), { opciones });
+}
+
+async function verOfertas() {
+    const lista = productosEnOferta(await productos());
+    if (!lista.length) {
+        pose("apenado");
+        decir("Por ahora no hay ofertas vigentes.", { opciones: [opBuscar(), opMenu()] });
+        return;
+    }
+    evento("chat_ofertas", { resultados: lista.length });
+    pose("feliz");
+    decir(escapeHtml(`${NOMBRE_OFERTAS}: ${lista.length === 1 ? "1 producto" : `${lista.length} productos`} con descuento, hasta agotar stock. Cada uno indica hasta qué día vale.`), {
+        productos: lista.slice(0, MAX_TARJETAS),
+        verTodos: lista.length > MAX_TARJETAS ? { texto: `Ver las ${lista.length} ofertas`, url: "/#/ofertas" } : null,
+        opciones: [opBuscar(), opMenu()],
+    });
 }
 
 function saludoProducto(p) {

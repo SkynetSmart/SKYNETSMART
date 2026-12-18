@@ -609,6 +609,35 @@ main:focus,
     color: var(--texto-2);
 }
 
+/* Oferta: precio anterior tachado + % (fila de arriba), precio nuevo y vigencia */
+.tp-antes {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-basis: 100%;
+    font-size: var(--t-xs);
+    color: var(--texto-2);
+}
+
+.tp-antes s {
+    font-variant-numeric: tabular-nums;
+}
+
+.tp-descuento {
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: var(--verde);
+    color: #04140b;
+    font: 700 12px/1.4 var(--fuente-texto);
+    font-variant-numeric: tabular-nums;
+}
+
+.tp-vigencia {
+    flex-basis: 100%;
+    font-size: 12px;
+    color: var(--texto-2);
+}
+
 /* Disponibilidad: pad + texto (sin pastillas de color) */
 .estado {
     display: inline-flex;
@@ -1945,6 +1974,39 @@ html.sin-scroll {
     color: var(--texto-2);
 }
 
+/* Oferta en la ficha: "Antes $X -20% Ahorra $Y" arriba del precio y la vigencia debajo */
+.prod-antes,
+.prod-vigencia {
+    flex-basis: 100%;
+    margin: 0;
+    color: var(--texto-2);
+}
+
+.prod-antes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.prod-antes s {
+    font-variant-numeric: tabular-nums;
+}
+
+.prod-ahorro {
+    color: var(--texto);
+    font-weight: 600;
+}
+
+.prod-vigencia {
+    font-size: var(--t-xs);
+}
+
+.prod-antes[hidden],
+.prod-vigencia[hidden] {
+    display: none;
+}
+
 .info-compra {
     border-color: var(--borde);
     border-radius: var(--radio-tarjeta);
@@ -2361,6 +2423,30 @@ body:has(#pantallaInicio:not([hidden])) .franja-confianza {
     font: 600 var(--t-m) / 1.2 var(--fuente-titulo);
     font-stretch: 90%;
     color: #fff;
+}
+
+/* Enlace a todas las ofertas, debajo de la vitrina */
+.vitrina-ver-todas {
+    display: inline-block;
+    margin-top: 12px;
+    color: var(--verde);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.vitrina-ver-todas[hidden] {
+    display: none;
+}
+
+.resultados-nota {
+    max-width: 70ch;
+    margin: -4px 0 16px;
+    color: var(--texto-2);
+}
+
+.resultados-nota[hidden] {
+    display: none;
 }
 
 /* Pad que "conecta" el título a la placa */

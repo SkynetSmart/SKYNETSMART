@@ -31,7 +31,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Tektur:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="CSS/1practica.css?v=3.2">
-    <link rel="stylesheet" href="CSS/tienda.css?v=2.8">
+    <link rel="stylesheet" href="CSS/tienda.css?v=2.9">
     <!-- El cerebro del hero se anima al cargar: que llegue a tiempo -->
     <link rel="preload" href="IMAGENES/imagenes%20logos/cerebro-fondo.webp" as="image" type="image/webp">
 
@@ -489,6 +489,7 @@
 
 <section id="Resultados" class="seccion-oculta">
     <h2 id="resultados-titulo">Resultados</h2>
+    <p id="resultados-nota" class="resultados-nota" hidden></p>
     <div class="contenedorCelulares">
         <div class="galeriaCelulares" id="galeriaResultados"></div>
     </div>
@@ -531,8 +532,9 @@
         </div>
 
         <div class="hero-vitrina">
-            <h2 class="hero-vitrina-titulo">Destacados de hoy</h2>
+            <h2 class="hero-vitrina-titulo" id="vitrina-titulo">Destacados de hoy</h2>
             <div class="vitrina" id="vitrina-destacados"></div>
+            <a class="vitrina-ver-todas" id="vitrina-ver-todas" href="#/ofertas" hidden>Ver todas las ofertas</a>
         </div>
     </section>
 
@@ -781,8 +783,8 @@
 </nav>
 
 <script src="JS/1practica.js?v=3.2"></script>
-<script type="module" src="JS/catalogo.js?v=4.2"></script>
-<script type="module" src="JS/asistente-lanzador.js?v=1"></script>
+<script type="module" src="JS/catalogo.js?v=4.3"></script>
+<script type="module" src="JS/asistente-lanzador.js?v=2"></script>
 
 </body>
 </html>

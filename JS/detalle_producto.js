@@ -1,5 +1,5 @@
 import { EN_VIVO, cargarCatalogo, idDe, buscarEnFirestore, relacionadosEnFirestore, leerEnVivo } from "./datos.js";
-import { NOMBRES_CATEGORIA, TIENDA, formatoPrecio, urlWhatsApp } from "./config.js";
+import { NOMBRES_CATEGORIA, TIENDA, formatoPrecio, urlWhatsApp, htmlOfertaFicha } from "./config.js";
 import { normalizarProducto, renderTarjeta, estadoStock, avisarCuandoLlegue, ICONO_CAMPANA } from "./tarjeta.js";
 import { iniciarCarritoUI, agregar } from "./carrito.js";
 import { evento, eventoEcommerce, itemGA } from "./analitica.js";
@@ -65,6 +65,7 @@ function actualizarSEO(p) {
             url,
             priceCurrency: "USD",
             price: p.precio.toFixed(2),
+            priceValidUntil: p.oferta ? p.oferta.hasta : undefined,
             availability: p.bajoPedido
                 ? "https://schema.org/BackOrder"
                 : p.agotado
@@ -208,11 +209,23 @@ function pintarGaleria(p) {
     });
 }
 
+// Oferta vigente: precio anterior tachado, % y ahorro arriba; vigencia legal debajo del precio
+function pintarOferta(p) {
+    const antes = $("prod-antes");
+    const vigencia = $("prod-vigencia");
+    if (!antes || !vigencia) return;
+    const html = p.oferta ? htmlOfertaFicha(p.oferta) : null;
+    antes.innerHTML = html ? html.antes : "";
+    vigencia.textContent = html ? html.vigencia : "";
+    antes.hidden = vigencia.hidden = !html;
+}
+
 function pintarProducto(p) {
     quitarSkeleton();
     $("prod-titulo").textContent = p.titulo;
     $("prod-codigo").textContent = p.id;
     $("prod-precio").textContent = formatoPrecio(p.precio);
+    pintarOferta(p);
     $("prod-descripcion").textContent = p.descripcion || "Sin descripción disponible.";
 
     const miga = $("miga-categoria");
@@ -238,7 +251,7 @@ function pintarProducto(p) {
             ? `Hola Skynet Smart, este producto aparece agotado:\n\n*${p.titulo}*\nCódigo: ${p.id}\n\n¿Tienen alguna alternativa similar?\n\nLo vi aquí: ${location.href}`
             : p.bajoPedido
             ? `Hola Skynet Smart, me interesa este producto bajo pedido:\n\n*${p.titulo}*\nCódigo: ${p.id}\nPrecio publicado: ${formatoPrecio(p.precio)}${cantidad}\n\n¿En cuánto tiempo lo tendrían?\n\nLo vi aquí: ${location.href}`
-            : `Hola Skynet Smart, estoy interesado en comprar este producto:\n\n*${p.titulo}*\nCódigo: ${p.id}\nPrecio: ${formatoPrecio(p.precio)}${cantidad}\n\nLo vi aquí: ${location.href}`;
+            : `Hola Skynet Smart, estoy interesado en comprar este producto:\n\n*${p.titulo}*\nCódigo: ${p.id}\n${p.oferta ? `Precio de oferta: ${formatoPrecio(p.precio)} (antes ${formatoPrecio(p.oferta.anterior)}, válido hasta el ${p.oferta.hasta.split("-").reverse().join("/")})` : `Precio: ${formatoPrecio(p.precio)}`}${cantidad}\n\nLo vi aquí: ${location.href}`;
         const origen = p.agotado ? "producto_alternativas" : p.bajoPedido ? "producto_bajo_pedido" : "producto_whatsapp";
         evento("generate_lead", { currency: "USD", value: p.precio, lead_source: origen });
         window.open(urlWhatsApp(mensaje), "_blank", "noopener");
@@ -303,12 +316,15 @@ async function refrescarEnVivo(p) {
         const datos = await leerEnVivo(p.docId);
         if (!datos) return;
         const fresco = normalizarProducto(p.docId, datos);
-        if (fresco.precio === p.precio && fresco.stock === p.stock && fresco.agotado === p.agotado && fresco.bajoPedido === p.bajoPedido) return;
+        const mismaOferta = JSON.stringify(fresco.oferta) === JSON.stringify(p.oferta);
+        if (mismaOferta && fresco.precio === p.precio && fresco.stock === p.stock && fresco.agotado === p.agotado && fresco.bajoPedido === p.bajoPedido) return;
         p.precio = fresco.precio;
+        p.oferta = fresco.oferta;
         p.stock = fresco.stock;
         p.agotado = fresco.agotado;
         p.bajoPedido = fresco.bajoPedido;
         $("prod-precio").textContent = formatoPrecio(p.precio);
+        pintarOferta(p);
         pintarEstadoStock(p);
         pintarBotones(p);
         pintarLeds(p);

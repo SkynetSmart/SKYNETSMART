@@ -373,6 +373,13 @@
     margin: 0;
 }
 
+.asis-prod-antes {
+    margin-right: 6px;
+    color: var(--texto-2, #6b7280);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+
 .asis-prod-precio {
     color: var(--precio);
     font: 600 16px var(--fuente-titulo);

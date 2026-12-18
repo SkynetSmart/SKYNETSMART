@@ -4,7 +4,7 @@
 
 import { urlWhatsApp } from "./config.js";
 
-const VERSION = "1";
+const VERSION = "2";
 const CLAVE_SALUDO = "skynet_asistente_saludo";
 const ESPERA_SALUDO = 20000;
 const DURA_SALUDO = 12000;

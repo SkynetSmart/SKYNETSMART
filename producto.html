@@ -29,7 +29,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Tektur:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="CSS/1practica.css?v=3.2">
-    <link rel="stylesheet" href="CSS/tienda.css?v=2.8">
+    <link rel="stylesheet" href="CSS/tienda.css?v=2.9">
 </head>
 <body class="pagina-producto">
 
@@ -96,8 +96,10 @@
             <p class="codigo-producto">Código: <span id="prod-codigo" class="skeleton skel-codigo"></span></p>
 
             <div class="caja-precio">
+                <p id="prod-antes" class="prod-antes" hidden></p>
                 <h2 id="prod-precio" class="skeleton skel-precio"></h2>
                 <span class="iva-nota">Precio final, IVA incluido</span>
+                <p id="prod-vigencia" class="prod-vigencia" hidden></p>
             </div>
 
             <!-- Monitor de stock: disponibilidad + cantidad con LEDs por unidad -->
@@ -158,7 +160,7 @@
         </nav>
     </footer>
 
-    <script type="module" src="JS/detalle_producto.js?v=3.7"></script>
-    <script type="module" src="JS/asistente-lanzador.js?v=1"></script>
+    <script type="module" src="JS/detalle_producto.js?v=3.8"></script>
+    <script type="module" src="JS/asistente-lanzador.js?v=2"></script>
 </body>
 </html>

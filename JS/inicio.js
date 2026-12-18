@@ -1,7 +1,7 @@
 // Pantalla de inicio: destacados del día, "Visto recientemente" y categorías con foto.
 // Todo se arma con el catálogo que catalogo.js ya cargó en memoria (sin consultas extra).
-import { NOMBRES_CATEGORIA, escapeHtml } from "./config.js";
-import { renderTarjeta, renderSkeleton } from "./tarjeta.js";
+import { NOMBRES_CATEGORIA, NOMBRE_OFERTAS, escapeHtml } from "./config.js";
+import { renderTarjeta, renderSkeleton, productosEnOferta } from "./tarjeta.js";
 import { eventoEcommerce, itemGA } from "./analitica.js";
 import { encenderVitrina } from "./hero.js";
 
@@ -80,17 +80,28 @@ export function elegirDestacados(productos, cantidad = 6) {
 
 // ---------- Pintado ----------
 
+// Con ofertas vigentes, la vitrina pasa a ser "Ofertas de la semana" (con enlace a todas);
+// sin ofertas, vuelve sola a "Destacados de hoy".
 function pintarVitrina(productos) {
     const vitrina = document.getElementById("vitrina-destacados");
     if (!productos) {
         vitrina.innerHTML = renderSkeleton(3);
         return;
     }
-    const destacados = elegirDestacados(productos);
-    vitrina.innerHTML = destacados.map((p, i) => renderTarjeta(p, i, "Destacados")).join("");
+    const ofertas = productosEnOferta(productos);
+    const nombre = ofertas.length ? NOMBRE_OFERTAS : "Destacados";
+    const lista = ofertas.length ? ofertas.slice(0, 6) : elegirDestacados(productos);
+    const titulo = document.getElementById("vitrina-titulo");
+    if (titulo) titulo.textContent = ofertas.length ? NOMBRE_OFERTAS : "Destacados de hoy";
+    const verTodas = document.getElementById("vitrina-ver-todas");
+    if (verTodas) {
+        verTodas.hidden = !ofertas.length;
+        verTodas.textContent = ofertas.length > 1 ? `Ver las ${ofertas.length} ofertas` : "Ver la oferta";
+    }
+    vitrina.innerHTML = lista.map((p, i) => renderTarjeta(p, i, nombre)).join("");
     encenderVitrina(vitrina);
-    if (destacados.length) {
-        eventoEcommerce("view_item_list", destacados.map((p, i) => itemGA(p, 1, i)), { item_list_name: "Destacados" });
+    if (lista.length) {
+        eventoEcommerce("view_item_list", lista.map((p, i) => itemGA(p, 1, i)), { item_list_name: nombre });
     }
 }
 

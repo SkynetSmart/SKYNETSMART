@@ -1,6 +1,6 @@
 import { cargarProductos } from "./datos.js";
-import { NOMBRES_CATEGORIA, escapeHtml, formatoPrecio, normalizar, urlWhatsApp } from "./config.js";
-import { normalizarProducto, renderTarjeta, renderSkeleton, urlProducto } from "./tarjeta.js";
+import { NOMBRES_CATEGORIA, NOMBRE_OFERTAS, escapeHtml, formatoPrecio, normalizar, urlWhatsApp } from "./config.js";
+import { normalizarProducto, renderTarjeta, renderSkeleton, urlProducto, productosEnOferta } from "./tarjeta.js";
 import { iniciarCarritoUI } from "./carrito.js";
 import { evento, eventoEcommerce, itemGA } from "./analitica.js";
 import { pintarInicio } from "./inicio.js";
@@ -334,6 +334,7 @@ function leerRuta() {
     if (tipo === "c" && CATEGORIAS[resto[0]]) return { tipo: "categoria", categoria: resto[0], sub: resto[1] ? dec(resto[1]) : "todo" };
     if (tipo === "buscar" && resto.join("")) return { tipo: "buscar", q: dec(resto.join("/")) };
     if (tipo === "marca" && resto[0]) return { tipo: "marca", q: dec(resto[0]) };
+    if (tipo === "ofertas") return { tipo: "ofertas" };
     // En una página de categoría, sin ruta (o con #contenido) se muestra su categoría; "#/" es el inicio.
     if (CATEGORIA_PAGINA && location.hash !== "#/") return { tipo: "categoria", categoria: CATEGORIA_PAGINA, sub: "todo" };
     if (PAGINA_FIJA && location.hash !== "#/") return { tipo: "fija" };
@@ -419,6 +420,25 @@ function renderRuta() {
         irArriba(cat.seccion);
         return;
     }
+
+    const nota = document.getElementById("resultados-nota");
+    if (ruta.tipo === "ofertas") {
+        document.title = `${NOMBRE_OFERTAS} | Skynet Smart`;
+        const seccion = document.getElementById("Resultados");
+        mostrarSolo(seccion);
+        marcarMenu(null);
+        inputBuscar.value = "";
+        document.getElementById("resultados-titulo").textContent = NOMBRE_OFERTAS;
+        if (nota) {
+            nota.textContent =
+                "Descuentos por tiempo limitado o hasta agotar stock. Cada producto indica hasta qué día vale su oferta. Mismo precio con tarjeta, transferencia o efectivo.";
+            nota.hidden = false;
+        }
+        pintar(seccion, document.getElementById("galeriaResultados"), productos && productosEnOferta(productos), { nombreLista: NOMBRE_OFERTAS });
+        irArriba("ofertas");
+        return;
+    }
+    if (nota) nota.hidden = true;
 
     document.title = TITULO_INICIAL;
     const seccion = document.getElementById("Resultados");

@@ -1,4 +1,4 @@
-import { TIENDA, escapeHtml, formatoPrecio, urlWhatsApp } from "./config.js";
+import { TIENDA, escapeHtml, formatoPrecio, urlWhatsApp, hoyEcuador } from "./config.js";
 import { itemGA, eventoEcommerce, evento } from "./analitica.js";
 import { enviarSenal } from "./senal.js";
 
@@ -9,7 +9,38 @@ const ENTREGAS = {
     retiro: `Retiro en el local (${TIENDA.direccion})`,
 };
 
-let items = leer(CLAVE, []);
+let items = vencerOfertas(leer(CLAVE, []));
+
+// Un producto guardado con precio de oferta vuelve a su precio normal cuando la oferta termina
+function vencerOfertas(lista) {
+    const hoy = hoyEcuador();
+    let cambio = false;
+    for (const i of lista) {
+        if (i.ofertaHasta && i.ofertaHasta < hoy && Number(i.precioNormal) > 0) {
+            i.precio = Number(i.precioNormal);
+            delete i.ofertaHasta;
+            delete i.precioNormal;
+            cambio = true;
+        }
+    }
+    if (cambio) {
+        try {
+            localStorage.setItem(CLAVE, JSON.stringify(lista));
+        } catch {
+            /* sin almacenamiento: queda corregido en memoria */
+        }
+    }
+    return lista;
+}
+
+// Precio vigente del producto (con oferta, el de oferta y hasta cuándo dura)
+function datosPrecio(p) {
+    return {
+        precio: Number(p.precio) || 0,
+        ofertaHasta: p.oferta ? p.oferta.hasta : undefined,
+        precioNormal: p.oferta ? p.oferta.anterior : undefined,
+    };
+}
 
 function leer(clave, porDefecto) {
     try {
@@ -58,13 +89,14 @@ export function agregar(p, cantidad = 1, origen = null) {
     let item = items.find((i) => i.id === id);
     if (item) {
         item.cantidad = Math.min(item.cantidad + cantidad, 99);
+        Object.assign(item, datosPrecio(p));
         item.stock = Number(p.stock) || 0;
         item.bajoPedido = Boolean(p.bajoPedido);
     } else {
         item = {
             id,
             titulo: p.titulo,
-            precio: Number(p.precio) || 0,
+            ...datosPrecio(p),
             imagen: p.miniatura || p.imagen || "",
             categoria: p.categoria || "",
             marca: p.marca || "",
@@ -117,7 +149,7 @@ export function vaciar() {
 
 export function mensajePedido(cliente) {
     const lineas = items.map((i, n) => {
-        const precio = Number(i.precio) > 0 ? `${formatoPrecio(i.precio)} c/u` : "precio a consultar";
+        const precio = Number(i.precio) > 0 ? `${formatoPrecio(i.precio)} c/u${i.ofertaHasta ? " (precio de oferta)" : ""}` : "precio a consultar";
         let linea = `${n + 1}) ${i.cantidad} x *${i.titulo}*\n    ${precio} — Cód: ${i.id}`;
         if (excedeStock(i)) linea += `\n    ⚠️ Stock por confirmar (en la web hay ${i.stock})`;
         if (i.bajoPedido) linea += `\n    📦 Bajo pedido: ¿en cuánto tiempo llega?`;

@@ -26,7 +26,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { tituloNormal } from "./titulos.mjs";
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const { TIENDA, NOMBRES_CATEGORIA, escapeHtml, formatoPrecio, idPublico, limpiarDescripcion } = await import(pathToFileURL(join(RAIZ, "JS/config.js")).href);
+const { TIENDA, NOMBRES_CATEGORIA, escapeHtml, formatoPrecio, idPublico, limpiarDescripcion, datosOferta, ofertaVigente, hoyEcuador, htmlOfertaFicha, fechaLarga } = await import(pathToFileURL(join(RAIZ, "JS/config.js")).href);
 
 const { CATEGORIAS_SEO, PREGUNTAS_COMUNES } = await import(pathToFileURL(join(RAIZ, "JS/categorias.js")).href);
 const { marcaDe } = await import(pathToFileURL(join(RAIZ, "JS/marcas.js")).href);
@@ -39,7 +39,7 @@ const SITIO = TIENDA.url.replace(/\/$/, "");
 const EXCLUIR = [/^\.git/, /^\.github\//, /^scripts\//, /^docs\//, /^graphify-out\//, /^_sitio\//, /^node_modules\//, /^package(-lock)?\.json$/, /\.md$/];
 
 // Campos que usan las páginas (el resto del documento no se publica)
-const CAMPOS = ["codigo_caos", "codigoInterno", "titulo", "descripcion", "precio", "imagen", "imagen2", "categoria", "subcategoria", "marca", "agotado", "estado_web", "stock_real", "destacado"];
+const CAMPOS = ["codigo_caos", "codigoInterno", "titulo", "descripcion", "precio", "imagen", "imagen2", "categoria", "subcategoria", "marca", "agotado", "estado_web", "stock_real", "destacado", "precio_oferta", "oferta_desde", "oferta_hasta", "oferta_precio_anterior"];
 
 // Estado en la web (estado_web, se marca en admin). Misma regla que JS/tarjeta.js y JS/datos.js:
 // solo cuenta mientras el producto está agotado; si vuelve a haber stock, se muestra normal.
@@ -183,7 +183,10 @@ function paginaProducto(plantilla, e) {
     const url = `${SITIO}${d._url}`;
     const titulo = d.titulo || "Producto";
     const categoria = NOMBRES_CATEGORIA[d.categoria];
-    const precio = Number(d.precio) || 0;
+    // Con oferta vigente el precio de venta es el de oferta (el JavaScript de la ficha lo vuelve
+    // a calcular con la fecha del visitante, por si la oferta empieza o termina entre publicaciones)
+    const oferta = ofertaVigente(d);
+    const precio = oferta ? oferta.precio : Number(d.precio) || 0;
     const descripcion = textoPlano(
         `${titulo}${precio > 0 ? ` a ${formatoPrecio(precio)}, IVA incluido` : ""}. ${disponibilidad(d)} en Skynet Smart, Cuenca. Envíos a todo Ecuador o retiro en tienda.`,
         160
@@ -210,6 +213,7 @@ function paginaProducto(plantilla, e) {
                       url,
                       priceCurrency: "USD",
                       price: precio.toFixed(2),
+                      priceValidUntil: oferta ? oferta.hasta : undefined,
                       availability: esBajoPedido(d)
                           ? "https://schema.org/BackOrder"
                           : d.agotado
@@ -268,6 +272,11 @@ function paginaProducto(plantilla, e) {
     html = reemplazar(html, '<h1 id="prod-titulo" class="skeleton skel-titulo"></h1>', `<h1 id="prod-titulo">${t}</h1>`);
     html = reemplazar(html, '<span id="prod-codigo" class="skeleton skel-codigo"></span>', `<span id="prod-codigo">${escapeHtml(id)}</span>`);
     html = reemplazar(html, '<h2 id="prod-precio" class="skeleton skel-precio"></h2>', `<h2 id="prod-precio">${escapeHtml(formatoPrecio(precio))}</h2>`);
+    if (oferta) {
+        const o = htmlOfertaFicha(oferta);
+        html = reemplazar(html, '<p id="prod-antes" class="prod-antes" hidden></p>', `<p id="prod-antes" class="prod-antes">${o.antes}</p>`);
+        html = reemplazar(html, '<p id="prod-vigencia" class="prod-vigencia" hidden></p>', `<p id="prod-vigencia" class="prod-vigencia">${escapeHtml(o.vigencia)}</p>`);
+    }
     html = reemplazar(
         html,
         '<p id="prod-descripcion" class="skeleton skel-texto"></p>',
@@ -304,12 +313,16 @@ function tarjetaEstatica(e) {
         : stock > 1 && stock <= 3
         ? ["estado estado-pocas", `Últimas ${stock}`]
         : ["estado estado-ok", "Disponible"];
-    const precio = Number(d.precio) || 0;
+    const oferta = ofertaVigente(d);
+    const precio = oferta ? oferta.precio : Number(d.precio) || 0;
+    const bloquePrecio = oferta
+        ? `<div class="tp-precio tp-precio-oferta"><span class="tp-antes"><span class="sr-only">Precio anterior: </span><s>${escapeHtml(formatoPrecio(oferta.anterior))}</s><span class="tp-descuento">-${oferta.descuento}%</span></span><strong><span class="sr-only">Precio de oferta: </span>${escapeHtml(
+              formatoPrecio(precio)
+          )}</strong><small>IVA incl.</small><span class="tp-vigencia">Hasta el ${fechaLarga(oferta.hasta)}</span></div>`
+        : `<div class="tp-precio"><strong>${escapeHtml(formatoPrecio(precio))}</strong>${precio > 0 ? "<small>IVA incl.</small>" : ""}</div>`;
     return `<article class="tp${esAgotado(d) ? " tp-agotado" : ""}"><a href="${escapeHtml(d._url)}" class="tp-enlace"><div class="tp-media">${
         foto ? `<img src="${escapeHtml(foto)}" alt="${titulo}" width="220" height="180" loading="lazy" decoding="async">` : ""
-    }</div><p class="${estado[0]}">${estado[1]}</p><h3 class="tp-titulo">${titulo}</h3></a><div class="tp-precio"><strong>${escapeHtml(formatoPrecio(precio))}</strong>${
-        precio > 0 ? "<small>IVA incl.</small>" : ""
-    }</div><div class="tp-acciones"><a href="${escapeHtml(d._url)}" class="btn btn-contorno">Ver</a></div></article>`;
+    }</div><p class="${estado[0]}">${estado[1]}</p><h3 class="tp-titulo">${titulo}</h3></a>${bloquePrecio}<div class="tp-acciones"><a href="${escapeHtml(d._url)}" class="btn btn-contorno">Ver</a></div></article>`;
 }
 
 function paginaCategoria(plantilla, slug, entradas) {
@@ -543,12 +556,17 @@ async function archivoProductos(entradas, destino) {
     const absoluta = (u) => (u ? new URL(u, `${SITIO}/`).href : "");
     const meta = destino === "meta";
     const elegidos = meta ? listaWhatsApp() : null;
+    const hoy = hoyEcuador();
     const items = [];
     for (const e of entradas) {
         const d = e.data;
         const precio = Number(d.precio) || 0;
         if (d.agotado || precio <= 0 || !esFotoProducto(d.imagen)) continue;
-        if (elegidos && !elegidos.has(idDe(e))) continue;
+        // Oferta que todavía no termina: Google y Meta muestran el precio de oferta entre sus fechas
+        const o = datosOferta(d);
+        const oferta = o && o.hasta >= hoy ? o : null;
+        // Los productos en oferta vigente entran a Meta aunque no estén en la lista (colección "Ofertas")
+        if (elegidos && !elegidos.has(idDe(e)) && !ofertaVigente(d, hoy)) continue;
         const foto = meta ? await fotoJpg(d) : d._img || (/\.avif(\?|$)/i.test(d.imagen) ? "" : d.imagen);
         if (!foto) continue;
         const foto2 = d._img2 || d.imagen2;
@@ -561,7 +579,9 @@ async function archivoProductos(entradas, destino) {
             ["g:image_link", absoluta(foto)],
             !meta && foto2 && foto2 !== foto && esFotoProducto(d.imagen2) ? ["g:additional_image_link", absoluta(foto2)] : null,
             ["g:availability", meta ? "in stock" : "in_stock"],
-            ["g:price", `${precio.toFixed(2)} USD`],
+            ["g:price", `${(oferta ? oferta.anterior : precio).toFixed(2)} USD`],
+            oferta ? ["g:sale_price", `${oferta.precio.toFixed(2)} USD`] : null,
+            oferta ? ["g:sale_price_effective_date", `${oferta.desde}T00:00-05:00/${oferta.hasta}T23:59-05:00`] : null,
             ["g:condition", "new"],
             marca ? ["g:brand", marca] : meta ? ["g:brand", "Genérico"] : ["g:identifier_exists", "no"],
             // "Energía y UPS > UPS": categoría y subcategoría de la tienda
@@ -569,6 +589,8 @@ async function archivoProductos(entradas, destino) {
             // Meta: etiquetas para armar las colecciones de WhatsApp (una por categoría)
             meta ? ["g:custom_label_0", NOMBRES_CATEGORIA[d.categoria]] : null,
             meta ? ["g:custom_label_1", nombreSubcategoria(d.categoria, d.subcategoria)] : null,
+            // Solo mientras está vigente: con ella se arma la colección "Ofertas" de WhatsApp
+            meta && ofertaVigente(d, hoy) ? ["g:custom_label_2", "Oferta"] : null,
         ].filter((c) => c && c[1]);
         items.push(`    <item>\n${campos.map(([k, v]) => `      <${k}>${xml(v)}</${k}>`).join("\n")}\n    </item>`);
     }
