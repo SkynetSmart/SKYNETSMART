@@ -175,6 +175,7 @@
          fechas, vitrina "Ofertas de la semana", carrito, WhatsApp, Google y Meta. -->
     <section class="panel" id="ofertas">
         <h2>🏷️ Ofertas de la semana</h2>
+        <p class="nota"><b>Para editar las ofertas ya guardadas</b>, presione <b>Ver ofertas actuales</b>: cambie el precio de oferta en la tabla y presione <b>Guardar precios cambiados</b>; para cambiar las fechas, márquelas, elija las fechas arriba y presione <b>Poner las fechas de arriba a las marcadas</b>. El botón <b>Editar</b> abre el producto completo.</p>
         <p class="nota">Suba un Excel con las columnas <b>Código</b> y <b>Precio de oferta</b> (con IVA). Las filas sin precio de oferta no se toman en cuenta. Elija las fechas, revise la lista y guarde. La web muestra el precio normal tachado, el de oferta, el % de descuento y las fechas, como pide la Ley de Defensa del Consumidor. Al pasar la fecha de fin, cada producto vuelve solo a su precio normal.</p>
         <div class="fila">
             <div><label for="of-desde">Desde</label><input type="date" id="of-desde"></div>
@@ -194,7 +195,11 @@
                     <tbody id="tabla-ofertas"></tbody>
                 </table>
             </div>
-            <button id="btn-of-guardar" type="button" style="margin-top: 12px; background: #28a745;">Guardar ofertas marcadas</button>
+            <div class="fila" style="margin-top: 12px;">
+                <button id="btn-of-guardar" type="button" style="background: #28a745;">Guardar ofertas marcadas</button>
+                <button id="btn-of-fechas" type="button" style="background: #2f80ed;" hidden>Poner las fechas de arriba a las marcadas</button>
+                <button id="btn-of-terminar" type="button" class="btn-peligro" hidden>Terminar ofertas marcadas</button>
+            </div>
             <p id="of-estado" class="nota" style="margin: 0;"></p>
         </div>
     </section>
@@ -1082,7 +1087,8 @@
             .map((p) => {
                 const o = datosOferta(p.d);
                 const estado = !o ? "Con error (precio o fechas)" : o.hasta < hoy ? `Vencida el ${fechaCorta(o.hasta)}` : o.desde > hoy ? `Empieza el ${fechaCorta(o.desde)}` : `Vigente hasta el ${fechaCorta(o.hasta)}`;
-                return { p, codigo: codigoDe(p.d) || p.id, precio: Number(p.d.precio_oferta) || 0, normal: o ? o.anterior : Number(p.d.precio) || 0, descuento: o ? o.descuento : 0, problema: "", aviso: estado, marcado: false };
+                const fechas = p.d.oferta_desde && p.d.oferta_hasta ? ` · del ${fechaCorta(p.d.oferta_desde)} al ${fechaCorta(p.d.oferta_hasta)}` : "";
+                return { p, codigo: codigoDe(p.d) || p.id, precio: Number(p.d.precio_oferta) || 0, normal: o ? o.anterior : Number(p.d.precio) || 0, descuento: o ? o.descuento : 0, problema: "", aviso: estado + fechas, marcado: false };
             })
             .sort((a, b) => String(a.p.d.titulo).localeCompare(String(b.p.d.titulo)));
         modoOfertas = "actuales";
@@ -1096,26 +1102,79 @@
         const listas = filasOfertas.filter((f) => !f.problema).length;
         $("of-resumen").textContent = nuevas
             ? `${filasOfertas.length} filas del Excel con precio de oferta: ${listas} se pueden guardar, ${filasOfertas.length - listas} con problemas. Fechas: del ${fechaCorta($("of-desde").value || "----------")} al ${fechaCorta($("of-hasta").value || "----------")}.`
-            : `${filasOfertas.length} productos con oferta. Marque los que quiera terminar.`;
+            : `${filasOfertas.length} productos con oferta. Cambie el precio en la tabla, o marque varias para cambiarles las fechas o terminarlas.`;
         $("tabla-ofertas").innerHTML = filasOfertas.length
             ? filasOfertas
                   .map((f, i) => {
                       const nota = f.problema ? `<span style="color: #b02a37;">❌ ${esc(f.problema)}</span>` : f.aviso ? `<span style="color: #7a5b00;">${nuevas ? "⚠️ " : ""}${esc(f.aviso)}</span>` : "";
                       return `<tr data-of="${i}">
                     <td><input type="checkbox" data-of-check aria-label="Marcar"${f.marcado ? " checked" : ""}${f.problema ? " disabled" : ""}></td>
-                    <td><b>${esc(f.p ? f.p.d.titulo : "Código " + f.codigo)}</b><br><small style="color: #666;">Código ${esc(f.codigo)}${f.p ? ` · stock ${esc(f.p.d.stock_real ?? "—")}` : ""}</small>${nota ? `<br><small>${nota}</small>` : ""}</td>
+                    <td><b>${esc(f.p ? f.p.d.titulo : "Código " + f.codigo)}</b><br><small style="color: #666;">Código ${esc(f.codigo)}${f.p ? ` · stock ${esc(f.p.d.stock_real ?? "—")}` : ""}</small>${nota ? `<br><small>${nota}</small>` : ""}${nuevas ? "" : `<br><button type="button" data-of-editar style="margin-top: 4px; padding: 2px 10px; width: auto;">Editar</button>`}</td>
                     <td>${f.normal ? dinero(f.normal) : "—"}</td>
-                    <td><b>${dinero(f.precio)}</b></td>
-                    <td>${f.descuento > 0 ? `-${f.descuento}%` : "—"}</td>
+                    <td>${nuevas ? `<b>${dinero(f.precio)}</b>` : `<input type="number" data-of-precio min="0" step="0.01" value="${f.precio}" aria-label="Precio de oferta" style="width: 80px; margin: 0;">`}</td>
+                    <td data-of-pct>${f.descuento > 0 ? `-${f.descuento}%` : "—"}</td>
                 </tr>`;
                   })
                   .join("")
             : `<tr><td colspan="5">${nuevas ? "El Excel no tiene filas con Código y Precio de oferta." : "No hay productos con oferta."}</td></tr>`;
         $("of-todas").checked = false;
-        $("btn-of-guardar").textContent = nuevas ? "Guardar ofertas marcadas" : "Terminar ofertas marcadas";
-        $("btn-of-guardar").style.background = nuevas ? "#28a745" : "#dc3545";
+        $("btn-of-guardar").textContent = nuevas ? "Guardar ofertas marcadas" : "Guardar precios cambiados";
         $("btn-of-guardar").hidden = !filasOfertas.length;
+        $("btn-of-fechas").hidden = $("btn-of-terminar").hidden = nuevas || !filasOfertas.length;
     }
+
+    // Ofertas actuales: el % se recalcula al escribir el precio; "Editar" abre el producto completo
+    $("tabla-ofertas").addEventListener("input", (e) => {
+        if (!e.target.matches("[data-of-precio]")) return;
+        const f = filasOfertas[Number(e.target.closest("tr").dataset.of)];
+        const n = Number(e.target.value);
+        e.target.closest("tr").querySelector("[data-of-pct]").textContent = n > 0 && n < f.normal ? `-${Math.round((1 - n / f.normal) * 100)}%` : "⚠️";
+    });
+    $("tabla-ofertas").addEventListener("click", (e) => {
+        if (!e.target.matches("[data-of-editar]")) return;
+        const f = filasOfertas[Number(e.target.closest("tr").dataset.of)];
+        if (f?.p) abrirEdicion(f.p);
+    });
+    const filasMarcadas = () =>
+        [...$("tabla-ofertas").querySelectorAll("tr[data-of]")]
+            .filter((tr) => tr.querySelector("[data-of-check]").checked)
+            .map((tr) => filasOfertas[Number(tr.dataset.of)])
+            .filter((f) => f && f.p);
+
+    // Guarda varios cambios de ofertas actuales en tanda y vuelve a pintar la lista
+    async function guardarOfertasActuales(lista, cambiosDe, texto, btn) {
+        btn.disabled = true;
+        try {
+            await guardarEnTandas(lista, (batch, f) => batch.update(doc(db, "productos", f.p.id), cambiosDe(f)));
+            lista.forEach((f) => aplicar(f.p, cambiosDe(f)));
+            verOfertasActuales();
+            $("of-estado").textContent = `✅ ${texto}: ${lista.length}. Publique para verlo en la web.`;
+            avisarPublicar();
+            if (cacheEditarVisible()) pintarEditar();
+        } catch (error) {
+            console.error(error);
+            $("of-estado").textContent = "❌ No se pudo guardar: " + error.message;
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
+    $("btn-of-fechas").addEventListener("click", async () => {
+        const lista = filasMarcadas();
+        const desde = $("of-desde").value;
+        const hasta = $("of-hasta").value;
+        if (!lista.length) return ($("of-estado").textContent = "Marque las ofertas a las que quiere cambiar las fechas.");
+        if (!desde || !hasta || hasta < desde) return alert("⚠️ Elija arriba la fecha de inicio y de fin. La de fin no puede ser antes.");
+        if (!confirm(`¿Poner del ${fechaCorta(desde)} al ${fechaCorta(hasta)} a ${lista.length} ofertas?`)) return;
+        await guardarOfertasActuales(lista, () => ({ oferta_desde: desde, oferta_hasta: hasta }), "Ofertas con fechas nuevas", $("btn-of-fechas"));
+    });
+
+    $("btn-of-terminar").addEventListener("click", async () => {
+        const lista = filasMarcadas();
+        if (!lista.length) return ($("of-estado").textContent = "Marque las ofertas que quiere terminar.");
+        if (!confirm(`¿Terminar ${lista.length} ofertas? Esos productos vuelven a su precio normal al publicar.`)) return;
+        await guardarOfertasActuales(lista, () => ({ precio_oferta: BORRAR, oferta_desde: BORRAR, oferta_hasta: BORRAR }), "Ofertas terminadas", $("btn-of-terminar"));
+    });
 
     $("of-todas").addEventListener("change", (e) => {
         $("tabla-ofertas").querySelectorAll("[data-of-check]:not(:disabled)").forEach((c) => (c.checked = e.target.checked));
@@ -1153,6 +1212,18 @@
     });
 
     $("btn-of-guardar").addEventListener("click", async () => {
+        if (modoOfertas === "actuales") {
+            const cambiadas = [...$("tabla-ofertas").querySelectorAll("tr[data-of]")]
+                .map((tr) => ({ f: filasOfertas[Number(tr.dataset.of)], nuevo: Math.round(Number(tr.querySelector("[data-of-precio]").value) * 100) / 100 }))
+                .filter((x) => x.f?.p && x.nuevo !== x.f.precio);
+            if (!cambiadas.length) return ($("of-estado").textContent = "No cambió ningún precio.");
+            const malas = cambiadas.filter((x) => !(x.nuevo > 0 && x.nuevo < x.f.normal && x.nuevo < (Number(x.f.p.d.precio) || 0)));
+            if (malas.length) return alert(`⚠️ El precio de oferta tiene que ser mayor a 0 y menor al precio normal. Revise: ${malas.map((x) => x.f.p.d.titulo).join(", ")}`);
+            if (!confirm(`¿Guardar el precio nuevo de ${cambiadas.length} ofertas?`)) return;
+            const nuevos = new Map(cambiadas.map((x) => [x.f, x.nuevo]));
+            await guardarOfertasActuales(cambiadas.map((x) => x.f), (f) => ({ precio_oferta: nuevos.get(f) }), "Precios de oferta guardados", $("btn-of-guardar"));
+            return;
+        }
         const marcadas = [...$("tabla-ofertas").querySelectorAll("tr[data-of]")]
             .filter((tr) => tr.querySelector("[data-of-check]").checked)
             .map((tr) => filasOfertas[Number(tr.dataset.of)])
@@ -1372,6 +1443,7 @@
             mensaje(publicar ? "✓ Guardado y publicado. Se verá en la web en la próxima publicación." : "✓ Guardado.", "ok");
             avisarPublicar();
             pintarEditar();
+            if (modoOfertas === "actuales" && !$("panel-ofertas").hidden) verOfertasActuales();
             if (publicar) { $("ed-borrador").hidden = true; $("ed-titulo-dlg").textContent = "Editar producto"; }
         } catch (error) {
             console.error("Error guardando:", error);
