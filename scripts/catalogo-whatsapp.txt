@@ -4,3 +4,115 @@
 #   2437  # Router TP-Link Archer C50
 # Si la lista está vacía, entran todos los productos con stock (como antes).
 # Los productos agotados no entran aunque estén en la lista; vuelven solos cuando hay stock.
+#
+# Elegidos el 2026-12-18 según demanda en Ecuador, stock y precio (informe en reports/).
+# En WhatsApp, cada bloque es una colección (se crea a mano en la app).
+
+# --- Computadoras ---
+5935  # Laptop Lenovo V15 G5 15.6" (Intel Core i5 13ra Gen / 8GB RAM / 512GB SSD) FHD
+6309  # Laptop PHX 15.6" (Intel Core i5 12va Gen / 16GB RAM / 256GB SSD)
+6340  # Laptop Lenovo V14 G5 Core 7 240H 16GB 1TB 14
+# 5684  # NUC ASUS 14 Essential Intel N150 DDR5 (fuera por ahora: el título debe decir que viene sin RAM ni SSD)
+
+# --- Celulares y Tablets ---
+6427  # Celular Xiaomi Redmi Note 17 6GB 256GB Negro
+5675  # Infinix SMART9
+5614  # XIAOMI Redmi A5 (64GB)
+5706  # Samsung A16  (agotado: entra cuando haya stock)
+5728  # Xiaomi Redmi Note 14  (agotado: entra cuando haya stock)
+
+# --- Componentes ---
+6345  # Disco Duro Kioxia 256GB M.2 NVMe 2242 PCIe 3.0
+6377  # Disco Duro Dato DS700 512GB SSD 2.5
+6411  # Disco Duro Hiksemi Wave 512GB M.2 NVMe 2280 PCIe 3.0
+6400  # Memoria RAM para Laptop Hiksemi Hiker 8GB DDR4 3200
+5125  # Memoria RAM para Laptop Golden 8GB DDR3L 12800
+6420  # Memoria RAM para PC Env 1PENV9622 8GB DDR4 3200
+# 5885  # Memoria RAM para PC Tecmiyo 16GB DDR4 3600 RGB (fuera por ahora: precio a confirmar: 16GB más barata que las de 8GB)
+6274  # Disco Duro Dato DS700 1TB SSD 2.5
+5651  # Procesador Intel Core i5
+5856  # Mainboard Asus Prime H610M-F D4 R2.0 (LGA 1700 / DDR4)
+6423  # Tarjeta de Video Boetec Geforce Slim GT740 4GB DDR5
+6077  # Case Alcatroz Azzura Millenia Eco M900
+
+# --- Periféricos ---
+6139  # Combo Inalámbrico Teclado y Mouse MSI Forge K210 Recargable
+5853  # Monitor LG 19.5" 75Hz (20U401A-B)
+6086  # Monitor LG 24" IPS 144Hz (24G411A-B)
+2353  # Cámara Web Logitech C270 HD
+6385  # Mouse Logitech G502 X Lightspeed Wireless Gaming
+5397  # Audífonos Poly Blackwire BW3210 USB-C + USB-A
+6424  # Mouse OVI MS2111 Ergonómico Wireless/Bluetooth Negro
+4501  # Mouse Ergonómico Vertical Meetion R390 Inalámbrico
+6403  # Flash Memory Hiksemi Dual Slim E307C USB 3.2 - USB-C 64GB
+5295  # Micro SD Hiksemi Neo HS-TF-C1 64GB C10 V30
+5888  # Teclado Ergonómico Genius KB-700 USB
+3543  # Combo Teclado y Mouse Logitech MK120
+6365  # Monitor One J019 19
+5465  # Micrófono Inalámbrico NITRON DUAL Tipo C
+
+# --- Accesorios ---
+2562  # Cargador para Laptop HP 19.5V 3.33A 65W Punta Azul
+4183  # Cargador para Laptop Lenovo 20V 3.25A (65W) - Punta Fina
+2249  # Cargador para Laptop Dell 19.5V 3.34A 65W Punta Fina
+3825  # Cargador para Laptop ASUS 19V 3.42A 65W
+3170  # Cargador para Laptop Lenovo 20V 3.25A 65W Tipo C
+2603  # Enclosure Case Externo para Disco Duro o SSD de 2.5" SATA Nitron USB 3.0
+5501  # Hub USB-C Multifunción Ugreen 5 en 1 (HDMI 4K / USB 3.0 / PD) CM478
+5403  # HUB Multiport USB-C 5 en 1 USB 3.0 (Alta Velocidad)
+6125  # Mochila Targus Cypress para Laptop 15.6" (Negro)
+# 3528  # Mochila para Laptop ASUS TUF Gaming VP4700 15.6-17.3" (fuera por ahora: precio a confirmar: $11)
+6353  # Power Bank One MagSafe Slim 5000 mAh
+4897  # Amazon Fire TV Stick 4K Max (2da Gen) 16GB Wi-Fi 6E
+3521  # Batería para Laptop HP JC04 Alterna
+6310  # Estuche para Laptop Neopreno 15.6
+
+# --- Impresoras ---
+6412  # Impresora Epson Multifunción L3350
+5267  # Impresora Térmica de Recibos 3nStar RPT004 (USB)
+5044  # Rotuladora Portátil Brother PT-H110 (Usa Cintas TZe hasta 12mm)
+
+# --- Suministros de Impresión ---
+3011  # Botella de Tinta Epson 544 Negro Original
+505  # Botella de Tinta Epson T664 Negro Original (70ml)
+3012  # Botella de Tinta Epson 544 Cyan Original
+3013  # Botella de Tinta Epson 544 Magenta Original
+3014  # Botella de Tinta Epson 544 Amarillo Original
+506  # Botella de Tinta Epson T664 Cyan Original (70ml)
+507  # Botella de Tinta Epson T664 Magenta Original (70ml)
+508  # Botella de Tinta Epson T664 Amarillo Original (70ml)
+5985  # Rollo Térmico 79mm X 70mm X 68M Gramaje 48
+2216  # Botella de Tinta Epson T504 Negro Original (127ml)
+2529  # Resma de Papel Bond A4 (75 gr/m2) - 500 Hojas
+504  # Cinta Epson ERC-38 B
+2903  # Rollo de Papel Bond 76mm X 70mm X 60M Gramaje 65
+6367  # Etiqueta Térmica Directa ZKTeco 200029580 #2374 5.08 X 2.54cm
+5737  # Etiqueta Térmica Directa Zebra 10043381 #2213 5.68 X 2.7cm
+
+# --- Redes ---
+2437  # Router TP-Link Archer C50 4 Antenas
+6020  # Adaptador de Red USB 3.0 a RJ45 Gigabit TP-Link UE300
+4263  # Cámara IP Domo Hikvision 2MP DS-2CD1123G0E-I
+6307  # Tarjeta MicroSD Dahua C100 128GB Clase 10 V30 UHS-I
+5448  # Router D-Link DIR-819 AC750 Dual Band
+3988  # Adaptador WiFi TP-Link Archer T4U AC1300 Dual Band
+6386  # Router Ruijie Reyee RG-EG105GW(T) AC1300 5-Port Gigabit Wireless
+4637  # Adaptador TP-Link UE300C Tipo C a RJ45 Gigabit
+4273  # Adaptador USB Bluetooth 5.0 TP-Link UB500
+6366  # Switch Mercusys MS105 5 Puertos 10/100Mbps
+
+# --- Energía y UPS ---
+2078  # UPS Forza NT-751 750VA 375W
+2143  # UPS Forza NT-1011 1000VA 500W
+5269  # Batería para UPS Bless Power 12V 12Ah
+4944  # Regulador de voltaje Forza FVR-1221USB
+5219  # UPS Hikvision 2000VA / 1200W (4 Salidas)
+5242  # Generador Eléctrico Pulsar PG1202SA a Gasolina 1200W
+5384  # UPS BlessPower US2000 Interactivo 2000VA
+5304  # Inversor de Corriente TOPBULL 3000W
+5270  # Batería para UPS Bless Power 12V 100Ah
+5294  # Panel Solar Monocristalino LONGi 550W
+5279  # Linterna Solar S19 Magnética Portable
+5259  # Generador Eléctrico Pulsar Inverter 5000W PG5000BISRCO
+5258  # UPS Hikvision 3000VA / 1800W (6 Salidas)
+6237  # Batería para UPS STV 12V 9A
