@@ -431,7 +431,7 @@ function renderRuta() {
         document.getElementById("resultados-titulo").textContent = NOMBRE_OFERTAS;
         if (nota) {
             nota.textContent =
-                "Descuentos por tiempo limitado o hasta agotar stock. Cada producto indica hasta qué día vale su oferta. Mismo precio con tarjeta, transferencia o efectivo.";
+                "Precios rebajados que se renuevan cada semana, hasta agotar stock. Mismo precio con tarjeta, transferencia o efectivo.";
             nota.hidden = false;
         }
         pintar(seccion, document.getElementById("galeriaResultados"), productos && productosEnOferta(productos), { nombreLista: NOMBRE_OFERTAS });

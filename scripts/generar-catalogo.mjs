@@ -26,7 +26,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { tituloNormal } from "./titulos.mjs";
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const { TIENDA, NOMBRES_CATEGORIA, escapeHtml, formatoPrecio, idPublico, limpiarDescripcion, datosOferta, ofertaVigente, hoyEcuador, htmlOfertaFicha, fechaLarga } = await import(pathToFileURL(join(RAIZ, "JS/config.js")).href);
+const { TIENDA, NOMBRES_CATEGORIA, escapeHtml, formatoPrecio, idPublico, limpiarDescripcion, datosOferta, ofertaVigente, hoyEcuador, htmlOfertaFicha, fechaLarga, sumarDiasFecha } = await import(pathToFileURL(join(RAIZ, "JS/config.js")).href);
 
 const { CATEGORIAS_SEO, PREGUNTAS_COMUNES } = await import(pathToFileURL(join(RAIZ, "JS/categorias.js")).href);
 const { marcaDe } = await import(pathToFileURL(join(RAIZ, "JS/marcas.js")).href);
@@ -213,7 +213,7 @@ function paginaProducto(plantilla, e) {
                       url,
                       priceCurrency: "USD",
                       price: precio.toFixed(2),
-                      priceValidUntil: oferta ? oferta.hasta : undefined,
+                      priceValidUntil: oferta ? sumarDiasFecha(oferta.hasta, 7) : undefined,
                       availability: esBajoPedido(d)
                           ? "https://schema.org/BackOrder"
                           : d.agotado
@@ -562,9 +562,10 @@ async function archivoProductos(entradas, destino) {
         const d = e.data;
         const precio = Number(d.precio) || 0;
         if (d.agotado || precio <= 0 || !esFotoProducto(d.imagen)) continue;
-        // Oferta que todavía no termina: Google y Meta muestran el precio de oferta entre sus fechas
-        const o = datosOferta(d);
-        const oferta = o && o.hasta >= hoy ? o : null;
+        // Oferta (se renueva cada semana): Google y Meta muestran el precio de oferta entre sus fechas.
+        // Se publica hasta el domingo de la semana siguiente, para que no se corte si Google o Meta
+        // leen el archivo antes de la publicación del lunes.
+        const oferta = datosOferta(d, hoy);
         // Los productos en oferta vigente entran a Meta aunque no estén en la lista (colección "Ofertas")
         if (elegidos && !elegidos.has(idDe(e)) && !ofertaVigente(d, hoy)) continue;
         const foto = meta ? await fotoJpg(d) : d._img || (/\.avif(\?|$)/i.test(d.imagen) ? "" : d.imagen);
@@ -581,7 +582,7 @@ async function archivoProductos(entradas, destino) {
             ["g:availability", meta ? "in stock" : "in_stock"],
             ["g:price", `${(oferta ? oferta.anterior : precio).toFixed(2)} USD`],
             oferta ? ["g:sale_price", `${oferta.precio.toFixed(2)} USD`] : null,
-            oferta ? ["g:sale_price_effective_date", `${oferta.desde}T00:00-05:00/${oferta.hasta}T23:59-05:00`] : null,
+            oferta ? ["g:sale_price_effective_date", `${oferta.desde}T00:00-05:00/${sumarDiasFecha(oferta.hasta, 7)}T23:59-05:00`] : null,
             ["g:condition", "new"],
             marca ? ["g:brand", marca] : meta ? ["g:brand", "Genérico"] : ["g:identifier_exists", "no"],
             // "Energía y UPS > UPS": categoría y subcategoría de la tienda

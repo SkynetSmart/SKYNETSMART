@@ -170,16 +170,16 @@
     </section>
 
     <!-- ============ OFERTAS DE LA SEMANA ============ -->
-    <!-- Guarda precio_oferta, oferta_desde y oferta_hasta (y, como respaldo legal, el precio que se
-         cobraba al crear la oferta y cuándo se creó). La web hace el resto: precio tachado, %,
-         fechas, vitrina "Ofertas de la semana", carrito, WhatsApp, Google y Meta. -->
+    <!-- Guarda precio_oferta y oferta_desde (y, como respaldo legal, el precio que se cobraba al
+         crear la oferta y cuándo se creó). Las ofertas no tienen fecha de fin: se renuevan solas cada
+         semana hasta que se terminan aquí. La web hace el resto: precio tachado, %, semana vigente,
+         vitrina "Ofertas de la semana" (5 distintas cada lunes), carrito, WhatsApp, Google y Meta. -->
     <section class="panel" id="ofertas">
         <h2>🏷️ Ofertas de la semana</h2>
-        <p class="nota"><b>Para editar las ofertas ya guardadas</b>, presione <b>Ver ofertas actuales</b>: cambie el precio de oferta en la tabla y presione <b>Guardar precios cambiados</b>; para cambiar las fechas, márquelas, elija las fechas arriba y presione <b>Poner las fechas de arriba a las marcadas</b>. El botón <b>Editar</b> abre el producto completo.</p>
-        <p class="nota">Suba un Excel con las columnas <b>Código</b> y <b>Precio de oferta</b> (con IVA). Las filas sin precio de oferta no se toman en cuenta. Elija las fechas, revise la lista y guarde. La web muestra el precio normal tachado, el de oferta, el % de descuento y las fechas, como pide la Ley de Defensa del Consumidor. Al pasar la fecha de fin, cada producto vuelve solo a su precio normal.</p>
+        <p class="nota"><b>Para editar las ofertas ya guardadas</b>, presione <b>Ver ofertas actuales</b>: cambie el precio de oferta en la tabla y presione <b>Guardar precios cambiados</b>; para que una oferta empiece otro día, márquela, elija la fecha arriba y presione <b>Poner la fecha de inicio a las marcadas</b>. El botón <b>Editar</b> abre el producto completo.</p>
+        <p class="nota">Suba un Excel con las columnas <b>Código</b> y <b>Precio de oferta</b> (con IVA). Las filas sin precio de oferta no se toman en cuenta. Elija desde cuándo empiezan, revise la lista y guarde. <b>Las ofertas no vencen:</b> se renuevan solas cada semana (de lunes a domingo) hasta que las termine aquí. La web muestra el precio normal tachado, el de oferta, el % de descuento y la semana vigente, como pide la Ley de Defensa del Consumidor. La vitrina del inicio muestra 5 ofertas distintas cada lunes.</p>
         <div class="fila">
             <div><label for="of-desde">Desde</label><input type="date" id="of-desde"></div>
-            <div><label for="of-hasta">Hasta (ese día incluido)</label><input type="date" id="of-hasta"></div>
         </div>
         <label for="of-excel">Excel con Código y Precio de oferta</label>
         <input type="file" id="of-excel" accept=".xlsx, .xls, .csv">
@@ -197,7 +197,7 @@
             </div>
             <div class="fila" style="margin-top: 12px;">
                 <button id="btn-of-guardar" type="button" style="background: #28a745;">Guardar ofertas marcadas</button>
-                <button id="btn-of-fechas" type="button" style="background: #2f80ed;" hidden>Poner las fechas de arriba a las marcadas</button>
+                <button id="btn-of-fechas" type="button" style="background: #2f80ed;" hidden>Poner la fecha de inicio a las marcadas</button>
                 <button id="btn-of-terminar" type="button" class="btn-peligro" hidden>Terminar ofertas marcadas</button>
             </div>
             <p id="of-estado" class="nota" style="margin: 0;"></p>
@@ -247,9 +247,8 @@
                 <div class="fila">
                     <div><label for="ed-oferta-precio">Precio de oferta con IVA</label><input type="number" id="ed-oferta-precio" min="0" step="0.01"></div>
                     <div><label for="ed-oferta-desde">Desde</label><input type="date" id="ed-oferta-desde"></div>
-                    <div><label for="ed-oferta-hasta">Hasta (incluido)</label><input type="date" id="ed-oferta-hasta"></div>
                 </div>
-                <p class="nota" id="ed-oferta-nota" style="margin: 4px 0 0;">Deje el precio de oferta vacío para quitar la oferta.</p>
+                <p class="nota" id="ed-oferta-nota" style="margin: 4px 0 0;">Deje el precio de oferta vacío para quitar la oferta. La oferta se renueva sola cada semana.</p>
             </fieldset>
             <p id="ed-estado" style="font-weight: bold; min-height: 1.2em;"></p>
             <div class="botones">
@@ -394,7 +393,6 @@
     const descripcionVacia = (t) => { const s = sinTildes(t).replace(/[^a-z0-9 ]/g, "").trim(); return s.length < 40 || s === PLACEHOLDER_DESC; };
     const BORRAR = deleteField();
     // "2026-12-18" + 6 días → "2026-12-24"
-    const sumarDias = (f, n) => { const x = new Date(`${f}T12:00:00Z`); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
 
     $("lista-marcas").innerHTML = MARCAS.map((m) => `<option value="${esc(m)}">`).join("");
 
@@ -831,10 +829,8 @@
     function etiquetaOferta(d) {
         if (d.precio_oferta === undefined) return "";
         const o = datosOferta(d);
-        if (!o) return '<span class="etiqueta e-vencida">🏷️ Oferta con error (precio o fechas)</span>';
-        const hoy = hoyEcuador();
-        if (o.hasta < hoy) return `<span class="etiqueta e-vencida">🏷️ Oferta vencida el ${fechaCorta(o.hasta)}</span>`;
-        const cuando = o.desde > hoy ? `desde el ${fechaCorta(o.desde)}` : `hasta el ${fechaCorta(o.hasta)}`;
+        if (!o) return '<span class="etiqueta e-vencida">🏷️ Oferta con error (precio o fecha)</span>';
+        const cuando = o.inicio > hoyEcuador() ? `desde el ${fechaCorta(o.inicio)}` : "se renueva cada semana";
         return `<span class="etiqueta e-oferta">🏷️ ${dinero(o.precio)} (-${o.descuento}%) ${cuando}</span>`;
     }
     let codigosRepetidos = new Set();
@@ -1033,7 +1029,6 @@
     // Dos vistas en la misma tabla: "nuevas" (propuesta del Excel, para guardar) y "actuales"
     // (productos que ya tienen oferta, para terminarlas).
     $("of-desde").value = hoyEcuador();
-    $("of-hasta").value = sumarDias(hoyEcuador(), 6);
     let modoOfertas = "nuevas";
     let filasOfertas = [];
 
@@ -1086,9 +1081,8 @@
             .filter((p) => p.d.precio_oferta !== undefined)
             .map((p) => {
                 const o = datosOferta(p.d);
-                const estado = !o ? "Con error (precio o fechas)" : o.hasta < hoy ? `Vencida el ${fechaCorta(o.hasta)}` : o.desde > hoy ? `Empieza el ${fechaCorta(o.desde)}` : `Vigente hasta el ${fechaCorta(o.hasta)}`;
-                const fechas = p.d.oferta_desde && p.d.oferta_hasta ? ` · del ${fechaCorta(p.d.oferta_desde)} al ${fechaCorta(p.d.oferta_hasta)}` : "";
-                return { p, codigo: codigoDe(p.d) || p.id, precio: Number(p.d.precio_oferta) || 0, normal: o ? o.anterior : Number(p.d.precio) || 0, descuento: o ? o.descuento : 0, problema: "", aviso: estado + fechas, marcado: false };
+                const estado = !o ? "Con error (precio o fecha)" : o.inicio > hoy ? `Empieza el ${fechaCorta(o.inicio)}` : `Vigente desde el ${fechaCorta(o.inicio)} (se renueva cada semana)`;
+                return { p, codigo: codigoDe(p.d) || p.id, precio: Number(p.d.precio_oferta) || 0, normal: o ? o.anterior : Number(p.d.precio) || 0, descuento: o ? o.descuento : 0, problema: "", aviso: estado, marcado: false };
             })
             .sort((a, b) => String(a.p.d.titulo).localeCompare(String(b.p.d.titulo)));
         modoOfertas = "actuales";
@@ -1101,8 +1095,8 @@
         const nuevas = modoOfertas === "nuevas";
         const listas = filasOfertas.filter((f) => !f.problema).length;
         $("of-resumen").textContent = nuevas
-            ? `${filasOfertas.length} filas del Excel con precio de oferta: ${listas} se pueden guardar, ${filasOfertas.length - listas} con problemas. Fechas: del ${fechaCorta($("of-desde").value || "----------")} al ${fechaCorta($("of-hasta").value || "----------")}.`
-            : `${filasOfertas.length} productos con oferta. Cambie el precio en la tabla, o marque varias para cambiarles las fechas o terminarlas.`;
+            ? `${filasOfertas.length} filas del Excel con precio de oferta: ${listas} se pueden guardar, ${filasOfertas.length - listas} con problemas. Empiezan el ${fechaCorta($("of-desde").value || "----------")} y se renuevan cada semana.`
+            : `${filasOfertas.length} productos con oferta. Cambie el precio en la tabla, o marque varias para cambiarles la fecha de inicio o terminarlas.`;
         $("tabla-ofertas").innerHTML = filasOfertas.length
             ? filasOfertas
                   .map((f, i) => {
@@ -1162,11 +1156,10 @@
     $("btn-of-fechas").addEventListener("click", async () => {
         const lista = filasMarcadas();
         const desde = $("of-desde").value;
-        const hasta = $("of-hasta").value;
-        if (!lista.length) return ($("of-estado").textContent = "Marque las ofertas a las que quiere cambiar las fechas.");
-        if (!desde || !hasta || hasta < desde) return alert("⚠️ Elija arriba la fecha de inicio y de fin. La de fin no puede ser antes.");
-        if (!confirm(`¿Poner del ${fechaCorta(desde)} al ${fechaCorta(hasta)} a ${lista.length} ofertas?`)) return;
-        await guardarOfertasActuales(lista, () => ({ oferta_desde: desde, oferta_hasta: hasta }), "Ofertas con fechas nuevas", $("btn-of-fechas"));
+        if (!lista.length) return ($("of-estado").textContent = "Marque las ofertas a las que quiere cambiar la fecha de inicio.");
+        if (!desde) return alert("⚠️ Elija arriba la fecha de inicio.");
+        if (!confirm(`¿Poner el ${fechaCorta(desde)} como inicio de ${lista.length} ofertas?`)) return;
+        await guardarOfertasActuales(lista, () => ({ oferta_desde: desde, oferta_hasta: BORRAR }), "Ofertas con fecha de inicio nueva", $("btn-of-fechas"));
     });
 
     $("btn-of-terminar").addEventListener("click", async () => {
@@ -1231,17 +1224,15 @@
         if (!marcadas.length) return ($("of-estado").textContent = "No hay filas marcadas.");
         const nuevas = modoOfertas === "nuevas";
         const desde = $("of-desde").value;
-        const hasta = $("of-hasta").value;
         if (nuevas) {
-            if (!desde || !hasta || hasta < desde) return alert("⚠️ Elija la fecha de inicio y de fin. La de fin no puede ser antes.");
-            if (hasta < hoyEcuador()) return alert("⚠️ La fecha de fin ya pasó.");
-            if (!confirm(`¿Guardar ${marcadas.length} ofertas del ${fechaCorta(desde)} al ${fechaCorta(hasta)}?`)) return;
+            if (!desde) return alert("⚠️ Elija desde cuándo empiezan las ofertas.");
+            if (!confirm(`¿Guardar ${marcadas.length} ofertas desde el ${fechaCorta(desde)}? Se renuevan solas cada semana hasta que las termine.`)) return;
         } else if (!confirm(`¿Terminar ${marcadas.length} ofertas? Esos productos vuelven a su precio normal al publicar.`)) return;
 
         const registrada = new Date().toISOString();
         const cambiosDe = (f) =>
             nuevas
-                ? { precio_oferta: f.precio, oferta_desde: desde, oferta_hasta: hasta, oferta_precio_anterior: f.normal, oferta_registrada: registrada }
+                ? { precio_oferta: f.precio, oferta_desde: desde, oferta_hasta: BORRAR, oferta_precio_anterior: f.normal, oferta_registrada: registrada }
                 : { precio_oferta: BORRAR, oferta_desde: BORRAR, oferta_hasta: BORRAR };
         const btn = $("btn-of-guardar");
         btn.disabled = true;
@@ -1304,7 +1295,6 @@
         $("ed-destacado").checked = d.destacado === true;
         $("ed-oferta-precio").value = d.precio_oferta ?? "";
         $("ed-oferta-desde").value = d.oferta_desde || "";
-        $("ed-oferta-hasta").value = d.oferta_hasta || "";
         notaOferta();
         $("ed-estado").textContent = "";
         $("ed-estado").className = "";
@@ -1322,11 +1312,8 @@
     }
     ["ed-precio", "ed-oferta-precio"].forEach((id) => $(id).addEventListener("input", notaOferta));
     $("ed-oferta-precio").addEventListener("input", () => {
-        // Al escribir una oferta nueva, fechas sugeridas: hoy y 7 días
-        if ($("ed-oferta-precio").value && !$("ed-oferta-desde").value) {
-            $("ed-oferta-desde").value = hoyEcuador();
-            $("ed-oferta-hasta").value = sumarDias(hoyEcuador(), 6);
-        }
+        // Al escribir una oferta nueva, empieza hoy
+        if ($("ed-oferta-precio").value && !$("ed-oferta-desde").value) $("ed-oferta-desde").value = hoyEcuador();
     });
 
     $("ed-stock").addEventListener("input", mostrarSinStock);
@@ -1377,19 +1364,19 @@
         if (subcategoria && subcategoria !== d.subcategoria) cambios.subcategoria = subcategoria;
         if ($("ed-destacado").checked !== (d.destacado === true)) cambios.destacado = $("ed-destacado").checked ? true : BORRAR;
 
-        // Oferta: precio menor al normal y las dos fechas. Se guarda también el precio que se cobraba
+        // Oferta: precio menor al normal y fecha de inicio (se renueva cada semana). Se guarda también el precio que se cobraba
         // y cuándo se creó la oferta (respaldo de que el precio tachado es real).
         const textoOferta = $("ed-oferta-precio").value.trim();
         const ofertaDesde = $("ed-oferta-desde").value;
-        const ofertaHasta = $("ed-oferta-hasta").value;
         if (textoOferta === "") {
             if (d.precio_oferta !== undefined) Object.assign(cambios, { precio_oferta: BORRAR, oferta_desde: BORRAR, oferta_hasta: BORRAR });
         } else {
             const precioOferta = Number(textoOferta);
             if (!(precioOferta > 0 && precioOferta < precio)) return mensaje("⚠️ El precio de oferta tiene que ser mayor a 0 y menor al precio normal.", "error");
-            if (!ofertaDesde || !ofertaHasta || ofertaHasta < ofertaDesde) return mensaje("⚠️ La oferta necesita fecha de inicio y de fin, y la de fin no puede ser antes.", "error");
-            if (Number(d.precio_oferta) !== precioOferta || d.oferta_desde !== ofertaDesde || d.oferta_hasta !== ofertaHasta) {
-                Object.assign(cambios, { precio_oferta: precioOferta, oferta_desde: ofertaDesde, oferta_hasta: ofertaHasta });
+            if (!ofertaDesde) return mensaje("⚠️ La oferta necesita fecha de inicio.", "error");
+            if (Number(d.precio_oferta) !== precioOferta || d.oferta_desde !== ofertaDesde || d.oferta_hasta !== undefined) {
+                Object.assign(cambios, { precio_oferta: precioOferta, oferta_desde: ofertaDesde });
+                if (d.oferta_hasta !== undefined) cambios.oferta_hasta = BORRAR;
                 if (Number(d.precio_oferta) !== precioOferta || !d.oferta_precio_anterior) {
                     cambios.oferta_precio_anterior = precio;
                     cambios.oferta_registrada = new Date().toISOString();

@@ -47,11 +47,12 @@ export function idPublico(docId, data) {
 }
 
 // ---------- Ofertas ----------
-// Una oferta se marca en el admin con tres campos: precio_oferta, oferta_desde y oferta_hasta
-// (fechas "AAAA-MM-DD", hora de Ecuador, ambos días incluidos). Mientras está vigente, el precio
-// de venta es el de oferta en toda la web, el carrito, WhatsApp, Google y Meta; el precio normal
-// (campo "precio", el de CAOS) se muestra tachado. La Ley de Defensa del Consumidor (Art. 46)
-// exige mostrar el precio anterior, el nuevo y la duración: por eso las dos fechas son obligatorias.
+// Una oferta se marca en el admin con precio_oferta y oferta_desde ("AAAA-MM-DD", hora de Ecuador).
+// No tiene fecha de fin: se renueva sola cada semana (de lunes a domingo) hasta que se quita en el
+// admin. Mientras está vigente, el precio de venta es el de oferta en toda la web, el carrito,
+// WhatsApp, Google y Meta; el precio normal se muestra tachado. La Ley de Defensa del Consumidor
+// (Art. 46) exige mostrar el precio anterior, el nuevo y la duración: la duración que se muestra
+// es la semana en curso ("del 14 al 20 de diciembre"). El campo oferta_hasta ya no se usa.
 export const NOMBRE_OFERTAS = "Ofertas de la semana";
 
 // Fecha de hoy en Ecuador ("AAAA-MM-DD")
@@ -61,25 +62,45 @@ export function hoyEcuador(ahora = new Date()) {
 
 const esFecha = (f) => /^\d{4}-\d{2}-\d{2}$/.test(String(f ?? ""));
 
-// Oferta con datos válidos (sin mirar la fecha de hoy): precio menor al normal y las dos fechas.
+// "2026-12-18" + 3 días → "2026-12-21"
+export function sumarDiasFecha(f, n) {
+    const d = new Date(`${f}T12:00:00Z`);
+    d.setUTCDate(d.getUTCDate() + n);
+    return d.toISOString().slice(0, 10);
+}
+
+// Lunes y domingo de la semana de una fecha
+const diaDeSemana = (f) => (new Date(`${f}T12:00:00Z`).getUTCDay() + 6) % 7; // lunes = 0
+export const lunesDe = (f) => sumarDiasFecha(f, -diaDeSemana(f));
+export const domingoDe = (f) => sumarDiasFecha(f, 6 - diaDeSemana(f));
+
+// Oferta con datos válidos: precio menor al normal y fecha de inicio. Las fechas que devuelve son
+// las de la semana de `hoy` (o la de inicio, si todavía no empieza).
 // El precio anterior que se muestra tachado es el que se cobraba al crear la oferta
 // (oferta_precio_anterior, lo guarda el admin), aunque CAOS cambie el precio durante la oferta.
 // Si CAOS baja el precio por debajo del de oferta, la oferta deja de mostrarse.
-export function datosOferta(data) {
+export function datosOferta(data, hoy = hoyEcuador()) {
     const normal = Number(data.precio) || 0;
     const oferta = Number(data.precio_oferta) || 0;
-    if (!(oferta > 0 && oferta < normal) || !esFecha(data.oferta_desde) || !esFecha(data.oferta_hasta) || data.oferta_hasta < data.oferta_desde) {
-        return null;
-    }
+    if (!(oferta > 0 && oferta < normal) || !esFecha(data.oferta_desde)) return null;
     const registrado = Number(data.oferta_precio_anterior) || 0;
     const anterior = registrado > oferta ? registrado : normal;
-    return { precio: oferta, anterior, desde: data.oferta_desde, hasta: data.oferta_hasta, descuento: Math.round((1 - oferta / anterior) * 100) };
+    const base = data.oferta_desde > hoy ? data.oferta_desde : hoy;
+    const lunes = lunesDe(base);
+    return {
+        precio: oferta,
+        anterior,
+        inicio: data.oferta_desde,
+        desde: data.oferta_desde > lunes ? data.oferta_desde : lunes,
+        hasta: domingoDe(base),
+        descuento: Math.round((1 - oferta / anterior) * 100),
+    };
 }
 
 // Oferta vigente hoy (o null)
 export function ofertaVigente(data, hoy = hoyEcuador()) {
-    const o = datosOferta(data);
-    return o && o.desde <= hoy && hoy <= o.hasta ? o : null;
+    const o = datosOferta(data, hoy);
+    return o && o.inicio <= hoy ? o : null;
 }
 
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
