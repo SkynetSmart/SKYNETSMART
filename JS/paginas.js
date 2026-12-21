@@ -127,6 +127,108 @@ export const PAGINAS = {
         cierre: "¿Prefiere que le recomendemos nosotros?",
         mensajeWhatsApp: "Hola Skynet Smart, necesito ayuda para elegir un UPS",
     },
+
+    // Garantía y devoluciones: BORRADOR para que el jefe lo revise (21 de diciembre). No se publica
+    // ("oculta"); se ve en esta computadora con: node scripts/generar-catalogo.mjs --vista-previa.
+    // Lo que va entre [[ ]] sale resaltado en amarillo: está por confirmar. Al aprobarse: quitar los
+    // [[ ]], "borrador" y "oculta", y poner el enlace en el pie de index.html y producto.html.
+    // Además de "preguntas", cada grupo puede tener intro, tabla, pasos (lista numerada), lista y texto.
+    "garantia-y-devoluciones": {
+        oculta: true,
+        borrador: true,
+        titulo: "Garantía y devoluciones | Skynet Smart, tecnología en Cuenca",
+        descripcion: "Plazos de garantía por tipo de producto, cómo hacer válida su garantía, qué no cubre y cómo devolver una compra hecha por la web o WhatsApp en Skynet Smart, Cuenca.",
+        h1: "Garantía y devoluciones",
+        intro: "Todos nuestros productos son nuevos y tienen garantía contra defectos de fábrica, siempre que se usen de forma normal y según las instrucciones del fabricante. Aquí le explicamos cuánto dura, cómo usarla y cómo devolver una compra.",
+        grupos: [
+            {
+                titulo: "Plazos de garantía",
+                tabla: {
+                    columnas: ["Productos", "Garantía"],
+                    filas: [
+                        ["Laptops, computadoras, monitores e impresoras de marca", "[[Según la marca: de 1 a 3 años]]"],
+                        ["Componentes: procesadores, memorias, discos, tarjetas madre y tarjetas de video", "[[12 meses]]"],
+                        ["UPS, reguladores y equipos de red (routers, switches, access points)", "[[12 meses]]"],
+                        ["Mouse, teclados, parlantes, audífonos, cámaras web y otros accesorios", "[[3 meses]]"],
+                        ["Tintas, tóners, cables, software y baterías de reemplazo", "[[Sin garantía por uso. Si llegan defectuosos, se cambian]]"],
+                    ],
+                },
+                texto: "El plazo exacto de cada producto consta en su factura y empieza a contar desde la fecha de compra.",
+            },
+            {
+                titulo: "Cómo hacer válida su garantía",
+                pasos: [
+                    "Escríbanos por WhatsApp o traiga el producto a nuestra tienda en Cuenca con su factura (o el número de factura), sus accesorios y una descripción corta de la falla.",
+                    "Le entregamos una orden de trabajo con un número. Con ese número puede preguntarnos en qué estado está su equipo.",
+                    "Revisamos el equipo y le damos el diagnóstico en un máximo de [[48 horas hábiles]].",
+                    "Si la falla es de fábrica, lo reparamos o lo cambiamos sin costo. Si la reparación depende del fabricante, le informamos el plazo que él nos da.",
+                    "Si la falla no es de fábrica, le explicamos el motivo y le cotizamos la reparación. Solo se cobra la revisión de [[$__]] y los repuestos si usted lo autoriza.",
+                ],
+                texto: "Si envía el producto desde otra ciudad, el envío lo paga [[el cliente / Skynet Smart]]. Si la falla es de fábrica, el envío de regreso lo pagamos nosotros.",
+            },
+            {
+                titulo: "Lo que la garantía no cubre",
+                lista: [
+                    "Golpes, caídas, pantallas rotas o daños por mal uso.",
+                    "Humedad, líquidos, polvo excesivo o insectos.",
+                    "Daños por variaciones de voltaje o instalaciones eléctricas en mal estado. Le recomendamos usar un UPS o un regulador.",
+                    "Equipos abiertos o reparados por personas ajenas a Skynet Smart o al servicio técnico de la marca.",
+                    "Sellos de garantía o número de serie retirados o alterados.",
+                    "Impresoras con tintas o tóners recargados o genéricos, o con sistema de tinta continua adaptado.",
+                    "Virus, programas, sistemas operativos y configuraciones.",
+                    "La información guardada en el equipo. Antes de entregarnos un equipo para revisión, respalde sus archivos.",
+                    "El desgaste normal por el uso, como rayones o baterías que duran menos con el tiempo.",
+                ],
+            },
+            {
+                titulo: "Devoluciones de compras por la web o WhatsApp",
+                intro: "Si compró a distancia y no quedó conforme, puede devolver el producto aunque no tenga fallas.",
+                lista: [
+                    "Plazo: [[15 días]] desde que recibe el producto.",
+                    "El producto debe estar en el mismo estado en que lo recibió: sin uso, con su empaque original, accesorios, manuales y la factura.",
+                    "Le devolvemos el dinero por el mismo medio con que pagó, en un máximo de [[5 días hábiles]] desde que recibimos y revisamos el producto. Si usted lo prefiere, puede elegir un cambio por otro producto o una nota de crédito.",
+                    "Puede traer el producto a la tienda o enviarlo por Servientrega. El envío de regreso lo paga [[el cliente / Skynet Smart]].",
+                ],
+                preguntas: [
+                    {
+                        p: "¿Qué productos no se pueden devolver si ya se abrieron?",
+                        r: "Software y licencias ya activadas o con la clave descubierta; tintas, tóners y otros consumibles con el sello abierto; [[productos conseguidos bajo pedido especialmente para usted y equipos que configuramos a su pedido]]. Si cualquiera de ellos llega con fallas, sí tiene garantía.",
+                    },
+                    {
+                        p: "¿Puedo devolver una compra hecha en la tienda?",
+                        r: "[[Por definir: si se aceptan cambios por arrepentimiento en compras hechas en la tienda y en qué plazo.]] La garantía por defectos de fábrica aplica igual que en las compras a distancia.",
+                    },
+                ],
+            },
+            {
+                titulo: "Si su pedido llega dañado o incompleto",
+                lista: [
+                    "Revise el producto apenas lo reciba.",
+                    "Si llega golpeado, incompleto o no es el que pidió, avísenos por WhatsApp dentro de las [[48 horas]] siguientes, con fotos del producto y del empaque.",
+                    "En esos casos lo cambiamos sin costo para usted, incluido el envío.",
+                ],
+            },
+            {
+                titulo: "Otras preguntas",
+                preguntas: [
+                    {
+                        p: "¿Qué pasa si el producto que hay que cambiar ya no se fabrica?",
+                        r: "Le entregamos uno de características iguales o mejores. Si no hay uno equivalente, [[le devolvemos el valor pagado / le damos una nota de crédito por el valor pagado, si usted la acepta]].",
+                    },
+                    {
+                        p: "¿La marca también atiende la garantía?",
+                        r: "Algunas marcas atienden la garantía en sus propios centros de servicio (por ejemplo [[HP, Lenovo, Dell y Epson]]). En esos casos le damos el contacto del centro autorizado y le ayudamos con el trámite.",
+                    },
+                    {
+                        p: "¿Dónde y cuándo puedo llevar mi equipo?",
+                        r: `En nuestra tienda de ${TIENDA.direccion}, de ${TIENDA.horario}. También puede llamarnos al ${TIENDA.telefonos}.`,
+                    },
+                ],
+            },
+        ],
+        cierre: "¿Necesita usar su garantía o hacer una devolución?",
+        mensajeWhatsApp: "Hola Skynet Smart, necesito ayuda con una garantía",
+    },
 };
 
 // Las que se publican (scripts/generar-catalogo.mjs: páginas, sitemap y llms.txt)

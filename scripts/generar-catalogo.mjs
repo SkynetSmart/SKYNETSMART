@@ -31,7 +31,7 @@ const { TIENDA, NOMBRES_CATEGORIA, escapeHtml, formatoPrecio, idPublico, limpiar
 const { CATEGORIAS_SEO, PREGUNTAS_COMUNES } = await import(pathToFileURL(join(RAIZ, "JS/categorias.js")).href);
 const { marcaDe } = await import(pathToFileURL(join(RAIZ, "JS/marcas.js")).href);
 const { nombreSubcategoria } = await import(pathToFileURL(join(RAIZ, "JS/subcategorias.js")).href);
-const { PAGINAS_PUBLICADAS: PAGINAS } = await import(pathToFileURL(join(RAIZ, "JS/paginas.js")).href);
+const { PAGINAS_PUBLICADAS: PAGINAS, PAGINAS: TODAS_LAS_PAGINAS } = await import(pathToFileURL(join(RAIZ, "JS/paginas.js")).href);
 
 const SITIO = TIENDA.url.replace(/\/$/, "");
 
@@ -61,6 +61,9 @@ const opcion = (nombre) => {
 };
 const SALIDA = resolve(opcion("--salida") || "_sitio");
 const ENTRADA = opcion("--entrada");
+// Solo en una computadora, para revisar páginas ocultas (JS/paginas.js) antes de aprobarlas.
+// La publicación (.github/workflows) no usa esta opción.
+const VISTA_PREVIA = args.includes("--vista-previa");
 
 // ---------- lectura de Firestore ----------
 
@@ -402,12 +405,34 @@ function paginaCategoria(plantilla, slug, entradas) {
 
 // ---------- páginas fijas (/preguntas-frecuentes/…) ----------
 
+// Borradores (JS/paginas.js): "[[texto]]" sale resaltado en amarillo; en los datos para Google va sin marcas.
+const conMarcas = (t) => escapeHtml(t).replace(/\[\[([\s\S]+?)\]\]/g, "<mark>$1</mark>");
+const sinMarcas = (t) => String(t).replace(/\[\[([\s\S]+?)\]\]/g, "$1");
+
+// Contenido de un grupo además de las preguntas: intro, tabla, pasos (lista numerada), lista y texto (al final).
+function bloquesDeGrupo(g) {
+    let html = "";
+    if (g.intro) html += `        <p class="texto-politica">${conMarcas(g.intro)}</p>\n`;
+    if (g.tabla)
+        html += `        <div class="tabla-politica-envoltura"><table class="tabla-politica">
+            <thead><tr>${g.tabla.columnas.map((c) => `<th scope="col">${conMarcas(c)}</th>`).join("")}</tr></thead>
+            <tbody>
+${g.tabla.filas.map((f) => `            <tr>${f.map((c, j) => (j === 0 ? `<th scope="row">${conMarcas(c)}</th>` : `<td>${conMarcas(c)}</td>`)).join("")}</tr>`).join("\n")}
+            </tbody>
+        </table></div>
+`;
+    if (g.pasos) html += `        <ol class="lista-politica">${g.pasos.map((x) => `<li>${conMarcas(x)}</li>`).join("")}</ol>\n`;
+    if (g.lista) html += `        <ul class="lista-politica">${g.lista.map((x) => `<li>${conMarcas(x)}</li>`).join("")}</ul>\n`;
+    if (g.texto) html += `        <p class="texto-politica">${conMarcas(g.texto)}</p>\n`;
+    return html;
+}
+
 // Texto de JS/paginas.js con la plantilla de index.html (menú, buscador y carrito iguales).
 // El router (JS/catalogo.js) muestra la sección marcada en data-pagina mientras no haya ruta en el hash.
 function paginaFija(plantilla, slug, pagina) {
     const url = `${SITIO}/${slug}/`;
     const id = `pagina-${slug}`;
-    const preguntas = pagina.grupos.flatMap((g) => g.preguntas);
+    const preguntas = pagina.grupos.flatMap((g) => g.preguntas || []);
     const datos = [
         {
             "@context": "https://schema.org",
@@ -421,7 +446,7 @@ function paginaFija(plantilla, slug, pagina) {
             ? {
                   "@context": "https://schema.org",
                   "@type": "FAQPage",
-                  mainEntity: preguntas.map((q) => ({ "@type": "Question", name: q.p, acceptedAnswer: { "@type": "Answer", text: q.r } })),
+                  mainEntity: preguntas.map((q) => ({ "@type": "Question", name: sinMarcas(q.p), acceptedAnswer: { "@type": "Answer", text: sinMarcas(q.r) } })),
               }
             : null,
     ].filter(Boolean);
@@ -429,13 +454,14 @@ function paginaFija(plantilla, slug, pagina) {
     const whatsapp = `https://wa.me/${TIENDA.whatsapp}?text=${encodeURIComponent(pagina.mensajeWhatsApp || "Hola Skynet Smart")}`;
     const seccion = `<section id="${id}" class="seccion-oculta seccion-activa pagina-fija">
     <h1>${escapeHtml(pagina.h1)}</h1>
-    <div class="intro-categoria"><p>${escapeHtml(pagina.intro)}</p></div>
+${pagina.borrador ? `    <p class="aviso-borrador" role="note">Borrador para revisión: esta página no está publicada. Lo resaltado en amarillo está por confirmar.</p>
+` : ""}    <div class="intro-categoria"><p>${conMarcas(pagina.intro)}</p></div>
 ${pagina.herramienta ? `    <div class="herramienta" data-herramienta="${escapeHtml(pagina.herramienta)}"></div>
 ` : ""}${pagina.grupos
     .map(
         (g, i) => `    <section class="faq-categoria" aria-labelledby="${id}-${i}">
         <h2 id="${id}-${i}">${escapeHtml(g.titulo)}</h2>
-        ${g.preguntas.map((q) => `<details><summary>${escapeHtml(q.p)}</summary><p>${escapeHtml(q.r)}</p></details>`).join("\n        ")}
+${bloquesDeGrupo(g)}        ${(g.preguntas || []).map((q) => `<details><summary>${conMarcas(q.p)}</summary><p>${conMarcas(q.r)}</p></details>`).join("\n        ")}
     </section>`
     )
     .join("\n")}
@@ -879,7 +905,7 @@ for (const slug of categorias) {
     writeFileSync(join(SALIDA, "c", slug, "index.html"), html);
 }
 
-for (const [slug, pagina] of Object.entries(PAGINAS)) {
+for (const [slug, pagina] of Object.entries(VISTA_PREVIA ? TODAS_LAS_PAGINAS : PAGINAS)) {
     mkdirSync(join(SALIDA, slug), { recursive: true });
     writeFileSync(join(SALIDA, slug, "index.html"), paginaFija(plantillaInicio, slug, pagina));
 }

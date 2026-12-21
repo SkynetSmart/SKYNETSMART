@@ -1425,6 +1425,89 @@ html.sin-scroll {
     color: var(--texto);
 }
 
+/* Políticas (/garantia-y-devoluciones/): tabla de plazos, pasos y listas dentro de un grupo */
+
+.aviso-borrador {
+    max-width: 1200px;
+    margin: 0 auto 16px;
+    padding: 10px 14px;
+    box-sizing: border-box;
+    border-left: 4px solid var(--alerta);
+    background: var(--alerta-suave);
+    color: var(--texto);
+    font-weight: 600;
+}
+
+.pagina-fija mark {
+    background: #fff1a8;
+    color: inherit;
+    padding: 0 2px;
+    border-radius: 3px;
+}
+
+.tabla-politica-envoltura {
+    max-width: 75ch;
+    overflow-x: auto;
+}
+
+.tabla-politica {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--t-s);
+}
+
+.tabla-politica th,
+.tabla-politica td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--borde);
+    text-align: left;
+    vertical-align: top;
+    line-height: 1.45;
+}
+
+.tabla-politica thead th {
+    background: var(--verde-suave);
+    color: var(--verde-texto);
+    font-weight: 700;
+}
+
+.tabla-politica tbody th {
+    font-weight: 500;
+    color: var(--texto);
+}
+
+.tabla-politica td {
+    font-weight: 600;
+    color: var(--texto);
+    white-space: normal;
+    min-width: 12ch;
+}
+
+.lista-politica {
+    max-width: 75ch;
+    margin: 0 0 12px;
+    padding-left: 1.4em;
+    line-height: 1.55;
+    color: var(--texto-2);
+}
+
+.lista-politica li {
+    margin: 0 0 8px;
+    padding-left: 4px;
+}
+
+.lista-politica li::marker {
+    color: var(--verde-texto);
+    font-weight: 700;
+}
+
+.texto-politica {
+    max-width: 75ch;
+    margin: 12px 0;
+    line-height: 1.55;
+    color: var(--texto-2);
+}
+
 /* ---------- Calculadora de UPS (/calculadora-ups/, JS/calculadora-ups.js) ---------- */
 
 .intro-enlace {
