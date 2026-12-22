@@ -1,4 +1,4 @@
-import { TIENDA, escapeHtml, formatoPrecio, urlWhatsApp } from "./config.js";
+import { TIENDA, PAGINA_GARANTIA, PAGINA_PRIVACIDAD, escapeHtml, formatoPrecio, paginaPublicada, urlWhatsApp } from "./config.js";
 import { itemGA, eventoEcommerce, evento } from "./analitica.js";
 import { enviarSenal } from "./senal.js";
 
@@ -166,6 +166,8 @@ export function mensajePedido(cliente) {
     ];
     if (cliente.ciudad) partes.push(`Ciudad: ${cliente.ciudad}`);
     partes.push(`Entrega: ${ENTREGAS[cliente.entrega]}`);
+    // Queda escrito en el chat: respaldo de que el cliente aceptó las condiciones antes de comprar
+    if (cliente.acepto) partes.push("", `✅ Leí y acepto las condiciones de garantía y devoluciones: ${TIENDA.url}${PAGINA_GARANTIA}/`);
     partes.push("", "¿Me confirman disponibilidad y forma de pago?");
     return partes.join("\n");
 }
@@ -175,6 +177,10 @@ export function mensajePedido(cliente) {
 let panel, overlay, lista, pie;
 
 const ICONO_CERRAR = `<svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"/></svg>`;
+
+// Casilla de aceptación: solo cuando la página de garantía está publicada (JS/config.js). No se guarda:
+// el cliente la marca en cada pedido.
+const conCondiciones = () => paginaPublicada(PAGINA_GARANTIA);
 
 function crearMarkup() {
     const cliente = leer(CLAVE_CLIENTE, { nombre: "", ciudad: "", entrega: "envio" });
@@ -203,6 +209,11 @@ function crearMarkup() {
                 <label class="campo campo-ciudad">Ciudad de envío
                     <input name="ciudad" autocomplete="address-level2" value="${escapeHtml(cliente.ciudad)}">
                 </label>
+                ${conCondiciones() ? `<label class="campo-acepto">
+                    <input type="checkbox" name="acepto" required>
+                    <span>Leí y acepto las <a href="/${PAGINA_GARANTIA}/" target="_blank" rel="noopener">condiciones de garantía y la política de devoluciones</a>.</span>
+                </label>
+                <p class="carrito-nota-datos">Usamos tu nombre y tu ciudad solo para atender este pedido.${paginaPublicada(PAGINA_PRIVACIDAD) ? ` <a href="/${PAGINA_PRIVACIDAD}/" target="_blank" rel="noopener">Política de privacidad</a>` : ""}</p>` : ""}
                 <p class="carrito-error" role="alert" hidden></p>
                 <button type="submit" class="btn btn-wa btn-bloque">
                     <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M13.601 2.326A7.854 7.854 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.933 7.933 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.898 7.898 0 0 0 13.6 2.326zM7.994 14.521a6.573 6.573 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.557 6.557 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592z"/></svg>
@@ -325,6 +336,7 @@ function enviarPedido(e) {
         ciudad: pie.elements.ciudad.value.trim(),
         entrega: pie.elements.entrega.value,
     };
+    const casilla = pie.elements.acepto;
     if (cliente.entrega === "retiro") cliente.ciudad = "";
     const faltan = [];
     if (!cliente.nombre) faltan.push("tu nombre");
@@ -334,8 +346,15 @@ function enviarPedido(e) {
         error.hidden = false;
         return;
     }
+    if (casilla && !casilla.checked) {
+        error.textContent = "Para enviar el pedido, marca que aceptas las condiciones de garantía y la política de devoluciones.";
+        error.hidden = false;
+        casilla.focus();
+        return;
+    }
     error.hidden = true;
     localStorage.setItem(CLAVE_CLIENTE, JSON.stringify(cliente));
+    cliente.acepto = Boolean(casilla && casilla.checked);
 
     const itemsGA = items.map((i) => itemGA(i, i.cantidad));
     eventoEcommerce("begin_checkout", itemsGA);

@@ -1,5 +1,5 @@
 import { EN_VIVO, cargarCatalogo, idDe, buscarEnFirestore, relacionadosEnFirestore, leerEnVivo } from "./datos.js";
-import { NOMBRES_CATEGORIA, TIENDA, formatoPrecio, urlWhatsApp, htmlOfertaFicha } from "./config.js";
+import { NOMBRES_CATEGORIA, TIENDA, PAGINA_GARANTIA, formatoPrecio, urlWhatsApp, htmlOfertaFicha, paginaPublicada, textoGarantia } from "./config.js";
 import { normalizarProducto, renderTarjeta, estadoStock, avisarCuandoLlegue, ICONO_CAMPANA } from "./tarjeta.js";
 import { iniciarCarritoUI, agregar } from "./carrito.js";
 import { evento, eventoEcommerce, itemGA } from "./analitica.js";
@@ -220,12 +220,26 @@ function pintarOferta(p) {
     antes.hidden = vigencia.hidden = !html;
 }
 
+// Plazo de garantía y aviso de condiciones: solo si la página de garantía está publicada
+function pintarGarantia(p) {
+    const publicada = paginaPublicada(PAGINA_GARANTIA);
+    const texto = publicada && textoGarantia(p.categoria, p.subcategoria);
+    const li = $("prod-garantia");
+    if (li) {
+        li.hidden = !texto;
+        if (texto) $("prod-garantia-texto").textContent = texto;
+    }
+    const nota = $("nota-condiciones");
+    if (nota) nota.hidden = !publicada;
+}
+
 function pintarProducto(p) {
     quitarSkeleton();
     $("prod-titulo").textContent = p.titulo;
     $("prod-codigo").textContent = p.id;
     $("prod-precio").textContent = formatoPrecio(p.precio);
     pintarOferta(p);
+    pintarGarantia(p);
     $("prod-descripcion").textContent = p.descripcion || "Sin descripción disponible.";
 
     const miga = $("miga-categoria");

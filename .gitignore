@@ -13,6 +13,9 @@ node_modules/
 # Documentos internos de Word (no van al repositorio público)
 docs/*.docx
 
+# Páginas en borrador (no van al repositorio público); las usa la vista previa
+borradores/
+
 
 # Fotos de IMAGENES/ optimizadas al publicar (scripts/generar-catalogo.mjs); se rehacen solas
 img/l/

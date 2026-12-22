@@ -151,3 +151,57 @@ export function normalizar(texto) {
         .normalize("NFD")
         .replace(/[̀-ͯ]/g, "");
 }
+
+// ---------- Páginas de ayuda publicadas ----------
+// scripts/generar-catalogo.mjs pone en cada página <meta name="paginas-publicadas" content="slug slug…">
+// (en la vista previa, también las ocultas). Así lo que enlaza a una página que aún no está publicada
+// (casilla del carrito, línea de garantía, respuesta del asistente) no aparece en la web.
+export const PAGINA_GARANTIA = "garantia-y-devoluciones";
+export const PAGINA_PRIVACIDAD = "politica-de-privacidad";
+export function paginaPublicada(slug) {
+    if (typeof document === "undefined") return false;
+    const meta = document.querySelector('meta[name="paginas-publicadas"]');
+    return Boolean(meta && meta.content.split(/\s+/).includes(slug));
+}
+
+// ---------- Garantía por tipo de producto ----------
+// Los mismos plazos que "Plazos de garantía" en JS/paginas.js: si cambia uno, cambie el otro.
+// Primero se busca la subcategoría ("*": cualquier otra de esa categoría) y después la categoría. Lo que no está aquí no muestra plazo en su ficha.
+const GARANTIA_12 = "12 meses";
+const GARANTIA_3 = "3 meses";
+const GARANTIA_FUNCIONAMIENTO = "funcionamiento";
+const GARANTIA_POR_SUBCATEGORIA = {
+    perifericos: { monitores: GARANTIA_12, "*": GARANTIA_3 },
+    accesorios: {
+        "cables-adaptadores": GARANTIA_FUNCIONAMIENTO,
+        "cargadores-cables": GARANTIA_FUNCIONAMIENTO,
+        "fundas-mochilas": GARANTIA_3,
+        "hubs-multipuertos": GARANTIA_3,
+        "otros-accesorios": GARANTIA_3,
+    },
+    proteccion: { ups: GARANTIA_12, reguladores: GARANTIA_12, baterias: GARANTIA_FUNCIONAMIENTO },
+    redes: {
+        routers: GARANTIA_12,
+        switches: GARANTIA_12,
+        "access point": GARANTIA_12,
+        adaptadores: GARANTIA_12,
+        cableado: GARANTIA_FUNCIONAMIENTO,
+    },
+};
+const GARANTIA_POR_CATEGORIA = {
+    computadoras: GARANTIA_12,
+    impresoras: GARANTIA_12,
+    componentes: GARANTIA_12,
+    suministros: GARANTIA_FUNCIONAMIENTO,
+    software: GARANTIA_FUNCIONAMIENTO,
+};
+
+// Texto corto para la ficha ("Garantía de 12 meses…"), o null si no se muestra.
+export function textoGarantia(categoria, subcategoria) {
+    const sub = normalizar(subcategoria || "");
+    const porSub = GARANTIA_POR_SUBCATEGORIA[categoria];
+    const plazo = porSub ? porSub[sub] : undefined;
+    const valor = porSub ? plazo || porSub["*"] : GARANTIA_POR_CATEGORIA[categoria];
+    if (!valor) return null;
+    return valor === GARANTIA_FUNCIONAMIENTO ? "Garantía de funcionamiento" : `Garantía de ${valor} contra defectos de fábrica${valor === GARANTIA_12 ? ", o lo que indique la marca" : ""}`;
+}

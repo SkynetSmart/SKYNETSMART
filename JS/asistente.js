@@ -3,9 +3,10 @@
 //
 // Solo usa los textos aprobados de Preguntas frecuentes (JS/paginas.js) y el catálogo publicado.
 // No da costos ni tiempos de envío, recargos por pagar con tarjeta, garantía, devoluciones ni factura:
-// en esos casos pasa la conversación a un asesor por WhatsApp.
+// en esos casos pasa la conversación a un asesor por WhatsApp. Cuando la página de garantía está
+// publicada, además la enlaza (JS/paginas.js).
 
-import { TIENDA, NOMBRES_CATEGORIA, NOMBRE_OFERTAS, escapeHtml, formatoPrecio, normalizar, urlWhatsApp } from "./config.js";
+import { TIENDA, NOMBRES_CATEGORIA, NOMBRE_OFERTAS, PAGINA_GARANTIA, escapeHtml, formatoPrecio, normalizar, paginaPublicada, urlWhatsApp } from "./config.js";
 import { cargarProductos } from "./datos.js";
 import { normalizarProducto, estadoStock, avisarCuandoLlegue, urlProducto, productosEnOferta } from "./tarjeta.js";
 import { agregar, cantidadTotal, abrir as abrirCarrito } from "./carrito.js";
@@ -13,8 +14,8 @@ import { evento } from "./analitica.js";
 import { PAGINAS } from "./paginas.js";
 import { prepararParaBuscar, interpretarConsulta, buscarProductos, terminosConocidos, textoDeConsulta } from "./busqueda.js";
 
-// Nombre provisional de la mascota: se cambia solo aquí.
-const NOMBRE = "Neto";
+// Nombre de la mascota: se cambia solo aquí.
+const NOMBRE = "Litto";
 
 // Poses en IMAGENES/mascota/. Mientras falte una, se usa la del saludo.
 // Poses de la mascota (IMAGENES/mascota/). Para agregar una: subir el .webp y sumarla aquí.
@@ -754,9 +755,15 @@ function ubicacion() {
 
 function garantia(texto) {
     pose("asesor");
-    decir("Sobre garantía, devoluciones o factura le responde un asesor, para darle la información exacta de su caso.", {
-        opciones: [opAsesor(`Tengo una consulta: ${texto}`, "Preguntar a un asesor", "garantia"), opMenu()],
-    });
+    const publicada = paginaPublicada(PAGINA_GARANTIA);
+    const opciones = [opAsesor(`Tengo una consulta: ${texto}`, "Preguntar a un asesor", "garantia"), opMenu()];
+    if (publicada) opciones.unshift({ texto: "Ver garantía y devoluciones", url: `/${PAGINA_GARANTIA}/` });
+    decir(
+        publicada
+            ? "Los plazos de garantía, cómo es el proceso y nuestra política de devoluciones están en la página de garantía. Para su caso en particular o para su factura, le responde un asesor."
+            : "Sobre garantía, devoluciones o factura le responde un asesor, para darle la información exacta de su caso.",
+        { opciones }
+    );
 }
 
 function asesor() {

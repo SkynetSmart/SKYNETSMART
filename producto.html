@@ -29,7 +29,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Tektur:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="CSS/1practica.css?v=3.2">
-    <link rel="stylesheet" href="CSS/tienda.css?v=2.9">
+    <link rel="stylesheet" href="CSS/tienda.css?v=3.0">
 </head>
 <body class="pagina-producto">
 
@@ -130,11 +130,13 @@
                     Comprar por WhatsApp
                 </button>
             </div>
+            <p class="nota-condiciones" id="nota-condiciones" hidden>Al comprar, acepta nuestras <a data-requiere="garantia-y-devoluciones" href="/garantia-y-devoluciones/">condiciones de garantía y devoluciones</a>.</p>
 
             <ul class="info-compra">
                 <li><span class="pad" aria-hidden="true"></span>Envíos a todo Ecuador por Servientrega</li>
                 <li><span class="pad" aria-hidden="true"></span>Pagos: efectivo, transferencia y tarjeta</li>
                 <li><span class="pad" aria-hidden="true"></span>Tienda física: Manuel Vega 7-32, Cuenca</li>
+                <li id="prod-garantia" hidden><span class="pad" aria-hidden="true"></span><span><span id="prod-garantia-texto"></span>. <a data-requiere="garantia-y-devoluciones" href="/garantia-y-devoluciones/">Ver condiciones</a></span></li>
             </ul>
 
             <div class="descripcion-producto">
@@ -149,18 +151,51 @@
         <div id="contenedor-relacionados"></div>
     </section>
 
-    <footer class="footer">
-        <article>
-            <p>📍 Manuel Vega 7-32, Cuenca</p>
-            <p>📞 (07) 282-4240 / 098 802 4097</p>
-            <p>✉️ ventas@skynetsmart.com.ec</p>
-        </article>
-        <nav class="footer-redes footer-ayuda" aria-label="Ayuda">
-            <a href="/preguntas-frecuentes/">Preguntas frecuentes</a>
+    <!-- Pie de página. Los enlaces con data-requiere aparecen solos cuando su página de JS/paginas.js
+         se publica (scripts/generar-catalogo.mjs, terminarHtml). El mismo pie está en index.html y producto.html. -->
+    <footer class="footer pie">
+      <div class="pie-columnas">
+        <nav class="pie-col" aria-labelledby="pie-ayuda">
+          <h2 id="pie-ayuda">Ayuda</h2>
+          <ul>
+            <li><a href="/preguntas-frecuentes/">Preguntas frecuentes</a></li>
+            <li><a data-requiere="garantia-y-devoluciones" href="/garantia-y-devoluciones/">Garantía y devoluciones</a></li>
+            <li><a data-requiere="politica-de-privacidad" href="/politica-de-privacidad/">Política de privacidad</a></li>
+            <li><a data-requiere="envios-y-pagos" href="/envios-y-pagos/">Envíos y formas de pago</a></li>
+          </ul>
         </nav>
+        <nav class="pie-col" aria-labelledby="pie-empresa">
+          <h2 id="pie-empresa">Skynet Smart</h2>
+          <ul>
+            <li><a data-requiere="sobre-nosotros" href="/sobre-nosotros/">Sobre nosotros</a></li>
+            <li><a href="/c/servicios/">Servicio técnico</a></li>
+            <li><a data-requiere="para-empresas" href="/para-empresas/">Para empresas</a></li>
+          </ul>
+        </nav>
+        <section class="pie-col" aria-labelledby="pie-contacto">
+          <h2 id="pie-contacto">Contacto</h2>
+          <address>
+            <a href="https://www.google.com/maps/search/?api=1&amp;query=Skynet%20Smart%2C%20Manuel%20Vega%207-32%2C%20Cuenca" target="_blank" rel="noopener">Manuel Vega 7-32, Cuenca</a>
+            <span>Lunes a viernes de 9:00 a 18:00</span>
+            <span>Sábados de 9:00 a 13:00</span>
+            <a href="tel:+59372824240">(07) 282-4240</a>
+            <a href="https://wa.me/593988024097" target="_blank" rel="noopener">WhatsApp 098 802 4097</a>
+            <a href="mailto:ventas@skynetsmart.com.ec">ventas@skynetsmart.com.ec</a>
+          </address>
+        </section>
+        <nav class="pie-col" aria-labelledby="pie-redes">
+          <h2 id="pie-redes">Síguenos</h2>
+          <ul>
+            <li><a href="https://www.facebook.com/skynetsmart.one/?locale=es_LA" target="_blank" rel="noopener">Facebook</a></li>
+            <li><a href="https://www.instagram.com/skynet_smart/" target="_blank" rel="noopener">Instagram</a></li>
+            <li><a href="https://www.tiktok.com/@skynet_smart?_t=ZM-8y5G5hRnENp&amp;_r=1" target="_blank" rel="noopener">TikTok</a></li>
+          </ul>
+        </nav>
+      </div>
+      <p class="pie-final">Precios en dólares, con IVA incluido.</p>
     </footer>
 
-    <script type="module" src="JS/detalle_producto.js?v=3.9"></script>
-    <script type="module" src="JS/asistente-lanzador.js?v=2"></script>
+    <script type="module" src="JS/detalle_producto.js?v=4.0"></script>
+    <script type="module" src="JS/asistente-lanzador.js?v=3"></script>
 </body>
 </html>

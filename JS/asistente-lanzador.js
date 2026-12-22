@@ -4,7 +4,8 @@
 
 import { urlWhatsApp } from "./config.js";
 
-const VERSION = "2";
+// Subir este número al cambiar JS/asistente.js o CSS/asistente.css, para que el navegador no use la copia vieja
+const VERSION = "3";
 const CLAVE_SALUDO = "skynet_asistente_saludo";
 const ESPERA_SALUDO = 20000;
 const DURA_SALUDO = 12000;
@@ -32,7 +33,7 @@ function cargar() {
 const boton = document.createElement("button");
 boton.type = "button";
 boton.className = "asis-boton";
-boton.setAttribute("aria-label", "Abrir el asistente de compras");
+boton.setAttribute("aria-label", "Abrir a Litto, el asistente de compras");
 boton.setAttribute("aria-expanded", "false");
 boton.innerHTML = `<img src="${new URL("../IMAGENES/mascota/cara.webp", import.meta.url).href}" alt="" width="56" height="56" decoding="async">`;
 document.body.append(boton);
@@ -102,7 +103,7 @@ function mostrarSaludo() {
     }
     saludo = document.createElement("div");
     saludo.className = "asis-saludo";
-    saludo.innerHTML = `<button type="button" class="asis-saludo-texto">${enProducto ? "¿Tiene dudas sobre este producto?" : "¿Le ayudo a elegir?"}</button><button type="button" class="asis-saludo-cerrar" aria-label="Cerrar el saludo"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>`;
+    saludo.innerHTML = `<button type="button" class="asis-saludo-texto">${enProducto ? "Soy Litto. ¿Tiene dudas sobre este producto?" : "Soy Litto. ¿Le ayudo a elegir?"}</button><button type="button" class="asis-saludo-cerrar" aria-label="Cerrar el saludo"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>`;
     saludo.querySelector(".asis-saludo-texto").addEventListener("click", () => abrirAsistente({ origen: "saludo" }));
     saludo.querySelector(".asis-saludo-cerrar").addEventListener("click", quitarSaludo);
     document.body.append(saludo);

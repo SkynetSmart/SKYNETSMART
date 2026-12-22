@@ -31,7 +31,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Tektur:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="CSS/1practica.css?v=3.2">
-    <link rel="stylesheet" href="CSS/tienda.css?v=2.9">
+    <link rel="stylesheet" href="CSS/tienda.css?v=3.0">
     <!-- El cerebro del hero se anima al cargar: que llegue a tiempo -->
     <link rel="preload" href="IMAGENES/imagenes%20logos/cerebro-fondo.webp" as="image" type="image/webp">
 
@@ -175,7 +175,7 @@
 <ul class="franja-confianza" aria-label="Por qué comprar en Skynet Smart">
     <li><span class="pad" aria-hidden="true"></span>Envíos a todo Ecuador <small>(Servientrega)</small></li>
     <li><span class="pad" aria-hidden="true"></span>Efectivo, transferencia y tarjeta</li>
-    <li><span class="pad" aria-hidden="true"></span>Tienda física en Cuenca</li>
+    <li><span class="pad" aria-hidden="true"></span><a data-requiere="sobre-nosotros" data-si-falta href="/sobre-nosotros/">Tienda física en Cuenca</a></li>
     <li><span class="pad" aria-hidden="true"></span>Atención por WhatsApp</li>
 </ul>
 
@@ -730,30 +730,48 @@
     <svg width="30" height="30" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M13.601 2.326A7.854 7.854 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.933 7.933 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.898 7.898 0 0 0 13.6 2.326zM7.994 14.521a6.573 6.573 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.557 6.557 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592zm3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.729.729 0 0 0-.529.247c-.182.198-.691.677-.691 1.654 0 .977.71 1.916.81 2.049.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232z"/></svg>
   </a>
 
-<!--Este es el pie de la pagina-->
-<footer class="footer">
-  <article>
-          <p><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-geo" viewBox="0 0 16 16">
-        <path fill-rule="evenodd" d="M8 1a3 3 0 1 0 0 6 3 3 0 0 0 0-6M4 4a4 4 0 1 1 4.5 3.969V13.5a.5.5 0 0 1-1 0V7.97A4 4 0 0 1 4 3.999zm2.493 8.574a.5.5 0 0 1-.411.575c-.712.118-1.28.295-1.655.493a1.3 1.3 0 0 0-.37.265.3.3 0 0 0-.057.09V14l.002.008.016.033a.6.6 0 0 0 .145.15c.165.13.435.27.813.395.751.25 1.82.414 3.024.414s2.273-.163 3.024-.414c.378-.126.648-.265.813-.395a.6.6 0 0 0 .146-.15l.015-.033L12 14v-.004a.3.3 0 0 0-.057-.09 1.3 1.3 0 0 0-.37-.264c-.376-.198-.943-.375-1.655-.493a.5.5 0 1 1 .164-.986c.77.127 1.452.328 1.957.594C12.5 13 13 13.4 13 14c0 .426-.26.752-.544.977-.29.228-.68.413-1.116.558-.878.293-2.059.465-3.34.465s-2.462-.172-3.34-.465c-.436-.145-.826-.33-1.116-.558C3.26 14.752 3 14.426 3 14c0-.599.5-1 .961-1.243.505-.266 1.187-.467 1.957-.594a.5.5 0 0 1 .575.411"/>
-      </svg> Manuel Vega 7-32, Cuenca</p>
-
-          <p><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-telephone" viewBox="0 0 16 16">
-        <path d="M3.654 1.328a.678.678 0 0 0-1.015-.063L1.605 2.3c-.483.484-.661 1.169-.45 1.77a17.6 17.6 0 0 0 4.168 6.608 17.6 17.6 0 0 0 6.608 4.168c.601.211 1.286.033 1.77-.45l1.034-1.034a.678.678 0 0 0-.063-1.015l-2.307-1.794a.68.68 0 0 0-.58-.122l-2.19.547a1.75 1.75 0 0 1-1.657-.459L5.482 8.062a1.75 1.75 0 0 1-.46-1.657l.548-2.19a.68.68 0 0 0-.122-.58zM1.884.511a1.745 1.745 0 0 1 2.612.163L6.29 2.98c.329.423.445.974.315 1.494l-.547 2.19a.68.68 0 0 0 .178.643l2.457 2.457a.68.68 0 0 0 .644.178l2.189-.547a1.75 1.75 0 0 1 1.494.315l2.306 1.794c.829.645.905 1.87.163 2.611l-1.034 1.034c-.74.74-1.846 1.065-2.877.702a18.6 18.6 0 0 1-7.01-4.42 18.6 18.6 0 0 1-4.42-7.009c-.362-1.03-.037-2.137.703-2.877z"/>
-      </svg> (07) 282-4240 / +593 98 802 4097</p>
-
-          <p><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-envelope" viewBox="0 0 16 16">
-        <path d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v.217l7 4.2 7-4.2V4a1 1 0 0 0-1-1zm13 2.383-4.708 2.825L15 11.105zm-.034 6.876-5.64-3.471L8 9.583l-1.326-.795-5.64 3.47A1 1 0 0 0 2 13h12a1 1 0 0 0 .966-.741M1 11.105l4.708-2.897L1 5.383z"/>
-      </svg> ventas@skynetsmart.com.ec  </p>
-
-  </article>
-  <nav class="footer-redes" aria-label="Redes sociales">
-      <a href="https://www.facebook.com/skynetsmart.one/?locale=es_LA" target="_blank" rel="noopener">Facebook</a>
-      <a href="https://www.instagram.com/skynet_smart/" target="_blank" rel="noopener">Instagram</a>
-      <a href="https://www.tiktok.com/@skynet_smart?_t=ZM-8y5G5hRnENp&_r=1" target="_blank" rel="noopener">TikTok</a>
-  </nav>
-  <nav class="footer-redes footer-ayuda" aria-label="Ayuda">
-      <a href="/preguntas-frecuentes/">Preguntas frecuentes</a>
-  </nav>
+<!-- Pie de página. Los enlaces con data-requiere aparecen solos cuando su página de JS/paginas.js
+     se publica (scripts/generar-catalogo.mjs, terminarHtml). El mismo pie está en index.html y producto.html. -->
+<footer class="footer pie">
+  <div class="pie-columnas">
+    <nav class="pie-col" aria-labelledby="pie-ayuda">
+      <h2 id="pie-ayuda">Ayuda</h2>
+      <ul>
+        <li><a href="/preguntas-frecuentes/">Preguntas frecuentes</a></li>
+        <li><a data-requiere="garantia-y-devoluciones" href="/garantia-y-devoluciones/">Garantía y devoluciones</a></li>
+        <li><a data-requiere="politica-de-privacidad" href="/politica-de-privacidad/">Política de privacidad</a></li>
+        <li><a data-requiere="envios-y-pagos" href="/envios-y-pagos/">Envíos y formas de pago</a></li>
+      </ul>
+    </nav>
+    <nav class="pie-col" aria-labelledby="pie-empresa">
+      <h2 id="pie-empresa">Skynet Smart</h2>
+      <ul>
+        <li><a data-requiere="sobre-nosotros" href="/sobre-nosotros/">Sobre nosotros</a></li>
+        <li><a href="/c/servicios/">Servicio técnico</a></li>
+        <li><a data-requiere="para-empresas" href="/para-empresas/">Para empresas</a></li>
+      </ul>
+    </nav>
+    <section class="pie-col" aria-labelledby="pie-contacto">
+      <h2 id="pie-contacto">Contacto</h2>
+      <address>
+        <a href="https://www.google.com/maps/search/?api=1&amp;query=Skynet%20Smart%2C%20Manuel%20Vega%207-32%2C%20Cuenca" target="_blank" rel="noopener">Manuel Vega 7-32, Cuenca</a>
+        <span>Lunes a viernes de 9:00 a 18:00</span>
+        <span>Sábados de 9:00 a 13:00</span>
+        <a href="tel:+59372824240">(07) 282-4240</a>
+        <a href="https://wa.me/593988024097" target="_blank" rel="noopener">WhatsApp 098 802 4097</a>
+        <a href="mailto:ventas@skynetsmart.com.ec">ventas@skynetsmart.com.ec</a>
+      </address>
+    </section>
+    <nav class="pie-col" aria-labelledby="pie-redes">
+      <h2 id="pie-redes">Síguenos</h2>
+      <ul>
+        <li><a href="https://www.facebook.com/skynetsmart.one/?locale=es_LA" target="_blank" rel="noopener">Facebook</a></li>
+        <li><a href="https://www.instagram.com/skynet_smart/" target="_blank" rel="noopener">Instagram</a></li>
+        <li><a href="https://www.tiktok.com/@skynet_smart?_t=ZM-8y5G5hRnENp&amp;_r=1" target="_blank" rel="noopener">TikTok</a></li>
+      </ul>
+    </nav>
+  </div>
+  <p class="pie-final">Precios en dólares, con IVA incluido.</p>
 </footer>
 
 <nav class="barra-inferior" aria-label="Navegación rápida">
@@ -783,8 +801,8 @@
 </nav>
 
 <script src="JS/1practica.js?v=3.2"></script>
-<script type="module" src="JS/catalogo.js?v=4.4"></script>
-<script type="module" src="JS/asistente-lanzador.js?v=2"></script>
+<script type="module" src="JS/catalogo.js?v=4.5"></script>
+<script type="module" src="JS/asistente-lanzador.js?v=3"></script>
 
 </body>
 </html>

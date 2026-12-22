@@ -26,7 +26,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { tituloNormal } from "./titulos.mjs";
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const { TIENDA, NOMBRES_CATEGORIA, escapeHtml, formatoPrecio, idPublico, limpiarDescripcion, datosOferta, ofertaVigente, hoyEcuador, htmlOfertaFicha, fechaLarga, sumarDiasFecha } = await import(pathToFileURL(join(RAIZ, "JS/config.js")).href);
+const { TIENDA, NOMBRES_CATEGORIA, PAGINA_GARANTIA, textoGarantia, escapeHtml, formatoPrecio, idPublico, limpiarDescripcion, datosOferta, ofertaVigente, hoyEcuador, htmlOfertaFicha, fechaLarga, sumarDiasFecha } = await import(pathToFileURL(join(RAIZ, "JS/config.js")).href);
 
 const { CATEGORIAS_SEO, PREGUNTAS_COMUNES } = await import(pathToFileURL(join(RAIZ, "JS/categorias.js")).href);
 const { marcaDe } = await import(pathToFileURL(join(RAIZ, "JS/marcas.js")).href);
@@ -36,7 +36,7 @@ const { PAGINAS_PUBLICADAS: PAGINAS, PAGINAS: TODAS_LAS_PAGINAS } = await import
 const SITIO = TIENDA.url.replace(/\/$/, "");
 
 // Archivos que no se publican
-const EXCLUIR = [/^\.git/, /^\.github\//, /^scripts\//, /^docs\//, /^graphify-out\//, /^_sitio\//, /^node_modules\//, /^package(-lock)?\.json$/, /\.md$/];
+const EXCLUIR = [/^\.git/, /^\.github\//, /^scripts\//, /^docs\//, /^borradores\//, /^graphify-out\//, /^_sitio\//, /^node_modules\//, /^package(-lock)?\.json$/, /\.md$/];
 
 // Campos que usan las páginas (el resto del documento no se publica)
 const CAMPOS = ["codigo_caos", "codigoInterno", "titulo", "descripcion", "precio", "imagen", "imagen2", "categoria", "subcategoria", "marca", "agotado", "estado_web", "stock_real", "destacado", "precio_oferta", "oferta_desde", "oferta_hasta", "oferta_precio_anterior"];
@@ -64,6 +64,12 @@ const ENTRADA = opcion("--entrada");
 // Solo en una computadora, para revisar páginas ocultas (JS/paginas.js) antes de aprobarlas.
 // La publicación (.github/workflows) no usa esta opción.
 const VISTA_PREVIA = args.includes("--vista-previa");
+// Páginas de JS/paginas.js que se enlazan en esta salida (en la vista previa, también las ocultas
+// y los borradores de borradores/paginas.mjs, que solo existe en la computadora de la tienda).
+const RUTA_BORRADORES = join(RAIZ, "borradores/paginas.mjs");
+const BORRADORES = VISTA_PREVIA && existsSync(RUTA_BORRADORES) ? (await import(pathToFileURL(RUTA_BORRADORES).href)).BORRADORES : {};
+const PAGINAS_SALIDA = VISTA_PREVIA ? { ...TODAS_LAS_PAGINAS, ...BORRADORES } : PAGINAS;
+const PAGINAS_ACTIVAS = new Set(Object.keys(PAGINAS_SALIDA));
 
 // ---------- lectura de Firestore ----------
 
@@ -280,6 +286,13 @@ function paginaProducto(plantilla, e) {
         html = reemplazar(html, '<p id="prod-antes" class="prod-antes" hidden></p>', `<p id="prod-antes" class="prod-antes">${o.antes}</p>`);
         html = reemplazar(html, '<p id="prod-vigencia" class="prod-vigencia" hidden></p>', `<p id="prod-vigencia" class="prod-vigencia">${escapeHtml(o.vigencia)}</p>`);
     }
+    // Plazo de garantía y aviso de condiciones, solo si la página de garantía está publicada
+    const garantia = PAGINAS_ACTIVAS.has(PAGINA_GARANTIA) && textoGarantia(d.categoria, d.subcategoria);
+    if (garantia) {
+        html = reemplazar(html, '<li id="prod-garantia" hidden>', '<li id="prod-garantia">');
+        html = reemplazar(html, '<span id="prod-garantia-texto"></span>', `<span id="prod-garantia-texto">${escapeHtml(garantia)}</span>`);
+    }
+    if (PAGINAS_ACTIVAS.has(PAGINA_GARANTIA)) html = reemplazar(html, '<p class="nota-condiciones" id="nota-condiciones" hidden>', '<p class="nota-condiciones" id="nota-condiciones">');
     html = reemplazar(
         html,
         '<p id="prod-descripcion" class="skeleton skel-texto"></p>',
@@ -423,7 +436,27 @@ ${g.tabla.filas.map((f) => `            <tr>${f.map((c, j) => (j === 0 ? `<th sc
 `;
     if (g.pasos) html += `        <ol class="lista-politica">${g.pasos.map((x) => `<li>${conMarcas(x)}</li>`).join("")}</ol>\n`;
     if (g.lista) html += `        <ul class="lista-politica">${g.lista.map((x) => `<li>${conMarcas(x)}</li>`).join("")}</ul>\n`;
-    if (g.texto) html += `        <p class="texto-politica">${conMarcas(g.texto)}</p>\n`;
+    for (const parrafo of [g.texto || []].flat()) html += `        <p class="texto-politica">${conMarcas(parrafo)}</p>\n`;
+    return html;
+}
+
+// ---------- enlaces a páginas de ayuda ----------
+//
+// En index.html y producto.html, lo que enlaza a una página de JS/paginas.js lleva data-requiere="slug".
+// Si esa página no está publicada, el enlace se quita (con data-si-falta, queda solo su texto). En la
+// vista previa se ven también las ocultas, y las que aún no existen salen como "próximamente".
+// Además cada página dice cuáles están publicadas, para el JS (JS/config.js → paginaPublicada).
+function terminarHtml(html) {
+    html = html.replace(/<a\b([^>]*?)\sdata-requiere="([^"]+)"([^>]*)>([\s\S]*?)<\/a>/g, (todo, antes, slug, despues, texto) => {
+        const atributos = `${antes}${despues}`.replace(/\sdata-si-falta\b/, "");
+        if (PAGINAS_ACTIVAS.has(slug)) return `<a${atributos}>${texto}</a>`;
+        if (/\sdata-si-falta\b/.test(`${antes}${despues}`)) return texto;
+        return VISTA_PREVIA ? `<span class="enlace-proximo">${texto} <small>(próximamente)</small></span>` : "";
+    });
+    html = html.replace(/<li>\s*<\/li>\s*/g, "");
+    if (!html.includes('name="paginas-publicadas"')) {
+        html = reemplazar(html, "</head>", `    <meta name="paginas-publicadas" content="${[...PAGINAS_ACTIVAS].join(" ")}">\n</head>`);
+    }
     return html;
 }
 
@@ -452,7 +485,7 @@ function paginaFija(plantilla, slug, pagina) {
     ].filter(Boolean);
 
     const whatsapp = `https://wa.me/${TIENDA.whatsapp}?text=${encodeURIComponent(pagina.mensajeWhatsApp || "Hola Skynet Smart")}`;
-    const seccion = `<section id="${id}" class="seccion-oculta seccion-activa pagina-fija">
+    const seccion = `<section id="${id}" class="seccion-oculta seccion-activa pagina-fija${pagina.politica ? " pagina-politica" : ""}">
     <h1>${escapeHtml(pagina.h1)}</h1>
 ${pagina.borrador ? `    <p class="aviso-borrador" role="note">Borrador para revisión: esta página no está publicada. Lo resaltado en amarillo está por confirmar.</p>
 ` : ""}    <div class="intro-categoria"><p>${conMarcas(pagina.intro)}</p></div>
@@ -890,14 +923,22 @@ const entradas = docs.filter((e) => !ocultoEnWeb(e.data)).map((e) => {
 });
 
 const copiados = copiarSitio();
+// El asistente descarga JS/paginas.js: en la web va sin las páginas ocultas, para no publicar borradores
+if (!VISTA_PREVIA) {
+    writeFileSync(
+        join(SALIDA, "JS/paginas.js"),
+        `// Generado por scripts/generar-catalogo.mjs: solo las páginas publicadas.\nexport const PAGINAS = ${JSON.stringify(PAGINAS, null, 1)};\nexport const PAGINAS_PUBLICADAS = PAGINAS;\n`
+    );
+}
+for (const archivo of ["index.html", "producto.html"]) writeFileSync(join(SALIDA, archivo), terminarHtml(readFileSync(join(SALIDA, archivo), "utf8")));
 const fotos = await procesarFotos(entradas);
-const plantilla = readFileSync(join(RAIZ, "producto.html"), "utf8");
+const plantilla = terminarHtml(readFileSync(join(RAIZ, "producto.html"), "utf8"));
 mkdirSync(join(SALIDA, "p"), { recursive: true });
 for (const e of entradas) writeFileSync(join(SALIDA, e.data._url), paginaProducto(plantilla, e));
 
 writeFileSync(join(SALIDA, "catalogo.json"), JSON.stringify({ generado, fuente, productos: entradas.map(({ docId, actualizado, data }) => ({ docId, actualizado, data })) }));
 // Páginas de categoría: solo las que tienen productos (y Servicios, que no los necesita)
-const plantillaInicio = readFileSync(join(RAIZ, "index.html"), "utf8");
+const plantillaInicio = terminarHtml(readFileSync(join(RAIZ, "index.html"), "utf8"));
 const categorias = Object.keys(CATEGORIAS_SEO).filter((slug) => !CATEGORIAS_SEO[slug].galeria || entradas.some((e) => e.data.categoria === slug));
 for (const slug of categorias) {
     const { html } = paginaCategoria(plantillaInicio, slug, entradas);
@@ -905,7 +946,7 @@ for (const slug of categorias) {
     writeFileSync(join(SALIDA, "c", slug, "index.html"), html);
 }
 
-for (const [slug, pagina] of Object.entries(VISTA_PREVIA ? TODAS_LAS_PAGINAS : PAGINAS)) {
+for (const [slug, pagina] of Object.entries(PAGINAS_SALIDA)) {
     mkdirSync(join(SALIDA, slug), { recursive: true });
     writeFileSync(join(SALIDA, slug, "index.html"), paginaFija(plantillaInicio, slug, pagina));
 }
