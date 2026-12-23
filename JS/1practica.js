@@ -123,10 +123,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const reproductor = document.getElementById('reproductor-promo');
 
     const listaVideos = [
+        "IMAGENES/imagenes publicidad/armado-pc-gamer.mp4", // el primero debe ser el mismo de index.html
+        "IMAGENES/imagenes publicidad/rollos-termicos-68m.mp4",
+        "IMAGENES/imagenes publicidad/audifonos-xtech.mp4",
         "IMAGENES/imagenes publicidad/tecladomsi.mp4",
-        "IMAGENES/imagenes publicidad/hpvideo.mp4",
-        "IMAGENES/imagenes publicidad/publicidadvideolaptopopen.mp4",
-        "IMAGENES/imagenes publicidad/publicidadvideocelulares.mp4",
+        "IMAGENES/imagenes publicidad/publicidadosmo.mp4",
     ];
 
     let indiceActual = 0;
