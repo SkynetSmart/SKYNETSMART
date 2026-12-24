@@ -543,7 +543,7 @@ function llmsTxt(categorias) {
 - Horario: ${TIENDA.horario}.
 - WhatsApp: +${TIENDA.whatsapp} (https://wa.me/${TIENDA.whatsapp}). Teléfonos: ${TIENDA.telefonos}. Correo: ${TIENDA.email}.
 - Pagos: efectivo, transferencia bancaria y tarjeta de crédito o débito.
-- Envíos: a todo Ecuador. El costo y el tiempo dependen del destino y se confirman por WhatsApp antes del pago. También se puede retirar en la tienda.
+- Envíos: a todo Ecuador. El costo depende de la ciudad y del peso, y se confirma por WhatsApp antes del pago. También se puede retirar en la tienda.
 - Precios: en dólares (USD), con IVA incluido. Precios y disponibilidad se actualizan desde el inventario de la tienda al menos una vez al día; confírmelos en la ficha del producto o por WhatsApp.
 - Cómo comprar: agregar productos al carrito de la web y enviar el pedido por WhatsApp, o escribir directamente. Lo que no está en el catálogo se puede pedir: muchos equipos se consiguen bajo pedido.
 

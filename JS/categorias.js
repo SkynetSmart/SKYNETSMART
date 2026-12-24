@@ -6,7 +6,7 @@
 //   - La tienda (JS/catalogo.js), cuando el cliente abre una categoría desde el menú del inicio.
 //
 // Se pueden editar libremente. Reglas del negocio para los textos:
-//   - Envíos: "a todo Ecuador; costo y tiempo según destino". No publicar tarifas ni plazos.
+//   - Envíos: "a todo Ecuador; costo según ciudad y peso". No publicar tarifas ni plazos.
 //   - Pagos: "efectivo, transferencia y tarjeta". No mencionar recargos.
 //   - No prometer garantías ni plazos que el jefe no haya aprobado.
 //
@@ -25,7 +25,7 @@ export const PREGUNTAS_COMUNES = [
     },
     {
         p: "¿Hacen envíos fuera de Cuenca?",
-        r: "Sí, enviamos a todo Ecuador. El costo y el tiempo dependen del destino; se los confirmamos por WhatsApp antes de que pague.",
+        r: "Sí, enviamos a todo Ecuador. El costo depende de su ciudad y del peso; se lo confirmamos por WhatsApp antes de que pague.",
     },
     {
         p: "¿Cómo puedo pagar?",

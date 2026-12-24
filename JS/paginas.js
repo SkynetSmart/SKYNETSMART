@@ -1,8 +1,8 @@
 // Páginas de texto de la tienda: se publican en /<slug>/ (scripts/generar-catalogo.mjs las arma
 // con la plantilla de index.html, así tienen el mismo menú, buscador y carrito).
 //
-// Mismas reglas que JS/categorias.js y el texto del inicio: envíos "a todo Ecuador; costo y tiempo
-// según destino", pagos "efectivo, transferencia y tarjeta". Los plazos de garantía y la
+// Mismas reglas que JS/categorias.js y el texto del inicio: envíos "a todo Ecuador; costo según
+// ciudad y peso", pagos "efectivo, transferencia y tarjeta". Los plazos de garantía y la
 // política de devoluciones se dicen solo en /garantia-y-devoluciones/.
 
 import { TIENDA } from "./config.js";
@@ -54,7 +54,7 @@ export const PAGINAS = {
                 preguntas: [
                     {
                         p: "¿Hacen envíos fuera de Cuenca?",
-                        r: "Sí, enviamos a todo Ecuador. El costo y el tiempo dependen del destino; se los confirmamos por WhatsApp antes de que pague.",
+                        r: "Sí, enviamos a todo Ecuador. El costo depende de su ciudad y del peso; se lo confirmamos por WhatsApp antes de que pague.",
                     },
                     {
                         p: "¿Puedo retirar en la tienda?",
