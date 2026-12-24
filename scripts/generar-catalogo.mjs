@@ -460,6 +460,49 @@ function terminarHtml(html) {
     return html;
 }
 
+// Política de seguridad (CSP) de cada página: el navegador solo ejecuta código de este sitio y de
+// los servicios que usa, y solo se conecta a ellos. Si alguien lograra meter código en un producto,
+// no se ejecuta. GitHub Pages no permite cabeceras propias: va como <meta>. Los <script> escritos en
+// la página se permiten por su huella (sha256), que se calcula aquí; los onclick="" no funcionan.
+// Al agregar un servicio externo nuevo hay que sumarlo a esta lista.
+const GOOGLE_MEDICION = "https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net https://*.google.com https://www.google.com.ec";
+const POLITICAS = {
+    web: {
+        "script-src": "'self' https://*.googletagmanager.com https://www.gstatic.com",
+        "connect-src": `'self' https://firestore.googleapis.com ${GOOGLE_MEDICION}`,
+        "frame-src": "https://td.doubleclick.net https://www.googletagmanager.com",
+    },
+    admin: {
+        "script-src": "'self' https://www.gstatic.com",
+        "connect-src": "'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://api.imgbb.com",
+        "frame-src": "'none'",
+    },
+};
+function conPolitica(html, politica) {
+    const huellas = new Set();
+    for (const [, atributos, codigo] of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)) {
+        const tipo = atributos.match(/\btype="([^"]*)"/)?.[1];
+        if (/\bsrc=/.test(atributos) || (tipo && tipo !== "module")) continue;
+        // El navegador calcula la huella con saltos de línea \n, aunque el archivo tenga \r\n
+        huellas.add(`'sha256-${createHash("sha256").update(codigo.replace(/\r\n?/g, "\n")).digest("base64")}'`);
+    }
+    const reglas = {
+        "default-src": "'self'",
+        ...politica,
+        "script-src": [politica["script-src"], ...huellas].join(" "),
+        "style-src": "'self' 'unsafe-inline' https://fonts.googleapis.com",
+        "font-src": "'self' https://fonts.gstatic.com",
+        "img-src": "'self' data: blob: https:",
+        "object-src": "'none'",
+        "base-uri": "'self'",
+        "form-action": "'self'",
+    };
+    const texto = Object.entries(reglas).map(([k, v]) => `${k} ${v}`).join("; ");
+    const nuevo = html.replace(/<meta charset="[^"]*">/i, (m) => `${m}\n    <meta http-equiv="Content-Security-Policy" content="${texto}">\n    <meta name="referrer" content="strict-origin-when-cross-origin">`);
+    if (nuevo === html) throw new Error("Una página no tiene <meta charset>: no se pudo poner la política de seguridad");
+    return nuevo;
+}
+
 // Texto de JS/paginas.js con la plantilla de index.html (menú, buscador y carrito iguales).
 // El router (JS/catalogo.js) muestra la sección marcada en data-pagina mientras no haya ruta en el hash.
 function paginaFija(plantilla, slug, pagina) {
@@ -986,6 +1029,15 @@ for (const [slug, pagina] of Object.entries(PAGINAS_SALIDA)) {
     writeFileSync(join(SALIDA, slug, "index.html"), paginaFija(plantillaInicio, slug, pagina));
 }
 
+// Al final, cuando las páginas ya no cambian: la huella depende del texto exacto de cada <script>
+let conCsp = 0;
+for (const archivo of readdirSync(SALIDA, { recursive: true })) {
+    if (!archivo.endsWith(".html")) continue;
+    const ruta = join(SALIDA, archivo);
+    writeFileSync(ruta, conPolitica(readFileSync(ruta, "utf8"), archivo === "admin.html" ? POLITICAS.admin : POLITICAS.web));
+    conCsp++;
+}
+
 writeFileSync(join(SALIDA, "sitemap.xml"), sitemap(entradas, generado, categorias));
 writeFileSync(join(SALIDA, "llms.txt"), llmsTxt(categorias));
 const feeds = {};
@@ -1004,4 +1056,5 @@ console.log(
 );
 console.log(`Archivos de productos: Google ${feeds.google}, Meta ${feeds.meta} (productos-google.xml, productos-meta.xml)`);
 console.log(`Categorías: ${categorias.length} páginas (${categorias.join(", ")})`);
+console.log(`Política de seguridad: ${conCsp} páginas`);
 console.log(`Sitio: ${copiados} archivos copiados + ${entradas.length} fichas en ${relative(process.cwd(), SALIDA) || "."}`);

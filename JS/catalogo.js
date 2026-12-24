@@ -286,7 +286,8 @@ function pintar(seccion, galeria, lista, { categoria = null, nombreLista = "", t
     galeria.removeAttribute("data-estatico");
     if (errorCarga) {
         conteo.textContent = "";
-        galeria.innerHTML = `<div class="catalogo-vacio"><p>No pudimos cargar el catálogo.</p><button type="button" class="btn btn-primario" onclick="location.reload()">Reintentar</button></div>`;
+        galeria.innerHTML = `<div class="catalogo-vacio"><p>No pudimos cargar el catálogo.</p><button type="button" class="btn btn-primario">Reintentar</button></div>`;
+        galeria.querySelector(".catalogo-vacio button").addEventListener("click", () => location.reload());
         return;
     }
 

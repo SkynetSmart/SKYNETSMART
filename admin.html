@@ -55,7 +55,8 @@
         .btn-gris { background: #6c757d; } .btn-gris:hover { background: #545b62; }
         .btn-verde { background: #28a745; } .btn-verde:hover { background: #1e7e34; }
     </style>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <!-- Lector de Excel (SheetJS 0.20.3, de cdn.sheetjs.com). Copia propia: la de cdnjs se quedó en la 0.18.5, que tiene fallas de seguridad conocidas -->
+    <script src="JS/terceros/xlsx-0.20.3.min.js"></script>
 </head>
 <body>
 
@@ -317,9 +318,9 @@
 </div>
 
 <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
-    import { getFirestore, writeBatch, doc, setDoc, collection, query, where, getDocs, getDoc, updateDoc, deleteField, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
-    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import { getFirestore, writeBatch, doc, setDoc, collection, query, where, getDocs, getDoc, updateDoc, deleteField, deleteDoc } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+    import { initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
     import { MARCAS, marcaDe } from "./JS/marcas.js";
     import { esCodigoGenerico, CODIGOS_GENERICOS, datosOferta, hoyEcuador } from "./JS/config.js";
     import { SUBCATEGORIAS, nombreSubcategoria, esSubcategoriaValida, sugerirSubcategoria, CATEGORIAS_CON_SUGERENCIAS } from "./JS/subcategorias.js";
@@ -336,13 +337,17 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
-    const auth = getAuth(app);
+    // Solo correo y contraseña: sin las ventanas de Google/Facebook que getAuth() deja listas.
+    const auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence] });
     const $ = (id) => document.getElementById(id);
 
     // =================================================================
     // ACCESO
     // =================================================================
+    // Si otra página mete el panel dentro de un marco (para engañar con los clics), no se muestra nada.
+    const enMarco = window.top !== window.self;
     onAuthStateChanged(auth, (user) => {
+        if (enMarco) return;
         $("login-box").hidden = Boolean(user);
         $("admin-content").hidden = !user;
         if (user) mostrarUltimaPublicacion();
@@ -417,14 +422,28 @@
         }
     }
 
-    // API Key de ImgBB
-    const IMGBB_API_KEY = "738bb674c897aa72849a5d37301e8da3";
+    // Clave de ImgBB (para subir fotos). No va en el código, que es público: se pide una vez en
+    // cada computadora y queda guardada en ese navegador.
+    const GUARDADA_IMGBB = "skynet_admin_imgbb";
+    function claveImgBB() {
+        let clave = localStorage.getItem(GUARDADA_IMGBB);
+        if (!clave) {
+            clave = (prompt("Para subir fotos, pegue la clave de ImgBB (api.imgbb.com).\n\nSolo se pide una vez en esta computadora.") || "").trim();
+            if (!clave) throw new Error("Falta la clave de ImgBB para subir fotos.");
+            localStorage.setItem(GUARDADA_IMGBB, clave);
+        }
+        return clave;
+    }
     async function subirAImgBB(archivo) {
         if (!archivo) return null;
         const formData = new FormData();
         formData.append("image", archivo);
-        const res = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, { method: "POST", body: formData });
+        const res = await fetch(`https://api.imgbb.com/1/upload?key=${encodeURIComponent(claveImgBB())}`, { method: "POST", body: formData });
         const data = await res.json();
+        if (/key/i.test(data.error?.message || "")) {
+            localStorage.removeItem(GUARDADA_IMGBB);
+            throw new Error("ImgBB no aceptó la clave. Vuelva a guardar y pegue la clave correcta.");
+        }
         return data.success ? data.data.url : null;
     }
 

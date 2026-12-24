@@ -11,7 +11,7 @@
 
 import { idPublico } from "./config.js";
 
-const SDK_FIRESTORE ="https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+const SDK_FIRESTORE ="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 // Solo en el sitio publicado se consulta Firestore en vivo (precio y stock al abrir una ficha).
 // En pruebas locales no se gasta la cuota real.
