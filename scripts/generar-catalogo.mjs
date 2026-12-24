@@ -625,6 +625,24 @@ function etiquetaEnvio(d) {
     return "";
 }
 
+// Costo de envío por producto para Google (reemplaza los $10 de la política general de Merchant Center).
+// Tarifas del cotizador de Servientrega desde Cuenca a ciudades principales, con IVA y sin seguro
+// (2026-12-24). El seguro es el 1 % del valor más IVA. Se redondea hacia arriba.
+const ENVIO_LAPTOP = 7.12; // 3 kg (estimado)
+const ENVIO_POR_CODIGO = {
+    1156: 13.21, // UPS Forza FX-1500LCD, 11 kg
+    5219: 13.21, // UPS Hikvision 2000VA, 11 kg
+    5258: 22.39, // UPS Hikvision 3000VA, 19 kg
+    5242: 16.03, // Generador Pulsar 1200W, 16 kg
+    5259: 38.62, // Generador Pulsar 5000W, 36 kg
+    5245: 73.42, // Generador Pulsar 7750W, 84 kg (peso de un modelo parecido)
+};
+function costoEnvio(d, precio) {
+    const esLaptop = d.categoria === "computadoras" && /^laptop\b/.test(normalizar(d.titulo));
+    const base = ENVIO_POR_CODIGO[d.codigo_caos] ?? (esLaptop ? ENVIO_LAPTOP : 0);
+    return base ? Math.max(10, Math.ceil(base + precio * 0.01 * 1.15)) : 0;
+}
+
 async function archivoProductos(entradas, destino) {
     const absoluta = (u) => (u ? new URL(u, `${SITIO}/`).href : "");
     const meta = destino === "meta";
@@ -645,6 +663,7 @@ async function archivoProductos(entradas, destino) {
         if (!foto) continue;
         const foto2 = d._img2 || d.imagen2;
         const marca = d.marca || marcaDe(d.titulo);
+        const envio = meta ? 0 : costoEnvio(d, precio);
         const campos = [
             ["g:id", idDe(e)],
             ["g:title", textoPlano(d.titulo, 150)],
@@ -661,13 +680,14 @@ async function archivoProductos(entradas, destino) {
             // "Energía y UPS > UPS": categoría y subcategoría de la tienda
             ["g:product_type", [NOMBRES_CATEGORIA[d.categoria], nombreSubcategoria(d.categoria, d.subcategoria)].filter(Boolean).join(" > ")],
             meta ? null : ["g:shipping_label", etiquetaEnvio(d)],
+            envio ? ["g:shipping", [["g:country", "EC"], ["g:price", `${envio.toFixed(2)} USD`]]] : null,
             // Meta: etiquetas para armar las colecciones de WhatsApp (una por categoría)
             meta ? ["g:custom_label_0", NOMBRES_CATEGORIA[d.categoria]] : null,
             meta ? ["g:custom_label_1", nombreSubcategoria(d.categoria, d.subcategoria)] : null,
             // Solo mientras está vigente: con ella se arma la colección "Ofertas" de WhatsApp
             meta && ofertaVigente(d, hoy) ? ["g:custom_label_2", "Oferta"] : null,
         ].filter((c) => c && c[1]);
-        items.push(`    <item>\n${campos.map(([k, v]) => `      <${k}>${xml(v)}</${k}>`).join("\n")}\n    </item>`);
+        items.push(`    <item>\n${campos.map(([k, v]) => `      <${k}>${Array.isArray(v) ? v.map(([k2, v2]) => `<${k2}>${xml(v2)}</${k2}>`).join("") : xml(v)}</${k}>`).join("\n")}\n    </item>`);
     }
     const archivo = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">
