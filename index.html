@@ -31,7 +31,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Tektur:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="CSS/1practica.css?v=3.2">
-    <link rel="stylesheet" href="CSS/tienda.css?v=3.0">
+    <link rel="stylesheet" href="CSS/tienda.css?v=3.1">
     <!-- El cerebro del hero se anima al cargar: que llegue a tiempo -->
     <link rel="preload" href="IMAGENES/imagenes%20logos/cerebro-fondo.webp" as="image" type="image/webp">
 
@@ -565,6 +565,10 @@
         <source src="IMAGENES/imagenes publicidad/armado-pc-gamer.mp4" type="video/mp4">
     </video>
     <button type="button" class="btn-pausa" id="btnPausaVideo" aria-label="Pausar video" aria-pressed="false"><span class="icono-pausa" aria-hidden="true"></span></button>
+    <button type="button" class="btn-pausa btn-sonido" id="btnSonidoVideo" aria-label="Activar sonido del video">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path class="con-sonido" d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/><path class="sin-sonido" d="m16 9.5 5 5m0-5-5 5"/></svg>
+        <span class="btn-sonido-texto" aria-hidden="true">Activar sonido</span>
+    </button>
 </div>
 
         
@@ -795,7 +799,7 @@
     </a>
 </nav>
 
-<script src="JS/1practica.js?v=3.3"></script>
+<script src="JS/1practica.js?v=3.4"></script>
 <script type="module" src="JS/catalogo.js?v=4.5"></script>
 <script type="module" src="JS/asistente-lanzador.js?v=3"></script>
 

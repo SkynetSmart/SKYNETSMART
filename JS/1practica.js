@@ -127,7 +127,6 @@ document.addEventListener('DOMContentLoaded', () => {
         "IMAGENES/imagenes publicidad/rollos-termicos-68m.mp4",
         "IMAGENES/imagenes publicidad/audifonos-xtech.mp4",
         "IMAGENES/imagenes publicidad/tecladomsi.mp4",
-        "IMAGENES/imagenes publicidad/publicidadosmo.mp4",
     ];
 
     let indiceActual = 0;
@@ -147,6 +146,28 @@ document.addEventListener('DOMContentLoaded', () => {
             else reproductor.play().catch(() => {});
             marcarBotonPausa(btnPausaVideo, videoPausado, 'video');
         });
+    }
+
+    // Sonido: empieza apagado (los navegadores lo exigen) y se calla solo si el video sale
+    // de la pantalla, se entra a otra sección o se cambia de pestaña.
+    const btnSonido = document.getElementById('btnSonidoVideo');
+    let conSonido = false;
+    let videoVisible = true;
+    const aplicarSonido = () => { reproductor.muted = !conSonido || !videoVisible || document.hidden; };
+
+    if (btnSonido) {
+        btnSonido.addEventListener('click', () => {
+            conSonido = !conSonido;
+            videoVisible = true;
+            btnSonido.classList.toggle('activo', conSonido);
+            btnSonido.setAttribute('aria-label', conSonido ? 'Quitar sonido del video' : 'Activar sonido del video');
+            aplicarSonido();
+        });
+        new IntersectionObserver(([e]) => {
+            videoVisible = e.isIntersecting;
+            aplicarSonido();
+        }, { threshold: 0.25 }).observe(reproductor);
+        document.addEventListener('visibilitychange', aplicarSonido);
     }
 
     reproductor.addEventListener('ended', () => {

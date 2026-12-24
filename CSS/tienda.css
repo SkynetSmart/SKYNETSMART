@@ -2010,6 +2010,37 @@ html.sin-scroll {
     border-right: 0;
 }
 
+/* Sonido del video: dice "Activar sonido" hasta que se activa; después queda solo el ícono */
+.btn-sonido {
+    top: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: auto;
+    min-width: 36px;
+    padding: 0 12px 0 9px;
+    border-radius: 18px;
+}
+
+.btn-sonido-texto {
+    font: 600 13px var(--fuente-texto);
+}
+
+.btn-sonido .con-sonido,
+.btn-sonido.activo .sin-sonido,
+.btn-sonido.activo .btn-sonido-texto {
+    display: none;
+}
+
+.btn-sonido.activo .con-sonido {
+    display: inline;
+}
+
+.btn-sonido.activo {
+    padding: 0;
+}
+
 /* Servicios */
 .banner-servicio {
     border-radius: var(--radio-panel);
