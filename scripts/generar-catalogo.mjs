@@ -26,7 +26,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { tituloNormal } from "./titulos.mjs";
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const { TIENDA, NOMBRES_CATEGORIA, PAGINA_GARANTIA, textoGarantia, escapeHtml, formatoPrecio, idPublico, limpiarDescripcion, datosOferta, ofertaVigente, hoyEcuador, htmlOfertaFicha, fechaLarga, sumarDiasFecha } = await import(pathToFileURL(join(RAIZ, "JS/config.js")).href);
+const { TIENDA, NOMBRES_CATEGORIA, PAGINA_GARANTIA, textoGarantia, escapeHtml, formatoPrecio, idPublico, limpiarDescripcion, datosOferta, ofertaVigente, hoyEcuador, htmlOfertaFicha, fechaLarga, sumarDiasFecha, normalizar } = await import(pathToFileURL(join(RAIZ, "JS/config.js")).href);
 
 const { CATEGORIAS_SEO, PREGUNTAS_COMUNES } = await import(pathToFileURL(join(RAIZ, "JS/categorias.js")).href);
 const { marcaDe } = await import(pathToFileURL(join(RAIZ, "JS/marcas.js")).href);
@@ -611,6 +611,20 @@ function listaWhatsApp() {
     return codigos.length ? new Set(codigos) : null;
 }
 
+// Etiqueta de envío de Google (shipping_label): en Merchant Center permite poner otro costo de envío
+// a los productos pesados. Los demás van sin etiqueta y usan la política general.
+// "extragrande": generadores, motos, paneles solares y baterías desde 40 Ah.
+// "pesado": UPS, inversores, monitores, cases, sillas, impresoras de oficina y PC de escritorio.
+function etiquetaEnvio(d) {
+    const t = normalizar(d.titulo);
+    const amperios = /^bateria/.test(t) ? Number(t.match(/(\d+)\s*ah?\b/)?.[1]) || 0 : 0;
+    if (/^(generador|moto(cicleta)?\b|panel(es)? solar)/.test(t) || amperios >= 40) return "extragrande";
+    if (["monitores", "case"].includes(d.subcategoria) || /^(ups|inversor|silla)\b/.test(t)) return "pesado";
+    if (d.categoria === "impresoras" && !/termic|thermal|label|rotuladora|\btm-/.test(t)) return "pesado";
+    if (d.categoria === "computadoras" && /escritorio|all.?in.?one/.test(t)) return "pesado";
+    return "";
+}
+
 async function archivoProductos(entradas, destino) {
     const absoluta = (u) => (u ? new URL(u, `${SITIO}/`).href : "");
     const meta = destino === "meta";
@@ -646,6 +660,7 @@ async function archivoProductos(entradas, destino) {
             marca ? ["g:brand", marca] : meta ? ["g:brand", "Genérico"] : ["g:identifier_exists", "no"],
             // "Energía y UPS > UPS": categoría y subcategoría de la tienda
             ["g:product_type", [NOMBRES_CATEGORIA[d.categoria], nombreSubcategoria(d.categoria, d.subcategoria)].filter(Boolean).join(" > ")],
+            meta ? null : ["g:shipping_label", etiquetaEnvio(d)],
             // Meta: etiquetas para armar las colecciones de WhatsApp (una por categoría)
             meta ? ["g:custom_label_0", NOMBRES_CATEGORIA[d.categoria]] : null,
             meta ? ["g:custom_label_1", nombreSubcategoria(d.categoria, d.subcategoria)] : null,
