@@ -36,7 +36,7 @@ const { PAGINAS_PUBLICADAS: PAGINAS, PAGINAS: TODAS_LAS_PAGINAS } = await import
 const SITIO = TIENDA.url.replace(/\/$/, "");
 
 // Archivos que no se publican
-const EXCLUIR = [/^\.git/, /^\.github\//, /^scripts\//, /^docs\//, /^borradores\//, /^graphify-out\//, /^_sitio\//, /^node_modules\//, /^package(-lock)?\.json$/, /\.md$/];
+const EXCLUIR = [/^\.git/, /^\.npmrc$/, /^\.github\//, /^scripts\//, /^docs\//, /^borradores\//, /^graphify-out\//, /^_sitio\//, /^node_modules\//, /^package(-lock)?\.json$/, /\.md$/];
 
 // Campos que usan las páginas (el resto del documento no se publica)
 const CAMPOS = ["codigo_caos", "codigoInterno", "titulo", "descripcion", "precio", "imagen", "imagen2", "categoria", "subcategoria", "marca", "agotado", "estado_web", "stock_real", "destacado", "precio_oferta", "oferta_desde", "oferta_hasta", "oferta_precio_anterior"];
@@ -105,12 +105,24 @@ function configFirebase() {
     return Function(`"use strict"; return (${m[1]});`)();
 }
 
+// En GitHub el aviso sale destacado en el resumen de la publicación.
+const AVISO = process.env.GITHUB_ACTIONS ? "::warning::" : "⚠ ";
+
 async function leerFirestore() {
     const { initializeApp, deleteApp } = await import("firebase/app");
     const { getFirestore, collection, getDocs } = await import("firebase/firestore");
     const app = initializeApp(configFirebase(), "generador");
     let reloj;
     try {
+        // Cuenta "lector" (solo lee): permite que las reglas de Firestore cierren la lista completa a
+        // desconocidos. Sin los secretos LECTOR_* se lee sin cuenta, como siempre.
+        const { LECTOR_CORREO: correo, LECTOR_CLAVE: clave } = process.env;
+        if (correo && clave) {
+            const { getAuth, signInWithEmailAndPassword } = await import("firebase/auth");
+            await signInWithEmailAndPassword(getAuth(app), correo, clave)
+                .then(() => console.log("Cuenta lector: sesión iniciada."))
+                .catch((e) => console.warn(`${AVISO}La cuenta lector no pudo entrar (${e.code || e.message}); se intenta sin cuenta.`));
+        }
         const snap = await Promise.race([
             getDocs(collection(getFirestore(app), "productos")),
             new Promise((_, no) => (reloj = setTimeout(() => no(new Error("Firestore no respondió en 60 s")), 60000))),
@@ -144,7 +156,7 @@ async function obtenerDocumentos() {
     try {
         return { docs: await leerFirestore(), fuente: "Firestore" };
     } catch (e) {
-        console.warn(`⚠ No se pudo leer Firestore (${e.message}). Se reutiliza el catálogo publicado.`);
+        console.warn(`${AVISO}No se pudo leer Firestore (${String(e.message).replace(/\s+/g, " ").trim()}). Se reutiliza el catálogo publicado: los precios NO se actualizaron.`);
         return { docs: await leerPublicado(), fuente: "catálogo publicado (respaldo)" };
     }
 }
@@ -465,16 +477,21 @@ function terminarHtml(html) {
 // no se ejecuta. GitHub Pages no permite cabeceras propias: va como <meta>. Los <script> escritos en
 // la página se permiten por su huella (sha256), que se calcula aquí; los onclick="" no funcionan.
 // Al agregar un servicio externo nuevo hay que sumarlo a esta lista.
-const GOOGLE_MEDICION = "https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net https://*.google.com https://www.google.com.ec";
+// Las direcciones van lo más exactas posible: www.gstatic.com y googletagmanager.com completos
+// alojan también código de terceros que serviría para saltarse la política.
+const SDK_FIREBASE = "https://www.gstatic.com/firebasejs/13.5.1/"; // la misma versión de JS/firebase.js, JS/datos.js y admin.html
+const MEDICION = "https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com";
 const POLITICAS = {
     web: {
-        "script-src": "'self' https://*.googletagmanager.com https://www.gstatic.com",
-        "connect-src": `'self' https://firestore.googleapis.com ${GOOGLE_MEDICION}`,
-        "frame-src": "https://td.doubleclick.net https://www.googletagmanager.com",
+        "script-src": `'self' https://www.googletagmanager.com/gtag/js ${SDK_FIREBASE}`,
+        "connect-src": `'self' https://firestore.googleapis.com ${MEDICION}`,
+        "img-src": `'self' data: blob: https://i.ibb.co ${MEDICION}`,
+        "frame-src": "'none'",
     },
     admin: {
-        "script-src": "'self' https://www.gstatic.com",
+        "script-src": `'self' ${SDK_FIREBASE}`,
         "connect-src": "'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://api.imgbb.com",
+        "img-src": "'self' data: blob: https://i.ibb.co",
         "frame-src": "'none'",
     },
 };
@@ -492,7 +509,6 @@ function conPolitica(html, politica) {
         "script-src": [politica["script-src"], ...huellas].join(" "),
         "style-src": "'self' 'unsafe-inline' https://fonts.googleapis.com",
         "font-src": "'self' https://fonts.gstatic.com",
-        "img-src": "'self' data: blob: https:",
         "object-src": "'none'",
         "base-uri": "'self'",
         "form-action": "'self'",
@@ -635,7 +651,14 @@ async function fotoJpg(d) {
         const destino = join(SALIDA, nombre);
         if (!existsSync(destino)) {
             mkdirSync(dirname(destino), { recursive: true });
-            await sharp(origen).flatten({ background: "#ffffff" }).jpeg({ quality: 85 }).toFile(destino);
+            try {
+                await sharp(origen).flatten({ background: "#ffffff" }).jpeg({ quality: 85 }).toFile(destino);
+            } catch (e) {
+                // Una foto dañada no detiene la publicación: ese producto no va a Meta y el resto sigue
+                rmSync(destino, { force: true });
+                console.warn(`⚠ Sin foto JPG para Meta (${e.message}): ${d.titulo}`);
+                return "";
+            }
         }
         return `/${nombre}`;
     }
@@ -819,6 +842,7 @@ const TOPE_DESCARGAS_MS = Number(opcion("--tope-fotos-min") ?? 8) * 60000;
 const FOTOS_A_LA_VEZ = 2;
 // --sin-descargas: no baja nada de ImgBB y no borra copias (pruebas rápidas en la computadora)
 const SIN_DESCARGAS = args.includes("--sin-descargas");
+const MAX_BYTES_FOTO = 40 * 1024 * 1024; // ImgBB acepta hasta 32 MB
 const CABECERAS_FOTO = {
     "user-agent": "Mozilla/5.0 (compatible; SkynetSmart-publicador/1.0; +https://skynetsmart.com.ec)",
     accept: "image/avif,image/webp,image/*,*/*;q=0.8",
@@ -828,6 +852,7 @@ const esLocal = (u) => typeof u === "string" && u && !/^(https?:|\/|data:)/i.tes
 const sha = (dato) => createHash("sha1").update(dato).digest("hex").slice(0, 16);
 
 const { default: sharp } = await import("sharp");
+const FORMATOS_FOTO = new Set(["jpeg", "png", "webp", "gif", "heif"]);
 
 function escribirSeguro(destino, datos) {
     // Se escribe aparte y luego se renombra: nunca queda una foto a medias.
@@ -852,10 +877,16 @@ async function bajarFoto(url) {
         try {
             const r = await fetch(url, { headers: CABECERAS_FOTO, signal: AbortSignal.timeout(40000) });
             if (!r.ok) throw new Error(`HTTP ${r.status}`);
+            if (!fotoPermitida(r.url)) throw new Error("el enlace lleva a otro sitio");
             const tipo = r.headers.get("content-type") || "";
             if (!tipo.startsWith("image/")) throw new Error(`no es una imagen (${tipo || "sin tipo"})`);
+            if (Number(r.headers.get("content-length")) > MAX_BYTES_FOTO) throw new Error("foto demasiado grande");
             const datos = Buffer.from(await r.arrayBuffer());
             if (!datos.length) throw new Error("archivo vacío");
+            if (datos.length > MAX_BYTES_FOTO) throw new Error("foto demasiado grande");
+            // Se mira el contenido, no lo que dice el servidor: un SVG, por ejemplo, puede traer código.
+            const { format } = await sharp(datos).metadata();
+            if (!FORMATOS_FOTO.has(format)) throw new Error(`formato no permitido (${format})`);
             return datos;
         } catch (e) {
             if (intento === 2) {
@@ -961,6 +992,40 @@ async function procesarFotos(entradas) {
     return estad;
 }
 
+// Una foto solo puede venir de IMAGENES/, de ImgBB o de este mismo sitio. Cualquier otra dirección
+// (o una ruta con "..", que se saldría de la carpeta) se descarta: la publicación nunca abre
+// archivos ni sitios que alguien escriba en la base de datos.
+function fotoPermitida(u) {
+    if (typeof u !== "string" || !u) return false;
+    if (/^IMAGENES\//.test(u)) return !u.includes("\\") && !u.split("/").includes("..");
+    try {
+        const { protocol, host } = new URL(u);
+        return protocol === "https:" && ["i.ibb.co", new URL(SITIO).host].includes(host);
+    } catch {
+        return false;
+    }
+}
+
+// Freno contra borrados o cambios masivos (una cuenta del admin robada, un Excel equivocado). Si de
+// golpe falta más de un tercio de los productos, o más del 15 % de los precios se multiplicó o se
+// dividió por más de 2, no se publica: la web sigue con la versión anterior y GitHub avisa por
+// correo. Si el cambio es correcto: Actions → Publicar sitio → Run workflow → "Aceptar cambio grande".
+function frenoDeSeguridad(antes, ahora) {
+    if (antes.length < 50) return;
+    const actuales = new Map(ahora.map((e) => [e.docId, e.data]));
+    const faltan = antes.filter((e) => !actuales.has(e.docId)).length;
+    const raros = antes.filter((e) => {
+        const [a, b] = [Number(e.data?.precio), Number(actuales.get(e.docId)?.precio)];
+        return a > 0 && actuales.has(e.docId) && !(b >= a / 2 && b <= a * 2);
+    }).length;
+    const motivos = [];
+    if (faltan > antes.length / 3) motivos.push(`faltan ${faltan} de ${antes.length} productos`);
+    if (raros > antes.length * 0.15) motivos.push(`${raros} de ${antes.length} precios cambiaron a más del doble o a menos de la mitad`);
+    if (!motivos.length) return;
+    if (process.env.ACEPTAR_CAMBIO_GRANDE === "true") return console.warn(`⚠ Cambio grande aceptado a mano: ${motivos.join("; ")}`);
+    throw new Error(`Publicación detenida por seguridad: ${motivos.join("; ")}. La web sigue con la versión anterior. Si el cambio es correcto, publique a mano con "Aceptar cambio grande".`);
+}
+
 // ---------- principal ----------
 
 const { docs, fuente } = await obtenerDocumentos();
@@ -971,8 +1036,9 @@ const generado = new Date().toISOString();
 // Fecha de última modificación por producto (para el sitemap): si el producto no cambió
 // respecto del catálogo publicado, se conserva su fecha anterior.
 const anteriores = new Map();
+const publicados = ENTRADA ? [] : await leerPublicado().catch(() => []);
 if (!ENTRADA) {
-    for (const e of await leerPublicado().catch(() => [])) {
+    for (const e of publicados) {
         // Los campos "_" (ficha, fotos copiadas) los agrega este script: no cuentan como cambio.
         const resto = Object.fromEntries(Object.entries(e.data || {}).filter(([k]) => !k.startsWith("_")));
         anteriores.set(e.docId, { firma: JSON.stringify(resto), actualizado: e.actualizado });
@@ -987,6 +1053,11 @@ const entradas = docs.filter((e) => !ocultoEnWeb(e.data)).map((e) => {
     const data = Object.fromEntries(CAMPOS.filter((c) => e.data[c] !== undefined && e.data[c] !== null).map((c) => [c, e.data[c]]));
     // Nombres todo en MAYÚSCULAS → formato normal (scripts/titulos.mjs). La dirección /p/ sale
     // del nombre original, para que no cambie.
+    for (const campo of ["imagen", "imagen2"]) {
+        if (!data[campo] || fotoPermitida(data[campo])) continue;
+        console.warn(`⚠ Foto descartada (dirección no permitida) en ${e.docId}: ${String(data[campo]).slice(0, 80)}`);
+        delete data[campo];
+    }
     if (data.titulo) data.titulo = tituloNormal(data.titulo);
     if (data.descripcion) data.descripcion = limpiarDescripcion(data.descripcion);
     const previo = anteriores.get(e.docId);
@@ -999,6 +1070,8 @@ const entradas = docs.filter((e) => !ocultoEnWeb(e.data)).map((e) => {
     data._url = `/p/${nombre}.html`;
     return { docId: e.docId, actualizado, data };
 });
+
+frenoDeSeguridad(publicados, entradas);
 
 const copiados = copiarSitio();
 // El asistente descarga JS/paginas.js: en la web va sin las páginas ocultas, para no publicar borradores

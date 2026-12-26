@@ -344,10 +344,30 @@
     // =================================================================
     // ACCESO
     // =================================================================
+    // La sesión se cierra sola tras 8 horas sin usar el panel (computadora prestada, robada o con un
+    // programa espía). La hora del último uso se comparte entre las pestañas abiertas.
+    const ULTIMO_USO = "skynet_admin_uso";
+    const MAX_SIN_USO = 8 * 60 * 60 * 1000;
+    const anotarUso = () => localStorage.setItem(ULTIMO_USO, String(Date.now()));
+    const sesionVencida = () => Date.now() - (Number(localStorage.getItem(ULTIMO_USO)) || Date.now()) > MAX_SIN_USO;
+    let ultimaAnotacion = 0;
+    for (const suceso of ["pointerdown", "keydown"]) {
+        document.addEventListener(suceso, () => {
+            if (!auth.currentUser || Date.now() - ultimaAnotacion < 60000) return;
+            // Al volver después de horas, el primer clic cierra la sesión en vez de renovarla
+            if (sesionVencida()) return signOut(auth);
+            ultimaAnotacion = Date.now();
+            anotarUso();
+        });
+    }
+    setInterval(() => auth.currentUser && sesionVencida() && signOut(auth), 5 * 60 * 1000);
+
     // Si otra página mete el panel dentro de un marco (para engañar con los clics), no se muestra nada.
     const enMarco = window.top !== window.self;
     onAuthStateChanged(auth, (user) => {
         if (enMarco) return;
+        if (user && sesionVencida()) return signOut(auth);
+        if (user) anotarUso();
         $("login-box").hidden = Boolean(user);
         $("admin-content").hidden = !user;
         if (user) mostrarUltimaPublicacion();
@@ -363,6 +383,7 @@
         btn.innerText = "⏳ Verificando...";
         btn.disabled = true;
         try {
+            anotarUso();
             await signInWithEmailAndPassword(auth, email, pass);
             $("login-error").style.display = "none";
         } catch (error) {

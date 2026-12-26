@@ -35,7 +35,7 @@ export function normalizarProducto(docId, data) {
         stock:Number(data.stock_real) || 0,
         destacado: data.destacado === true,
         // Ficha estática generada (/p/...). Sin catálogo, se usa la ficha dinámica.
-        url: data._url || "",
+        url: /^\/p\/[a-z0-9-]+\.html$/.test(data._url) ? data._url : "",
     };
 }
 

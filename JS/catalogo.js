@@ -163,7 +163,10 @@ const CATEGORIAS_POPULARES = ["computadoras", "componentes", "accesorios", "peri
 
 function leerLocal(clave, porDefecto) {
     try {
-        return JSON.parse(localStorage.getItem(clave)) ?? porDefecto;
+        const v = JSON.parse(localStorage.getItem(clave));
+        // Si lo guardado está dañado o no tiene la forma esperada, se ignora
+        if (Array.isArray(porDefecto)) return Array.isArray(v) ? v.filter((x) => typeof x === "string") : porDefecto;
+        return v && typeof v === "object" ? v : porDefecto;
     } catch {
         return porDefecto;
     }
@@ -332,7 +335,7 @@ function leerRuta() {
             return s;
         }
     };
-    if (tipo === "c" && CATEGORIAS[resto[0]]) return { tipo: "categoria", categoria: resto[0], sub: resto[1] ? dec(resto[1]) : "todo" };
+    if (tipo === "c" && Object.hasOwn(CATEGORIAS, resto[0] ?? "")) return { tipo: "categoria", categoria: resto[0], sub: resto[1] ? dec(resto[1]) : "todo" };
     if (tipo === "buscar" && resto.join("")) return { tipo: "buscar", q: dec(resto.join("/")) };
     if (tipo === "marca" && resto[0]) return { tipo: "marca", q: dec(resto[0]) };
     if (tipo === "ofertas") return { tipo: "ofertas" };

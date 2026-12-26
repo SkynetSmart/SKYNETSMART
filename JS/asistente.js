@@ -116,8 +116,8 @@ function leerContexto() {
         return { tipo: "producto", id: html.dataset.producto || new URLSearchParams(location.search).get("id") };
     }
     const ruta = location.hash.match(/^#\/c\/([^/]+)/);
-    const categoria = (ruta && decodeURIComponent(ruta[1])) || html.dataset.categoria;
-    if (categoria && NOMBRES_CATEGORIA[categoria]) return { tipo: "categoria", categoria };
+    const categoria = ruta?.[1] || html.dataset.categoria;
+    if (categoria && Object.hasOwn(NOMBRES_CATEGORIA, categoria)) return { tipo: "categoria", categoria };
     return { tipo: "general" };
 }
 

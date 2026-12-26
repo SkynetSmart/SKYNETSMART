@@ -5,7 +5,7 @@
 import { urlWhatsApp } from "./config.js";
 
 // Subir este número al cambiar JS/asistente.js o CSS/asistente.css, para que el navegador no use la copia vieja
-const VERSION = "3";
+const VERSION = "4";
 const CLAVE_SALUDO = "skynet_asistente_saludo";
 const ESPERA_SALUDO = 20000;
 const DURA_SALUDO = 12000;

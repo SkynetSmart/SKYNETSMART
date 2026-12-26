@@ -24,6 +24,11 @@ on:
     # Hora de Ecuador = UTC − 5. Esto corre a las 8:17, 10:17, 12:17, 14:17, 16:17 y 18:17.
     - cron: "17 13,15,17,19,21,23 * * *"
   workflow_dispatch:
+    inputs:
+      aceptar_cambio_grande:
+        description: "Aceptar cambio grande (borrado o cambio de precios masivo que sí es correcto)"
+        type: boolean
+        default: false
 
 # Por defecto solo lectura; el permiso de publicar lo tiene únicamente el segundo trabajo, que no
 # ejecuta código descargado.
@@ -42,9 +47,13 @@ jobs:
   generar:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      # Las acciones van fijadas a un commit exacto (no a "v7"): si alguien tomara una de ellas y
+      # moviera la etiqueta, aquí se seguiría usando el código ya revisado.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
@@ -55,7 +64,7 @@ jobs:
       # Fotos ya procesadas en publicaciones anteriores: las de ImgBB aún no guardadas en el
       # repositorio (img/p/) y las de IMAGENES/ (img/l/). Así solo se procesan las nuevas.
       - name: Recuperar fotos procesadas
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             img/p
@@ -65,8 +74,13 @@ jobs:
 
       - name: Generar catálogo, fichas y sitemap
         run: node scripts/generar-catalogo.mjs --salida _sitio
+        env:
+          ACEPTAR_CAMBIO_GRANDE: ${{ inputs.aceptar_cambio_grande }}
+          # Cuenta de Firebase que solo lee productos (opcional; ver leerFirestore en el generador)
+          LECTOR_CORREO: ${{ secrets.LECTOR_CORREO }}
+          LECTOR_CLAVE: ${{ secrets.LECTOR_CLAVE }}
 
-      - uses: actions/upload-pages-artifact@v5
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: _sitio
 
@@ -81,4 +95,4 @@ jobs:
       url: ${{ steps.despliegue.outputs.page_url }}
     steps:
       - id: despliegue
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

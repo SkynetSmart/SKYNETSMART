@@ -9,7 +9,22 @@ const ENTREGAS = {
     retiro: `Retiro en el local (${TIENDA.direccion})`,
 };
 
-let items = vencerOfertas(leer(CLAVE, []));
+let items = vencerOfertas(revisarGuardados(leer(CLAVE, [])));
+
+// Lo guardado en el navegador puede estar dañado o alterado: solo entran productos con forma válida
+function revisarGuardados(lista) {
+    if (!Array.isArray(lista)) return [];
+    return lista
+        .filter((i) => i && typeof i === "object" && i.id && i.titulo)
+        .map((i) => ({
+            ...i,
+            id: String(i.id),
+            titulo: String(i.titulo),
+            precio: Math.max(0, Number(i.precio) || 0),
+            stock: Math.max(0, Number(i.stock) || 0),
+            cantidad: Math.min(99, Math.max(1, Math.trunc(Number(i.cantidad)) || 1)),
+        }));
+}
 
 // Las ofertas ya no tienen fecha de fin (se renuevan cada semana): los productos que se guardaron
 // con la fecha de fin antigua conservan su precio de oferta y solo cambian de formato.

@@ -330,6 +330,9 @@ async function refrescarEnVivo(p) {
         const datos = await leerEnVivo(p.docId);
         if (!datos) return;
         const fresco = normalizarProducto(p.docId, datos);
+        // Un precio muy distinto al publicado (cuenta robada o error de tipeo) no se muestra aquí: se
+        // mantiene el publicado hasta la próxima publicación, que pasa por el freno del generador.
+        if (p.precio > 0 && !(fresco.precio >= p.precio / 2 && fresco.precio <= p.precio * 2)) return;
         const mismaOferta = JSON.stringify(fresco.oferta) === JSON.stringify(p.oferta);
         if (mismaOferta && fresco.precio === p.precio && fresco.stock === p.stock && fresco.agotado === p.agotado && fresco.bajoPedido === p.bajoPedido) return;
         p.precio = fresco.precio;

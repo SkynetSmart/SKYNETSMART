@@ -22,3 +22,7 @@ img/l/
 
 # Fotos a medio escribir mientras se procesan
 img/**/*.tmp
+
+# Investigaciones e informes internos (no van al repositorio público)
+research_notes/
+reports/
